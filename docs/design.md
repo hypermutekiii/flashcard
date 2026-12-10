@@ -750,6 +750,8 @@ Claude làm **3 biến thể, đều theo phong cách iOS** nhưng khác nhau r�
 
 Các mẫu là HTML tĩnh trong `docs/mockups/`, dùng font Inter, biểu tượng Phosphor và nội dung thật (công thức, ảnh mạch, code C). Người dùng mở bằng Edge qua `npm start` (máy chủ được tạo ngay trước bước này), rồi chọn một biến thể, hoặc trộn vài biến thể. Biến thể được chọn trở thành `css/tokens.css` và cách làm các thành phần.
 
+**Biến thể đã chọn:** A. iOS cổ điển, sáng sủa (người dùng chọn ngày 11/12/2026, không trộn). Mẫu nằm ở `docs/mockups/a-co-dien/`. Khối `:root` trong `style.css` của mẫu này là nguồn cho `css/tokens.css` (giữ nguyên tên biến và giá trị màu đã kiểm độ tương phản); các thành phần (thanh điều hướng, nhóm danh sách, bảng trượt, nút chấm điểm, segmented control) làm theo cách của mẫu A.
+
 ### 13.4 Dùng skill `taste-skill:design-taste-frontend` thế nào
 
 Skill này được viết để làm trang web giới thiệu công ty, nên app chỉ dùng phần nguyên tắc chung của nó.
