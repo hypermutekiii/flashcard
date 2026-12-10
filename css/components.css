@@ -192,6 +192,10 @@ body { timeline-scope: --large-title; }
 .sheet__action:hover { opacity: 1; background: var(--color-fill); transition-duration: var(--dur-in); }
 .sheet__action:active { transform: none; }
 .sheet__action:disabled { opacity: 0.4; background: none; }
+/* Vòng sáng bàn phím vẽ BÊN TRONG nút: .sheet__panel có overflow: hidden nên vòng bên ngoài sẽ bị cắt */
+.sheet__action:focus-visible { outline-offset: -3px; }
+/* Chính <dialog> nhận focus khi bảng không có gì để focus: không vẽ vòng vuông quanh nó (bảng đã hiện rõ) */
+.sheet:focus-visible { outline: none; }
 
 .sheet[open] { animation: sheet-in var(--dur-spring) var(--ease-spring); }
 .sheet[open]::backdrop { animation: fade-in var(--dur-in) var(--ease-out); }
