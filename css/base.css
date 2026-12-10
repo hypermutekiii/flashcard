@@ -74,19 +74,5 @@ textarea { line-height: 1.6; }
 }
 .env-bar[data-kind='unknown'] { background: var(--env-unknown-bg); color: var(--env-unknown-text); }
 
-/* Thanh điều hướng: kính chỉ ở đây, không bao giờ nằm sau nội dung thẻ */
-.nav-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 var(--space-4);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
-  border-bottom: 1px solid var(--glass-border);
-  font-weight: 600;
-}
+/* Thanh điều hướng (.top, .nav-bar): xem css/components.css */
 .app { max-width: var(--page-max); margin: 0 auto; padding: var(--space-5) var(--space-5) var(--space-8); }

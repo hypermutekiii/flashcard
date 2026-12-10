@@ -22,7 +22,8 @@ const files = [...collectJs(join(root, 'js')), join(root, 'lib', 'ts-fsrs', 'fsr
 test('mọi import trong js/ và file bọc ts-fsrs là đường dẫn tương đối', () => {
   const patterns = [
     /\bimport\s+[^'"();]*?\bfrom\s*['"]([^'"]+)['"]/g,
-    /\bimport\s*['"]([^'"]+)['"]/g,
+    // (?<!['"]) để không nhầm chuỗi tên màn hình 'import' (router.js) với câu lệnh import
+    /(?<!['"])\bimport\s*['"]([^'"]+)['"]/g,
     /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
     /\bexport\s+[^'"();]*?\bfrom\s*['"]([^'"]+)['"]/g,
   ];

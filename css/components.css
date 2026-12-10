@@ -1,0 +1,240 @@
+/* Thành phần dùng chung: biểu tượng, thanh điều hướng, tiêu đề lớn, chuyển màn hình, bảng trượt, thông báo nhỏ.
+   Chỉ dùng biến từ tokens.css. Kính (--glass-bg + backdrop-filter) chỉ ở thanh điều hướng và bảng nổi
+   (bảng trượt, thông báo nhỏ), không bao giờ nằm sau nội dung thẻ (mục 13.2 design.md). */
+
+/* Tên dòng thời gian cuộn của tiêu đề lớn, để thanh điều hướng (ở nhánh khác của cây) dùng được */
+body { timeline-scope: --large-title; }
+
+/* ---------- Biểu tượng Phosphor: tô bằng mask nên tự theo màu chữ ---------- */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* ---------- Thanh điều hướng (kính) ---------- */
+.top { position: sticky; top: 0; z-index: 20; }
+.nav-bar {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  height: 52px;
+  /* Nút trên thanh thẳng hàng với mép nội dung của trang */
+  padding: 0 max(var(--space-3), calc((100% - var(--page-max)) / 2 + var(--space-4)));
+  border: 0;
+}
+.nav-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  border-bottom: 1px solid var(--glass-border);
+}
+.nav__left { display: flex; justify-self: start; gap: var(--space-1); }
+.nav__right { display: flex; justify-self: end; gap: var(--space-1); }
+.nav__title { font-size: var(--text-body); font-weight: 600; white-space: nowrap; }
+
+.nav-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--color-accent-text);
+  font-size: var(--text-body);
+  cursor: pointer;
+  transition: transform var(--dur-out) var(--ease-out);
+}
+.nav-btn::after {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  border-radius: var(--radius-s);
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--dur-out) var(--ease-out);
+}
+.nav-btn:hover { opacity: 1; }
+.nav-btn:hover::after { opacity: 0.1; transition-duration: var(--dur-in); }
+.nav-btn:active { transform: scale(var(--press-scale)); transition-duration: var(--dur-press); }
+.nav-btn .icon { width: 24px; height: 24px; }
+.nav-btn--back { padding-left: 2px; }
+
+/* ---------- Tiêu đề lớn thu vào thanh khi cuộn (CSS scroll-driven animation) ----------
+   Khi tiêu đề lớn trượt lên dưới thanh trên cùng, tiêu đề nhỏ và nền kính của thanh hiện dần.
+   --header-h (đặt bởi setNavBar) là chiều cao khối trên: nhãn môi trường + thanh. */
+.large-title {
+  padding: var(--space-3) 0 var(--space-5);
+  view-timeline: --large-title block;
+  view-timeline-inset: var(--header-h) 0px;
+}
+.nav--large .nav__title,
+.nav--large::before { opacity: 0; }
+@supports (animation-timeline: view()) {
+  .nav--large::before {
+    animation: appear linear both;
+    animation-timeline: --large-title;
+    animation-range: exit 0% exit 35%;
+  }
+  .nav--large .nav__title {
+    animation: appear linear both;
+    animation-timeline: --large-title;
+    animation-range: exit 55% exit 100%;
+  }
+}
+/* Trình duyệt không hỗ trợ thì thanh luôn hiện đủ */
+@supports not (animation-timeline: view()) {
+  .nav--large .nav__title,
+  .nav--large::before { opacity: 1; }
+}
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+/* Giảm chuyển động: đổi ngay, không mờ dần theo cuộn */
+@media (prefers-reduced-motion: reduce) {
+  .nav--large .nav__title,
+  .nav--large::before { animation: none; opacity: 1; }
+}
+
+/* ---------- Chuyển màn hình: lò xo ---------- */
+.app.is-entering { animation: screen-in var(--dur-spring) var(--ease-spring); }
+@keyframes screen-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
+
+.screen__note { color: var(--color-text-secondary); }
+.screen > * + * { margin-top: var(--space-4); }
+
+/* Danh sách gộp nhóm kiểu iOS */
+.grouped-list { background: var(--color-surface-grouped); border-radius: var(--radius-m); overflow: hidden; }
+.grouped-list li + li { border-top: 1px solid var(--color-separator); }
+.grouped-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  color: var(--color-text);
+  transition: background-color var(--dur-out) var(--ease-out);
+}
+.grouped-list__row .icon { color: var(--color-accent-text); }
+.grouped-list__row:hover { background: var(--color-fill); transition-duration: var(--dur-in); }
+
+/* Thông báo giữa trang (ví dụ "App đang mở ở cửa sổ khác") */
+.notice { display: grid; justify-items: start; gap: var(--space-4); max-width: 480px; margin: var(--space-7) auto 0; }
+.notice p { color: var(--color-text-secondary); }
+
+/* ---------- Bảng trượt (kiểu action sheet iOS; kính vì là bảng nổi) ---------- */
+.sheet {
+  width: min(440px, calc(100% - var(--space-5)));
+  max-width: none;
+  max-height: calc(100% - var(--space-5));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  overflow: visible;
+}
+.sheet--large { width: min(760px, calc(100% - var(--space-5))); }
+.sheet::backdrop { background: var(--scrim); }
+.sheet__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--space-5));
+  overflow: hidden;
+  background: var(--sheet-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  border-radius: var(--radius-l);
+  box-shadow: 0 20px 50px var(--shadow-color);
+}
+.sheet__head { padding: var(--space-5) var(--space-5) var(--space-3); text-align: center; }
+.sheet__title { font-size: var(--text-title); font-weight: 700; letter-spacing: -0.017em; }
+.sheet__body { overflow-y: auto; }
+.sheet__content { display: grid; }
+.sheet__message { padding: 0 var(--space-5) var(--space-4); color: var(--color-text-secondary); text-align: center; }
+.sheet__field { display: grid; gap: var(--space-2); padding: 0 var(--space-5) var(--space-4); }
+.sheet__hint { color: var(--color-text-secondary); font-size: var(--text-sub); }
+.sheet__input { width: 100%; }
+.sheet__error { padding: 0 var(--space-5) var(--space-3); color: var(--color-danger); font-size: var(--text-sub); }
+.sheet__form { display: grid; }
+.sheet__actions { display: grid; border-top: 1px solid var(--color-separator); }
+.sheet__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 54px;
+  padding: 0 var(--space-4);
+  border-radius: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font-size: var(--text-body);
+  transition: background-color var(--dur-out) var(--ease-out);
+}
+.sheet__action + .sheet__action { border-top: 1px solid var(--color-separator); }
+.sheet__action--primary { font-weight: 600; }
+.sheet__action--danger { color: var(--color-danger); }
+.sheet__action:hover { opacity: 1; background: var(--color-fill); transition-duration: var(--dur-in); }
+.sheet__action:active { transform: none; }
+.sheet__action:disabled { opacity: 0.4; background: none; }
+
+.sheet[open] { animation: sheet-in var(--dur-spring) var(--ease-spring); }
+.sheet[open]::backdrop { animation: fade-in var(--dur-in) var(--ease-out); }
+.sheet.is-closing { animation: sheet-out var(--dur-out) var(--ease-out) forwards; }
+.sheet.is-closing::backdrop { animation: fade-out var(--dur-out) var(--ease-out) forwards; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(var(--space-5)) scale(0.98); } }
+@keyframes sheet-out { to { opacity: 0; transform: translateY(var(--space-3)) scale(0.98); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+/* Màn hình hẹp: bảng nằm sát đáy như action sheet của iOS */
+@media (max-width: 640px) {
+  .sheet { margin: auto auto var(--space-3); }
+}
+
+/* ---------- Thông báo nhỏ (kính vì là bảng nổi) ---------- */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-5);
+  z-index: 100;
+  display: grid;
+  gap: var(--space-2);
+  width: min(440px, calc(100% - var(--space-5)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius-m);
+  background: var(--sheet-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  box-shadow: 0 8px 24px var(--shadow-color);
+  color: var(--color-text);
+  font-size: var(--text-sub);
+  cursor: pointer;
+  animation: toast-in var(--dur-spring) var(--ease-spring);
+}
+.toast--success { border-left-color: var(--color-success); }
+.toast--warning { border-left-color: var(--color-warning); }
+.toast--danger { border-left-color: var(--color-danger); }
+.toast.is-leaving { animation: toast-out var(--dur-out) var(--ease-out) forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(var(--space-3)); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(var(--space-2)); } }

@@ -10,7 +10,7 @@
    --color-fill, --color-segment-on            nền ô điều khiển, ô đang chọn của thanh chọn
    --grade-again/hard/good/easy (+ -bg)        màu bốn nút chấm điểm
    --code-bg/text/comment/keyword/number/string/type   màu khối code
-   --glass-solid, --sheet-bg, --shadow-color   nền đặc thay kính, nền bảng nổi, màu đổ bóng
+   --glass-solid, --sheet-bg, --scrim, --shadow-color   nền đặc thay kính, nền bảng nổi, nền mờ sau bảng, màu đổ bóng
    --press-scale, --header-h, --page-max       độ co khi bấm, chiều cao thanh trên, bề rộng trang
    --paper-bg, --paper-text                    tấm giấy trắng cố định cho ảnh dán
    --env-test-*, --env-unknown-*               thanh nhãn bản thử (cam) và không rõ môi trường (đỏ)
@@ -89,6 +89,7 @@
   --glass-border: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.1));
   --glass-blur: 20px;
   --sheet-bg: light-dark(rgba(248, 248, 250, 0.94), rgba(38, 38, 41, 0.94));
+  --scrim: rgba(0, 0, 0, 0.35); /* nền mờ phía sau bảng trượt */
   --shadow-color: light-dark(rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.6));
 
   /* Chuyển động: nhỏ vào 150ms, ra 120ms, nhấn 90ms; chuyển động lớn dùng lò xo */
