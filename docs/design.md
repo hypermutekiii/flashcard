@@ -1,8 +1,8 @@
 # Thiết kế: App Flashcard ôn tập ngắt quãng
 
-> **Trạng thái:** bản nháp chờ duyệt · **Ngày:** 2026-12-10
+> **Trạng thái:** đã duyệt ngày 2026-12-10
 >
-> **Đọc tài liệu này trước khi lập kế hoạch hay viết code.** Chỗ nào ghi *(Claude chọn)* là quyết định Claude tự đưa ra, người dùng chưa xác nhận riêng. Muốn đổi thì sửa ở đây trước, rồi mới sửa code.
+> **Đọc tài liệu này trước khi lập kế hoạch hay viết code.** Chỗ nào ghi *(Claude chọn)* là quyết định do Claude đề xuất; người dùng đã đồng ý toàn bộ các mục này khi duyệt. Muốn đổi quyết định nào thì sửa ở đây trước, rồi mới sửa code.
 
 ---
 
@@ -41,7 +41,7 @@
 |---|---|---|
 | **Chặng 1: dùng được thật** | thư mục và tag; tạo và sửa thẻ (công thức, ảnh, code, xem trước); kiểu "Cơ bản" và "Cơ bản (2 chiều)"; nhập CSV kèm mẫu lệnh cho AI; ôn bằng FSRS (4 mức, hoàn tác, giới hạn thẻ mới); màn hình chính; backup tự động, xuất/nhập .json, khôi phục; nhãn môi trường; PWA trên GitHub Pages chạy offline | 1–2 tuần |
 | **Chặng 2: ôn thi** | chế độ ôn thi theo môn, lướt nhanh, đếm ngược ngày thi | trước mùa thi |
-| **Chặng 3: phần còn lại của Bản 1** | lưu trữ môn, thông báo nhắc ôn, số thẻ trên biểu tượng ở taskbar, xuất CSV, chế độ tối (nếu có) | sau đó |
+| **Chặng 3: phần còn lại của Bản 1** | lưu trữ môn, thông báo nhắc ôn, số thẻ trên biểu tượng ở taskbar, xuất CSV, dọn ảnh không còn dùng, chế độ tối (nếu có) | sau đó |
 | **Bản 2** | trắc nghiệm, đúng/sai, chỉ ôn thẻ sai, thẻ tiếng Nhật (furigana, phát âm), thống kê, nhập/xuất .apkg của Anki | sau Bản 1 |
 
 **Nguyên tắc:** phần nền dữ liệu (cách lưu, số phiên bản, định dạng backup) phải làm đúng ngay từ chặng 1, vì thẻ thật bắt đầu được nhập từ đó. Các chặng sau chỉ được thêm vào, không đập đi làm lại.
@@ -308,8 +308,8 @@ flashcard/
 - `reviewLog.fsrsLog` giữ đúng bản ghi ts-fsrs trả về: `state, due, stability, difficulty, scheduled_days, learning_steps`. Như vậy là đủ để sau này làm thống kê, xuất sang Anki, hoặc tối ưu tham số FSRS.
 - `card.deckId` là bản sao của `note.deckId`, để đếm thẻ theo thư mục cho nhanh. Khi chuyển ghi chú sang thư mục khác, phải cập nhật mọi thẻ của nó **trong cùng một giao dịch** (có test cho quy tắc này).
 - `note.source` là `{kind: "manual"}` (tạo tay) hoặc `{kind: "csv", importId, importedAt}` (nhập từ CSV).
-- Thư mục xếp theo tên, kiểu số tự nhiên ("Chương 2" đứng trước "Chương 10"). Bản 1 không có sắp xếp thủ công. *(Claude chọn)*
-- Xóa ghi chú thì xóa ghi chú và các thẻ của nó, nhưng **giữ lại** các `reviewLog`. Ảnh không còn dùng vẫn được giữ trong Bản 1. *(Claude chọn)*
+- Thư mục xếp theo tên nhưng **hiểu số**: "Chương 2" đứng trước "Chương 10". So sánh bằng `Intl.Collator('vi', { numeric: true })`, áp dụng ở mọi nơi hiện danh sách thư mục. Bản 1 không có sắp xếp thủ công. *(Người dùng xác nhận)*
+- Xóa ghi chú thì xóa ghi chú và các thẻ của nó, nhưng **giữ lại** các `reviewLog`. Ảnh không còn dùng vẫn được giữ, cho tới khi người dùng bấm "Dọn ảnh không còn dùng" (chặng 3, mục 11). *(Claude chọn)*
 - "App đang trống" nghĩa là chưa có ghi chú nào và chưa có lần ôn nào.
 
 ### 7.2 Phiên bản dữ liệu và nâng cấp
@@ -679,6 +679,11 @@ Mục "Nâng cao" chứa các cài đặt còn lại ở mục 7.3.
 - **Thông báo nhắc ôn:** khi app đang mở, đến giờ nhắc (mặc định 20:00, bật trong Cài đặt) mà vẫn còn thẻ, Windows hiện một thông báo, mỗi ngày một lần. Bấm vào thông báo thì mở màn hình chính. App chỉ xin quyền thông báo khi người dùng bật tính năng này, không xin ngay lúc mới mở app.
 - **Số thẻ trên biểu tượng ở taskbar** (`navigator.setAppBadge`): cập nhật lúc mở app, sau mỗi lần chấm, và mỗi 5 phút; khi về 0 thì xóa. README hướng dẫn bật chế độ tự mở app khi đăng nhập Windows trong `edge://apps`.
 - **Xuất CSV:** chọn thư mục và tag. File dùng UTF-8 có BOM để Excel đọc đúng tiếng Việt, ngăn cách bằng dấu phẩy, mọi ô nằm trong ngoặc kép, cùng các cột như khi nhập. Ảnh giữ dạng chữ `![](media:…)`; ảnh thật nằm trong backup.
+- **Dọn ảnh không còn dùng** (nút trong Cài đặt; người dùng yêu cầu):
+  - "Ảnh không còn dùng" là ảnh trong kho `media` mà không ghi chú nào nhắc tới: chuỗi `media:<id>` không xuất hiện trong ô nào của ghi chú nào. Việc tìm các ảnh này là một hàm thuần trong `js/core/`, có test.
+  - Chỉ chạy sau khi đã backup: bấm nút thì app backup ngay trước. Backup thất bại thì dừng, không xóa gì.
+  - App hiện danh sách ảnh sẽ xóa (ảnh thu nhỏ, kích thước từng ảnh, tổng dung lượng) và hỏi xác nhận trước khi xóa.
+  - Chỉ xóa trong app (kho `media`), trong một giao dịch. Ảnh trong thư mục backup `anh/` vẫn giữ nguyên (quy tắc 3, mục 9.7), nên các bản backup cũ vẫn khôi phục được đủ ảnh.
 - **Chế độ tối** (nếu hướng giao diện được chọn có): tự theo chế độ sáng/tối của Windows.
 
 ---
@@ -784,8 +789,7 @@ Người dùng nên đọc lướt danh sách này; muốn đổi điều nào t
 - **Thư viện:** idb, marked, highlight.js (đăng ký C và C++); file JS luôn dùng đuôi `.js`.
 - **Dữ liệu:**
   - ngày giờ dạng chuỗi ISO UTC; ID dạng UUID; ảnh đặt tên bằng mã SHA-256 và nén WebP chất lượng 0,85;
-  - thư mục xếp theo tên;
-  - xóa ghi chú vẫn giữ lịch sử ôn; ảnh không còn dùng vẫn giữ.
+  - xóa ghi chú vẫn giữ lịch sử ôn; ảnh không còn dùng vẫn giữ cho tới khi người dùng bấm "Dọn ảnh không còn dùng".
 - **Ôn tập:**
   - các giá trị mặc định ở mục 7.3, fuzz bật;
   - thẻ dễ quên nhất ra trước; thẻ mới lấy xoay vòng giữa các thư mục; thẻ anh em cách nhau một ngày; cho ôn sớm 20 phút;
