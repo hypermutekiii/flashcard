@@ -560,6 +560,7 @@ Người dùng chọn **một thư mục cha** trong Google Drive. Bên trong, a
   "schemaVersion": 1,
   "appVersion": "1.0.0",
   "collectionId": "8c1d…",
+  "collectionCreatedAt": "2026-12-01T08:00:00.000Z",
   "environment": "ban-that",
   "exportedAt": "2026-12-20T13:05:00.000Z",
   "counts": { "decks": 4, "notes": 120, "cards": 150, "reviewLogs": 900, "media": 12 },
@@ -838,6 +839,37 @@ Người dùng nên đọc lướt danh sách này; muốn đổi điều nào t
 - **Phát triển:** không đăng ký service worker trên localhost; cổng 8080; thao tác hàng loạt để sau chặng 1.
 - **Giao diện:** biểu tượng Phosphor (thay vì Lucide); có lựa chọn "Tự động | Sáng | Tối" trong Cài đặt; chuyển động lò xo 300–450 ms làm bằng CSS; bảng trượt nổi giữa màn hình khi màn hình rộng.
 - **An toàn thêm:** mỗi lúc chỉ một cửa sổ app hoạt động; chưa có thư mục backup thì tải file backup về máy trước khi nâng cấp dữ liệu; chỉ hỗ trợ Edge/Chrome trên máy tính; link chỉ nhận `http`/`https`.
+
+**Thêm khi lập kế hoạch chặng 1:**
+
+1. **Thứ tự chép thư viện:** KaTeX, highlight.js, font Inter và biểu tượng Phosphor được chép ngay ở Bước 0, vì mẫu giao diện cần hiện công thức, code, chữ và biểu tượng thật. Các thư viện còn lại chép ở Bước 1, đúng như mục 15.
+2. **Xuống dòng:** trong nội dung thẻ, xuống dòng một lần là xuống dòng thật (marked `breaks: true`), giống cách gõ thông thường.
+3. **Khi nào `$` là công thức** (theo quy tắc của Pandoc): ngay sau `$` mở không phải dấu cách; ngay trước `$` đóng không phải dấu cách; ngay sau `$` đóng không phải chữ số. Công thức trong dòng không được xuống dòng. Nhờ vậy "giá $5 và $10" vẫn là chữ thường.
+4. **Ảnh trong Markdown** chỉ nhận địa chỉ `media:`. Ảnh lấy từ link ngoài hiện như chữ thường, vì app chạy offline.
+5. **Tên thư mục** không được trống, không chứa dấu `>`, và không trùng tên (không phân biệt hoa thường) với thư mục cùng cấp. Nhờ vậy đường dẫn trong CSV luôn chỉ tới đúng một thư mục.
+6. **Dán:** nếu clipboard có chữ thì dán chữ. Chỉ khi không có chữ mà có ảnh thì mới dán ảnh. Lý do: copy ô Excel hay đoạn Word sẽ mang theo cả ảnh.
+7. **Danh sách thẻ** hiện mặt trước dạng chữ thô, tối đa 120 ký tự, và hiện tối đa 500 dòng; gõ tìm để lọc thêm.
+8. **Phím tắt:** màn hình chính có Enter (ôn), N (tạo thẻ), I (nhập CSV), D (danh sách thẻ), C (cài đặt). Soạn thẻ có Ctrl+M (chèn công thức). Danh sách thẻ có `/` (tìm). Khi đang soạn chữ thì các phím một chữ cái không có tác dụng.
+9. **Chấm điểm chỉ bằng phím 1–4.** Space/Enter chỉ dùng để lật thẻ. Phím bị giữ lâu (tự lặp) không được tính.
+10. **Backup trước khi nâng cấp dữ liệu** (mục 7.2) làm ở chặng 2, cùng lần nâng cấp v1 → v2 đầu tiên. Chặng 1 chưa có dữ liệu cũ nào để nâng cấp. Chặng 1 vẫn làm sẵn file backup mẫu v1 và test chuỗi nâng cấp.
+11. **Khôi phục khi chưa có thư mục backup** mà app đang có dữ liệu: app tải file backup của dữ liệu hiện tại về thư mục Tải xuống trước, giống cách làm ở mục 7.2.
+12. **File backup có `card.deckId` lệch với ghi chú:** sửa theo ghi chú và chỉ cảnh báo, không từ chối file (đây là dữ liệu sao chép, tính lại được).
+13. **Nhãn bản thử ghi đúng tên máy:** "BẢN THỬ - localhost" hoặc "BẢN THỬ - 127.0.0.1". Hai địa chỉ này là hai địa chỉ gốc khác nhau, dữ liệu riêng; nhãn giúp không nhầm. Địa chỉ dùng hằng ngày là `http://localhost:8080`.
+14. **Icon app** được vẽ bằng một script Node nhỏ (`tools/make-icons.mjs`), không cần phần mềm vẽ.
+15. **manifest `id`** là `"/flashcard/"` và không bao giờ đổi.
+16. **`.gitignore`** chặn `*.csv`, `*.webp`, `*.apkg`, `flashcard-backup-*.json`, `ban-that/`, `ban-thu/`.
+17. **Biểu tượng Phosphor** được chép nguyên file `.svg`, rồi tô màu bằng CSS `mask-image` (nền `currentColor`). Nhờ vậy biểu tượng tự đổi màu theo chế độ sáng/tối mà không phải sửa file của thư viện. Mỗi biểu tượng dùng tới đều chép cả bản `regular` lẫn bản `fill`.
+18. **Màu sáng/tối** viết bằng hàm CSS `light-dark()` cùng thuộc tính `color-scheme`, nên mỗi màu chỉ khai báo một lần. Cài đặt "Giao diện" lưu trong `meta.settings.theme` (`'auto'`, `'light'` hoặc `'dark'`, mặc định `'auto'`). App chép thêm giá trị này vào `localStorage`, để lúc mở app có màu đúng ngay, không bị nháy màu.
+19. **File backup có thêm trường `collectionCreatedAt`** (ngay sau `collectionId`). Mục 9.7 chưa có chỗ lưu ngày tạo bộ dữ liệu; thiếu nó thì khôi phục xong sẽ mất ngày này. Ví dụ ở mục 9.7 đã có trường này.
+20. **"Ghi đè" thư mục backup của bộ dữ liệu khác:** trước khi ghi, app chép `moi-nhat.json` cũ sang `lich-su/truoc-ghi-de-YYYY-MM-DD-HHmm.json` (giữ mãi, như các file `truoc-…` khác). Ghi đè có hiệu lực đúng một lần.
+21. **Giành quyền máy chính** (sau khi khôi phục, hoặc khi người dùng xác nhận "Dùng máy này làm máy chính") chỉ bỏ qua kiểm tra `deviceId`. Nó không bao giờ cho ghi vào thư mục của **bộ dữ liệu khác**; việc đó chỉ làm được bằng "Ghi đè" có gõ `GHI ĐÈ`.
+22. **Nhập CSV:** thẻ nhập vào có `createdAt` tăng dần 1 ms theo thứ tự dòng, để thẻ mới ra đúng thứ tự trong file. Tên cột so sau khi bỏ dấu, nên "Mặt trước" cũng được nhận như `mat_truoc`. Dòng không ghi thư mục mà cũng chưa chọn thư mục mặc định thì là lỗi.
+23. **Danh sách thẻ** xếp theo lần sửa gần nhất (mới sửa lên trước).
+24. **Số của mỗi thư mục trên màn hình chính** là số thẻ bạn nhận được khi bấm "Ôn thư mục này": tính cả thư mục con, theo đúng giới hạn thẻ mới chung.
+25. **Thẻ đang học còn hơn 20 phút nữa mới tới giờ:** phiên ôn kết thúc và báo "Còn K thẻ đang học, tới giờ lúc HH:mm"; app không bắt người dùng ngồi chờ.
+26. **Dòng trạng thái backup** ghi rõ vấn đề, kèm "lần cuối …". Thư mục backup bị xóa, đổi tên hay Google Drive chưa chạy thì báo vàng "Không tìm thấy thư mục backup" (đỏ nếu đã quá 7 ngày).
+27. **Lần đầu mở bản thật** hiện dạng bảng trượt, không phải một màn hình riêng. File xuất bằng tay ở địa chỉ lạ (không phải bản thử, không phải bản thật) ghi `environment: "khong-ro"`.
+28. **Test tự động trong trình duyệt** (`npm run test:browser`): Edge không cửa sổ, cổng 8081, hồ sơ Edge tạm; thư mục OPFS của trình duyệt đóng vai thư mục Google Drive. Nhờ vậy lớp dữ liệu, backup và khôi phục có test chạy thật mà không cần cài gói npm nào.
 
 ---
 

@@ -1,0 +1,8 @@
+node_modules/
+*.csv
+*.webp
+*.apkg
+flashcard-backup-*.json
+ban-that/
+ban-thu/
+.env

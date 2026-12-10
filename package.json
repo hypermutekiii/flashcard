@@ -1,0 +1,10 @@
+{
+  "name": "flashcard",
+  "private": true,
+  "type": "module",
+  "description": "App flashcard ôn tập lặp lại ngắt quãng (FSRS), chạy offline",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}
