@@ -1,0 +1,206 @@
+{
+  "format": "flashcard-backup",
+  "about": "Backup của app Flashcard. Mô tả định dạng: docs/design.md, mục 9.7, trong repo hypermutekiii/flashcard",
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "collectionId": "00000000-0000-4000-8000-000000000001",
+  "collectionCreatedAt": "2026-12-01T08:00:00.000Z",
+  "environment": "ban-thu",
+  "exportedAt": "2026-12-10T13:05:00.000Z",
+  "counts": {
+    "decks": 2,
+    "notes": 2,
+    "cards": 3,
+    "reviewLogs": 3,
+    "media": 1
+  },
+  "settings": {
+    "newCardsPerDay": 20,
+    "desiredRetention": 0.9,
+    "dayStartHour": 4,
+    "learningSteps": [
+      "1m",
+      "10m"
+    ],
+    "relearningSteps": [
+      "10m"
+    ],
+    "maximumInterval": 36500,
+    "enableFuzz": true,
+    "theme": "auto",
+    "reminderEnabled": false,
+    "reminderTime": "20:00"
+  },
+  "decks": [
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Kỳ 20261",
+      "parentId": null,
+      "archived": false,
+      "createdAt": "2026-12-01T08:00:00.000Z",
+      "updatedAt": "2026-12-01T08:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Trường điện từ",
+      "parentId": "00000000-0000-4000-8000-000000000010",
+      "archived": false,
+      "createdAt": "2026-12-01T08:05:00.000Z",
+      "updatedAt": "2026-12-01T08:05:00.000Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "type": "basic",
+      "deckId": "00000000-0000-4000-8000-000000000011",
+      "tags": [],
+      "fields": {
+        "front": "Tần số cắt của mạch lọc RC",
+        "back": "$f_c = \\frac{1}{2\\pi RC}$",
+        "extra": ""
+      },
+      "source": {
+        "kind": "manual"
+      },
+      "createdAt": "2026-12-09T09:00:00.000Z",
+      "updatedAt": "2026-12-09T09:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "type": "basic-reverse",
+      "deckId": "00000000-0000-4000-8000-000000000011",
+      "tags": [
+        "công thức",
+        "thi cuối kỳ"
+      ],
+      "fields": {
+        "front": "Phương trình sóng phẳng trong không gian tự do",
+        "back": "$\\nabla^2 \\mathbf{E} = \\mu_0 \\varepsilon_0 \\frac{\\partial^2 \\mathbf{E}}{\\partial t^2}$\n\n![](media:86be52bdb7547413cafb3ed175a806a798c65de98b40849e0b974c47d187de65)",
+        "extra": "Xem hình minh họa trong sách, chương 5."
+      },
+      "source": {
+        "kind": "manual"
+      },
+      "createdAt": "2026-12-10T12:00:00.000Z",
+      "updatedAt": "2026-12-10T12:00:00.000Z"
+    }
+  ],
+  "cards": [
+    {
+      "id": "00000000-0000-4000-8000-000000000030",
+      "noteId": "00000000-0000-4000-8000-000000000020",
+      "template": "forward",
+      "deckId": "00000000-0000-4000-8000-000000000011",
+      "fsrs": {
+        "due": "2026-12-13T13:00:00.000Z",
+        "stability": 3.1262,
+        "difficulty": 2.1181,
+        "scheduled_days": 3,
+        "reps": 2,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 2,
+        "last_review": "2026-12-10T13:00:00.000Z"
+      },
+      "createdAt": "2026-12-09T09:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000031",
+      "noteId": "00000000-0000-4000-8000-000000000021",
+      "template": "forward",
+      "deckId": "00000000-0000-4000-8000-000000000011",
+      "fsrs": {
+        "due": "2026-12-10T13:05:00.000Z",
+        "stability": 1.2931,
+        "difficulty": 6.4133,
+        "scheduled_days": 0,
+        "reps": 1,
+        "lapses": 0,
+        "learning_steps": 1,
+        "state": 1,
+        "last_review": "2026-12-10T12:55:00.000Z"
+      },
+      "createdAt": "2026-12-10T12:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000032",
+      "noteId": "00000000-0000-4000-8000-000000000021",
+      "template": "reverse",
+      "deckId": "00000000-0000-4000-8000-000000000011",
+      "fsrs": {
+        "due": "2026-12-10T12:00:00.000Z",
+        "stability": 0,
+        "difficulty": 0,
+        "scheduled_days": 0,
+        "reps": 0,
+        "lapses": 0,
+        "learning_steps": 0,
+        "state": 0,
+        "last_review": null
+      },
+      "createdAt": "2026-12-10T12:00:00.000Z"
+    }
+  ],
+  "reviewLogs": [
+    {
+      "id": "00000000-0000-4000-8000-000000000040",
+      "cardId": "00000000-0000-4000-8000-000000000030",
+      "noteId": "00000000-0000-4000-8000-000000000020",
+      "reviewedAt": "2026-12-10T12:50:00.000Z",
+      "rating": 3,
+      "durationMs": 6400,
+      "fsrsLog": {
+        "state": 0,
+        "due": "2026-12-09T09:00:00.000Z",
+        "stability": 0,
+        "difficulty": 0,
+        "scheduled_days": 0,
+        "learning_steps": 0
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000041",
+      "cardId": "00000000-0000-4000-8000-000000000030",
+      "noteId": "00000000-0000-4000-8000-000000000020",
+      "reviewedAt": "2026-12-10T13:00:00.000Z",
+      "rating": 3,
+      "durationMs": 4100,
+      "fsrsLog": {
+        "state": 1,
+        "due": "2026-12-10T13:00:00.000Z",
+        "stability": 2.3065,
+        "difficulty": 2.1181,
+        "scheduled_days": 0,
+        "learning_steps": 1
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000042",
+      "cardId": "00000000-0000-4000-8000-000000000099",
+      "noteId": "00000000-0000-4000-8000-000000000020",
+      "reviewedAt": "2026-12-08T10:00:00.000Z",
+      "rating": 3,
+      "durationMs": 5200,
+      "fsrsLog": {
+        "state": 0,
+        "due": "2026-12-08T10:00:00.000Z",
+        "stability": 0,
+        "difficulty": 0,
+        "scheduled_days": 0,
+        "learning_steps": 0
+      }
+    }
+  ],
+  "media": [
+    {
+      "id": "86be52bdb7547413cafb3ed175a806a798c65de98b40849e0b974c47d187de65",
+      "mime": "image/webp",
+      "width": 1,
+      "height": 1,
+      "bytes": 34,
+      "createdAt": "2026-12-10T12:00:00.000Z",
+      "dataBase64": "UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=="
+    }
+  ]
+}
