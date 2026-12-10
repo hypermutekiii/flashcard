@@ -606,7 +606,7 @@ Người dùng chọn **một thư mục cha** trong Google Drive. Bên trong, a
    - khi bấm "Backup ngay".
 
    File được ghi ra một file tạm rồi mới thay thế file cũ (File System Access API vẫn làm như vậy), nên `moi-nhat.json` không bao giờ bị ghi dở.
-2. **Lịch sử:** lần ghi đầu tiên mỗi ngày (theo lịch của máy) tạo thêm `lich-su/YYYY-MM-DD.json`. Giữ 30 file ngày gần nhất, cộng file đầu tiên của mỗi tháng (giữ mãi). Các file `truoc-…` cũng giữ mãi.
+2. **Lịch sử:** lần ghi đầu tiên mỗi ngày (theo lịch của máy) tạo thêm `lich-su/YYYY-MM-DD.json`. Giữ 30 file ngày gần nhất, cộng file đầu tiên của mỗi tháng (giữ mãi). Các file `truoc-…` cũng giữ mãi và **không bao giờ bị ghi chồng**: nếu tên đã có (ví dụ khôi phục hai lần trong cùng một phút), app thêm `-2`, `-3`… vào cuối tên, như `truoc-khoi-phuc-2027-03-05-2130-2.json`. *(Claude thêm khi rà kế hoạch: tên chỉ chính xác tới phút, nên khôi phục nhầm rồi khôi phục lại ngay sẽ đè mất bản chụp dữ liệu thật.)*
 3. **Ảnh:** chỉ ghi vào `anh/` khi chưa có file cùng tên. App không bao giờ xóa gì trong `anh/`.
 4. **Mã bộ dữ liệu và máy chính.** `collectionId` được tạo một lần, khi bộ dữ liệu ra đời. `deviceId` được tạo một lần cho mỗi lần cài trên một máy. Trước mỗi lần ghi, app đọc `thong-tin.json`:
    - chưa có file: thư mục mới, ghi bình thường;
