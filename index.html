@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flashcard</title>
+  <!-- Đặt chế độ sáng/tối TRƯỚC khi trang hiện, để không bị nháy màu. 'auto' (hoặc lỗi) = theo Windows. -->
+  <script>
+    try {
+      var t = localStorage.getItem('flashcard-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) { /* bỏ qua: dùng chế độ theo Windows */ }
+  </script>
+  <link rel="stylesheet" href="lib/katex/katex.min.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <div id="env-bar" class="env-bar" hidden></div>
+  <header id="nav-bar" class="nav-bar">Flashcard</header>
+  <main id="app" class="app"></main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

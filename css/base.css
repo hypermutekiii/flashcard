@@ -1,0 +1,92 @@
+/* Đặt lại mặc định, kiểu chữ, nút, ô nhập, vòng focus, thanh nhãn môi trường.
+   Chỉ dùng biến từ tokens.css; không viết mã màu ở đây. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, figure, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--color-accent-text); text-decoration: none; }
+img, svg { max-width: 100%; }
+[hidden] { display: none !important; }
+
+h1 { font-size: var(--text-large-title); font-weight: 700; line-height: 1.2; letter-spacing: -0.022em; }
+h2 { font-size: var(--text-title); font-weight: 650; line-height: 1.25; }
+small { font-size: var(--text-small); }
+code, pre { font-family: var(--font-code); }
+
+/* Nút: cao tối thiểu 44px; rê chuột sáng nhẹ, bấm co lại (chỉ đổi transform/opacity) */
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--color-fill);
+  color: var(--color-accent-text);
+  cursor: pointer;
+  transition: transform var(--dur-out) var(--ease-out), opacity var(--dur-out) var(--ease-out);
+}
+button:hover { opacity: 0.8; transition-duration: var(--dur-in); }
+button:active { transform: scale(var(--press-scale)); transition-duration: var(--dur-press); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
+
+input, textarea, select {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-separator);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+textarea { line-height: 1.6; }
+
+/* Vòng sáng khi dùng bàn phím */
+:focus-visible { outline: 3px solid var(--color-accent-text); outline-offset: 2px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Thanh nhãn môi trường: để không bao giờ nhầm bản thử với bản thật.
+   Cam cho bản thử, đỏ cho môi trường lạ. */
+.env-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  background: var(--env-test-bg);
+  color: var(--env-test-text);
+  font-size: var(--text-small);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.env-bar[data-kind='unknown'] { background: var(--env-unknown-bg); color: var(--env-unknown-text); }
+
+/* Thanh điều hướng: kính chỉ ở đây, không bao giờ nằm sau nội dung thẻ */
+.nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  border-bottom: 1px solid var(--glass-border);
+  font-weight: 600;
+}
+.app { max-width: var(--page-max); margin: 0 auto; padding: var(--space-5) var(--space-5) var(--space-8); }
