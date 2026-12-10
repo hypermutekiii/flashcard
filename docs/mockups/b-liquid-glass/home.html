@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi" data-variant="b" data-screen="home">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[THỬ] Mẫu B · Trang chính</title>
+  <link rel="icon" href="data:,">
+  <script>try { var t = localStorage.getItem('mockup-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../../../lib/katex/katex.min.css">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="../shared/mockup.js"></script>
+</head>
+<body>
+  <div class="top">
+    <div class="env-bar" data-env-bar>BẢN THỬ - localhost</div>
+    <header class="nav nav--large">
+      <div class="nav__left"></div>
+      <p class="nav__title">Flashcard</p>
+      <div class="nav__right">
+        <a class="nav-btn nav-btn--icon" href="editor.html" title="Tạo thẻ (N)" aria-label="Tạo thẻ"><span class="icon" data-icon="plus"></span></a>
+      </div>
+    </header>
+  </div>
+
+  <main class="page home">
+    <div class="large-title">
+      <p class="large-title__date" data-today>Thứ Năm, 10 tháng 12</p>
+      <h1 class="large-title__text">Flashcard</h1>
+    </div>
+
+    <div class="home-grid">
+      <section class="today" aria-labelledby="today-label">
+        <div class="today__body">
+          <h2 class="today__label" id="today-label">Hôm nay cần ôn</h2>
+          <p class="today__count"><span class="today__num">63</span> <span class="today__unit">thẻ</span></p>
+          <p class="today__split">
+            <span class="today__part"><span class="legend legend--review" aria-hidden="true"></span>43 ôn lại</span>
+            <span class="today__part"><span class="legend legend--new" aria-hidden="true"></span>20 mới</span>
+          </p>
+          <div class="meter" aria-hidden="true"><span class="meter__review" style="flex-grow: 43"></span><span class="meter__new" style="flex-grow: 20"></span></div>
+          <a class="btn btn--primary today__start" href="review.html">
+            <span class="icon" data-icon="play" data-fill></span><span>Ôn ngay</span><kbd>Enter</kbd>
+          </a>
+        </div>
+        <p class="today__backup"><span class="icon" data-icon="check-circle" data-fill></span>Backup: 5 phút trước</p>
+      </section>
+
+      <section class="folders" aria-labelledby="folders-label">
+        <div class="section-head">
+          <h2 id="folders-label">Thư mục</h2>
+          <span>Đến hạn</span>
+        </div>
+        <ul class="tree">
+          <li class="tree-row" data-depth="0" style="--depth: 0">
+            <button class="tree-row__toggle" type="button" aria-expanded="true" aria-label="Thu gọn Kỳ 20261"><span class="icon" data-icon="caret-down"></span></button>
+            <button class="tree-row__main" type="button" data-sheet-open="folder-sheet" data-title="Kỳ 20261" data-path="Kỳ 20261" data-due="20">
+              <span class="icon tree-row__icon" data-icon="folder" data-fill></span>
+              <span class="tree-row__name">Kỳ 20261</span>
+              <span class="tree-row__count">20</span>
+              <span class="icon tree-row__chev" data-icon="caret-right"></span>
+            </button>
+          </li>
+          <li class="tree-row" data-depth="1" style="--depth: 1">
+            <button class="tree-row__toggle" type="button" aria-expanded="true" aria-label="Thu gọn Trường điện từ"><span class="icon" data-icon="caret-down"></span></button>
+            <button class="tree-row__main" type="button" data-sheet-open="folder-sheet" data-title="Trường điện từ" data-path="Kỳ 20261 › Trường điện từ" data-due="12">
+              <span class="icon tree-row__icon" data-icon="folder" data-fill></span>
+              <span class="tree-row__name">Trường điện từ</span>
+              <span class="tree-row__count">12</span>
+              <span class="icon tree-row__chev" data-icon="caret-right"></span>
+            </button>
+          </li>
+          <li class="tree-row" data-depth="2" style="--depth: 2">
+            <span class="tree-row__toggle" aria-hidden="true"></span>
+            <button class="tree-row__main" type="button" data-sheet-open="folder-sheet" data-title="Chương 1" data-path="Kỳ 20261 › Trường điện từ › Chương 1" data-due="7">
+              <span class="icon tree-row__icon" data-icon="folder" data-fill></span>
+              <span class="tree-row__name">Chương 1</span>
+              <span class="tree-row__count">7</span>
+              <span class="icon tree-row__chev" data-icon="caret-right"></span>
+            </button>
+          </li>
+          <li class="tree-row" data-depth="2" style="--depth: 2">
+            <span class="tree-row__toggle" aria-hidden="true"></span>
+            <button class="tree-row__main" type="button" data-sheet-open="folder-sheet" data-title="Chương 2" data-path="Kỳ 20261 › Trường điện từ › Chương 2" data-due="5">
+              <span class="icon tree-row__icon" data-icon="folder" data-fill></span>
+              <span class="tree-row__name">Chương 2</span>
+              <span class="tree-row__count">5</span>
+              <span class="icon tree-row__chev" data-icon="caret-right"></span>
+            </button>
+          </li>
+          <li class="tree-row" data-depth="1" style="--depth: 1">
+            <span class="tree-row__toggle" aria-hidden="true"></span>
+            <button class="tree-row__main" type="button" data-sheet-open="folder-sheet" data-title="Xử lý tín hiệu số" data-path="Kỳ 20261 › Xử lý tín hiệu số" data-due="8">
+              <span class="icon tree-row__icon" data-icon="folder" data-fill></span>
+              <span class="tree-row__name">Xử lý tín hiệu số</span>
+              <span class="tree-row__count">8</span>
+              <span class="icon tree-row__chev" data-icon="caret-right"></span>
+            </button>
+          </li>
+          <li class="tree-row" data-depth="0" style="--depth: 0">
+            <button class="tree-row__toggle" type="button" aria-expanded="true" aria-label="Thu gọn Tiếng Nhật"><span class="icon" data-icon="caret-down"></span></button>
+            <button class="tree-row__main" type="button" data-sheet-open="folder-sheet" data-title="Tiếng Nhật" data-path="Tiếng Nhật" data-due="43">
+              <span class="icon tree-row__icon" data-icon="folder" data-fill></span>
+              <span class="tree-row__name">Tiếng Nhật</span>
+              <span class="tree-row__count">43</span>
+              <span class="icon tree-row__chev" data-icon="caret-right"></span>
+            </button>
+          </li>
+          <li class="tree-row" data-depth="1" style="--depth: 1">
+            <span class="tree-row__toggle" aria-hidden="true"></span>
+            <button class="tree-row__main" type="button" data-sheet-open="folder-sheet" data-title="N5" data-path="Tiếng Nhật › N5" data-due="43">
+              <span class="icon tree-row__icon" data-icon="folder" data-fill></span>
+              <span class="tree-row__name">N5</span>
+              <span class="tree-row__count">43</span>
+              <span class="icon tree-row__chev" data-icon="caret-right"></span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <nav class="tools" aria-label="Công cụ">
+        <a class="tool tool--create" href="editor.html">
+          <span class="tool__icon tile--blue"><span class="icon" data-icon="note-pencil"></span></span>
+          <span class="tool__label">Tạo thẻ</span><kbd>N</kbd>
+          <span class="icon tool__chev" data-icon="caret-right"></span>
+        </a>
+        <a class="tool" href="#" data-todo="Nhập CSV">
+          <span class="tool__icon tile--green"><span class="icon" data-icon="file-csv"></span></span>
+          <span class="tool__label">Nhập CSV</span><kbd>I</kbd>
+          <span class="icon tool__chev" data-icon="caret-right"></span>
+        </a>
+        <a class="tool" href="#" data-todo="Danh sách thẻ">
+          <span class="tool__icon tile--orange"><span class="icon" data-icon="cards"></span></span>
+          <span class="tool__label">Danh sách thẻ</span><kbd>D</kbd>
+          <span class="icon tool__chev" data-icon="caret-right"></span>
+        </a>
+        <a class="tool" href="#" data-todo="Cài đặt">
+          <span class="tool__icon tile--gray"><span class="icon" data-icon="gear-six"></span></span>
+          <span class="tool__label">Cài đặt</span><kbd>C</kbd>
+          <span class="icon tool__chev" data-icon="caret-right"></span>
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <dialog class="sheet" id="folder-sheet" aria-labelledby="sheet-title">
+    <div class="sheet__panel">
+      <div class="sheet__head">
+        <span class="sheet__icon"><span class="icon" data-icon="folder" data-fill></span></span>
+        <h2 class="sheet__title" id="sheet-title" data-sheet-title>Trường điện từ</h2>
+        <p class="sheet__path" data-sheet-path>Kỳ 20261 › Trường điện từ</p>
+        <p class="sheet__stats"><span data-sheet-due>12</span> thẻ đến hạn hôm nay</p>
+      </div>
+      <div class="sheet__actions">
+        <a class="sheet__action sheet__action--primary" href="review.html"><span class="icon" data-icon="play" data-fill></span>Ôn thư mục này</a>
+        <button class="sheet__action" type="button" data-todo="Xem thẻ"><span class="icon" data-icon="cards"></span>Xem thẻ</button>
+      </div>
+    </div>
+    <button class="sheet__cancel" type="button" data-sheet-close>Hủy <kbd>Esc</kbd></button>
+  </dialog>
+</body>
+</html>

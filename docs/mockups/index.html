@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[THỬ] Mẫu giao diện · chọn một hướng</title>
+  <link rel="icon" href="data:,">
+  <script>try { var t = localStorage.getItem('mockup-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="shared/base.css">
+  <style>
+    /* Trang mục lục của các mẫu: màu trung tính, không thuộc mẫu nào. */
+    :root {
+      color-scheme: light dark;
+      --font-ui: 'Inter', 'Segoe UI', sans-serif;
+      --text-body: 17px;
+      --color-bg: light-dark(#ececf0, #121214);
+      --color-surface: light-dark(#ffffff, #1f1f22);
+      --color-text: light-dark(#1d1d1f, #f2f2f7);
+      --color-text-secondary: light-dark(#55555c, #a8a8b0);
+      --color-separator: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+      --color-fill: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.26));
+      --color-accent-text: light-dark(#1d1d1f, #f2f2f7);
+      --dur-in: 150ms; --dur-out: 120ms; --dur-press: 90ms; --dur-spring: 380ms;
+      --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+      --ease-spring: ease-out;
+      --press-scale: 0.97;
+    }
+    body { background: var(--color-bg); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+    .head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    h1 { font-size: 34px; font-weight: 750; line-height: 1.2; letter-spacing: -0.022em; }
+    .lead { max-width: 720px; margin-top: 12px; color: var(--color-text-secondary); line-height: 1.6; }
+
+    .theme { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--color-fill); }
+    .theme button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 7px; background: none; font-size: 15px; font-weight: 500; cursor: pointer; }
+    .theme button[aria-pressed='true'] { background: var(--color-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); font-weight: 650; }
+
+    .variants { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 32px; }
+    .variant { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 16px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-separator); }
+    .variant__top { display: flex; align-items: center; gap: 12px; }
+    .variant__letter { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--sw-accent); color: var(--sw-on); font-size: 20px; font-weight: 750; }
+    .variant h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+    .variant p { line-height: 1.6; }
+    .variant__glass { color: var(--color-text-secondary); font-size: 15px; }
+    .swatches { display: flex; gap: 6px; }
+    .swatches span { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--color-separator); }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--color-fill);
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform var(--dur-out) var(--ease-out), background-color var(--dur-out) var(--ease-out);
+    }
+    .links a:first-child { background: var(--sw-accent); color: var(--sw-on); }
+    .links a:hover { background: light-dark(rgba(118, 118, 128, 0.2), rgba(118, 118, 128, 0.38)); transition-duration: var(--dur-in); }
+    .links a:first-child:hover { filter: brightness(0.94); background: var(--sw-accent); }
+    .links a:active { transform: scale(var(--press-scale)); transition-duration: var(--dur-press); }
+
+    /* Màu mẫu của từng biến thể (nền, mặt, màu nhấn) */
+    .variant--a { --sw-accent: light-dark(#0064dc, #0a6fdf); --sw-on: #ffffff; }
+    .variant--b { --sw-accent: light-dark(#0b6e7f, #0e7a8a); --sw-on: #ffffff; }
+    .variant--c { --sw-accent: light-dark(#f2b300, #ffc53d); --sw-on: #1f1d1a; }
+
+    .tips { margin-top: 40px; padding: 24px; border-radius: 16px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-separator); }
+    .tips h2 { font-size: 20px; font-weight: 700; }
+    .tips ul { display: grid; gap: 8px; margin-top: 12px; padding-left: 20px; list-style: disc; line-height: 1.6; }
+    .tips kbd { display: inline-flex; align-items: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--color-fill); font: 600 13px / 1 var(--font-ui); vertical-align: 1px; }
+    .note { margin-top: 24px; color: var(--color-text-secondary); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Chọn mẫu giao diện</h1>
+        <p class="lead">Ba mẫu đều theo phong cách iOS và có cùng nội dung, chỉ khác cách trình bày. Mỗi mẫu có ba màn hình: Trang chính, Ôn và Soạn thẻ, ở cả chế độ sáng lẫn tối. Đây là mẫu tĩnh: nút nào chưa làm sẽ hiện một thông báo nhỏ.</p>
+      </div>
+      <div class="theme" role="group" aria-label="Chế độ màu">
+        <button type="button" data-set-theme="light">Sáng</button>
+        <button type="button" data-set-theme="dark">Tối</button>
+      </div>
+    </div>
+
+    <div class="variants">
+      <section class="variant variant--a" aria-labelledby="va">
+        <div class="variant__top"><span class="variant__letter" aria-hidden="true">A</span><h2 id="va">iOS cổ điển, sáng sủa</h2></div>
+        <p>Giống app Cài đặt: nền xám rất nhạt, các nhóm danh sách màu trắng bo góc, màu nhấn xanh dương. Màn hình rộng chia hai cột như iPad.</p>
+        <p class="variant__glass">Kính: thanh trên cùng và thanh nút chấm điểm mờ nhẹ.</p>
+        <div class="swatches" aria-hidden="true"><span style="background: light-dark(#f2f2f7, #000000)"></span><span style="background: light-dark(#ffffff, #1c1c1e)"></span><span style="background: var(--sw-accent)"></span></div>
+        <div class="links">
+          <a href="a-co-dien/home.html">Trang chính</a>
+          <a href="a-co-dien/review.html">Ôn</a>
+          <a href="a-co-dien/editor.html">Soạn thẻ</a>
+        </div>
+      </section>
+
+      <section class="variant variant--b" aria-labelledby="vb">
+        <div class="variant__top"><span class="variant__letter" aria-hidden="true">B</span><h2 id="vb">iOS 26 Liquid Glass</h2></div>
+        <p>Nút và thanh công cụ là những viên kính nổi có viền sáng, bo tròn lớn. Nền có sắc màu dịu để thấy rõ kính, màu nhấn xanh mòng két.</p>
+        <p class="variant__glass">Kính: viên nút trên cùng, thanh công cụ nổi ở đáy, thanh chấm điểm, bảng trượt. Thẻ và ô nhập luôn nền đặc.</p>
+        <div class="swatches" aria-hidden="true"><span style="background: light-dark(#e3eef0, #0f1d22)"></span><span style="background: light-dark(#ffffff, #161a1f)"></span><span style="background: var(--sw-accent)"></span></div>
+        <div class="links">
+          <a href="b-liquid-glass/home.html">Trang chính</a>
+          <a href="b-liquid-glass/review.html">Ôn</a>
+          <a href="b-liquid-glass/editor.html">Soạn thẻ</a>
+        </div>
+      </section>
+
+      <section class="variant variant--c" aria-labelledby="vc">
+        <div class="variant__top"><span class="variant__letter" aria-hidden="true">C</span><h2 id="vc">Tối giản kiểu app Ghi chú</h2></div>
+        <p>Nền giấy ngà, chữ là chính, màu nhấn vàng hổ phách, gần như không có khung. Công cụ nằm ở thanh dưới cùng như app Ghi chú.</p>
+        <p class="variant__glass">Không dùng kính: thanh nào cũng là nền giấy đặc, chữ rõ nhất và máy chạy nhẹ nhất.</p>
+        <div class="swatches" aria-hidden="true"><span style="background: light-dark(#faf8f3, #1c1b19)"></span><span style="background: light-dark(#fffefa, #24231f)"></span><span style="background: var(--sw-accent)"></span></div>
+        <div class="links">
+          <a href="c-ghi-chu/home.html">Trang chính</a>
+          <a href="c-ghi-chu/review.html">Ôn</a>
+          <a href="c-ghi-chu/editor.html">Soạn thẻ</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="tips" aria-labelledby="tips-title">
+      <h2 id="tips-title">Cách thử</h2>
+      <ul>
+        <li>Thanh xám trên cùng của mỗi trang có nút <strong>A / B / C</strong> để đổi mẫu mà vẫn ở cùng màn hình, và nút <strong>Sáng / Tối</strong>. Chế độ màu được nhớ khi chuyển trang.</li>
+        <li><strong>Trang chính:</strong> cuộn xuống để xem tiêu đề lớn thu nhỏ lên thanh trên; bấm một thư mục để mở bảng trượt; <kbd>Enter</kbd> vào Ôn, <kbd>N</kbd> soạn thẻ.</li>
+        <li><strong>Ôn:</strong> <kbd>Space</kbd> lật thẻ, <kbd>1</kbd>–<kbd>4</kbd> chấm điểm, <kbd>E</kbd> sửa thẻ, <kbd>Esc</kbd> về trang chính.</li>
+        <li><strong>Soạn thẻ:</strong> đổi Cơ bản / 2 chiều và Chiều xuôi / Chiều ngược; <kbd>Ctrl+M</kbd> chèn công thức; <kbd>Esc</kbd> về trang chính.</li>
+        <li>Có thể chọn một mẫu, hoặc trộn, ví dụ: "trang chính của A, màn hình ôn của C".</li>
+      </ul>
+    </section>
+
+    <p class="note">Chữ: Inter. Biểu tượng: Phosphor. Công thức: KaTeX. Tất cả nằm trong thư mục <code>lib/</code>, chạy không cần mạng.</p>
+  </div>
+
+  <script>
+    // Nút Sáng/Tối của trang mục lục: dùng chung khóa lưu với các trang mẫu.
+    (function () {
+      var root = document.documentElement;
+      var dark = matchMedia('(prefers-color-scheme: dark)');
+      var buttons = document.querySelectorAll('[data-set-theme]');
+      function current() { return root.dataset.theme || (dark.matches ? 'dark' : 'light'); }
+      function update() {
+        for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(buttons[i].dataset.setTheme === current()));
+      }
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function (e) {
+          root.dataset.theme = e.currentTarget.dataset.setTheme;
+          try { localStorage.setItem('mockup-theme', root.dataset.theme); } catch (err) { /* không lưu được thì thôi */ }
+          update();
+        });
+      }
+      dark.addEventListener('change', update);
+      update();
+    })();
+  </script>
+</body>
+</html>

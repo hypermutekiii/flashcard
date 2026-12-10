@@ -241,7 +241,7 @@ flashcard/
 | marked | 18.4.1 | MIT | `lib/marked.esm.js` | Markdown → HTML |
 | highlight.js | 11.12.0 (gói `@highlightjs/cdn-assets`) | BSD-3-Clause | `es/core.min.js`, `es/languages/c.min.js`, `cpp.min.js` | Thêm ngôn ngữ = chép 1 file và thêm 1 dòng đăng ký. Gói có sẵn python, matlab, verilog, vhdl. |
 | idb | 8.0.4 | ISC | `build/index.js` | Bọc IndexedDB thành `async/await` cho dễ đọc *(Claude chọn)* |
-| Inter (font chữ) | 5.3.1 (gói `@fontsource-variable/inter`) | OFL-1.1 | `files/inter-latin-wght-normal.woff2`, `files/inter-vietnamese-wght-normal.woff2` | Người dùng chọn. Có đủ dấu tiếng Việt (đã kiểm tra gói có bộ `vietnamese`). |
+| Inter (font chữ) | 5.3.1 (gói `@fontsource-variable/inter`) | OFL-1.1 | `files/inter-latin-wght-normal.woff2`, `files/inter-vietnamese-wght-normal.woff2`, `files/inter-greek-wght-normal.woff2` | Người dùng chọn. Có đủ dấu tiếng Việt (đã kiểm tra gói có bộ `vietnamese`). Bộ `greek` cho các ký hiệu Ω, μ, π, Δ gõ ngoài công thức. |
 | Phosphor (biểu tượng) | 2.1.1 (gói `@phosphor-icons/core`) | MIT | chỉ những file `assets/regular/*.svg` và `assets/fill/*.svg` mà app dùng | Thay cho SF Symbols, vì SF Symbols không được phép dùng *(Claude chọn, mục 13.2)* |
 
 - Mọi file JS dùng đuôi `.js` (vì thế `katex.mjs` được chép thành `katex.esm.js`), để máy chủ nào cũng trả đúng kiểu file. *(Claude chọn)*
@@ -735,7 +735,7 @@ Hướng chính là **phong cách iOS, theo tinh thần Apple Human Interface Gu
   - Chữ nằm trên kính vẫn phải đạt độ tương phản ở mục 13.4. Nền kính phải đủ đặc để đạt mức đó.
   - Nếu trình duyệt báo người dùng muốn giảm độ trong suốt (`prefers-reduced-transparency`), app thay kính bằng nền đặc.
 - **Không dùng tài sản của Apple:** không dùng font SF Pro và bộ biểu tượng SF Symbols (giấy phép của Apple không cho dùng kiểu này), và không chép hình ảnh của Apple.
-  - **Font chữ:** Inter (license OFL, có tiếng Việt), bản biến thiên độ đậm. Chép bộ chữ `latin` và `vietnamese` vào `lib/fonts/inter/`. Code dùng font có sẵn của Windows: Cascadia Mono, dự phòng Consolas.
+  - **Font chữ:** Inter (license OFL, có tiếng Việt), bản biến thiên độ đậm. Chép bộ chữ `latin`, `vietnamese` và `greek` vào `lib/fonts/inter/`. *(Claude chọn thêm `greek`, 19 KB: người dùng hay gõ Ω, μ, π, Δ, λ ngay trong chữ thường, ngoài công thức; thiếu bộ này thì các ký hiệu đó hiện bằng font khác.)* Code dùng font có sẵn của Windows: Cascadia Mono, dự phòng Consolas.
   - **Biểu tượng:** Phosphor (license MIT). Chỉ chép những biểu tượng app dùng vào `lib/phosphor/`. *(Claude chọn Phosphor thay vì Lucide: Phosphor có cả bản nét mảnh lẫn bản tô đặc, giống cách iOS tô đặc biểu tượng của mục đang chọn.)*
 
 ### 13.3 Bước chọn mẫu giao diện (đầu chặng 1)

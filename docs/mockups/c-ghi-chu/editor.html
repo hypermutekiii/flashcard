@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi" data-variant="c" data-screen="editor">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[THỬ] Mẫu C · Soạn thẻ</title>
+  <link rel="icon" href="data:,">
+  <script>try { var t = localStorage.getItem('mockup-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../../../lib/katex/katex.min.css">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="../shared/mockup.js"></script>
+</head>
+<body>
+  <div class="top">
+    <div class="env-bar" data-env-bar>BẢN THỬ - localhost</div>
+    <header class="nav nav--modal">
+      <div class="nav__left">
+        <a class="nav-btn nav-btn--text" href="home.html" title="Đóng (Esc)">Hủy</a>
+      </div>
+      <p class="nav__title">Thẻ mới</p>
+      <div class="nav__right">
+        <button class="nav-btn nav-btn--strong" type="button" data-save title="Lưu và tạo thẻ tiếp (Ctrl+Enter)">Lưu</button>
+      </div>
+    </header>
+  </div>
+
+  <main class="page editor">
+    <section class="editor__form" aria-label="Soạn thẻ">
+      <div class="form-group">
+        <button class="form-row form-row--link" type="button" data-todo="Chọn thư mục">
+          <span class="form-row__label">Thư mục</span>
+          <span class="form-row__value">Kỳ 20261 › Trường điện từ › Chương 2</span>
+          <span class="icon form-row__chev" data-icon="caret-right"></span>
+        </button>
+        <div class="form-row">
+          <span class="form-row__label" id="type-label">Kiểu</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="type-label" data-segmented="type">
+            <button type="button" role="radio" aria-checked="false" data-value="basic">Cơ bản</button>
+            <button type="button" role="radio" aria-checked="true" data-value="basic-reverse">2 chiều</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="field">
+          <span class="field__label">Mặt trước</span>
+          <textarea rows="2" spellcheck="false">Định luật Faraday dạng vi phân</textarea>
+        </label>
+        <label class="field">
+          <span class="field__label">Mặt sau</span>
+          <textarea rows="2" spellcheck="false">$\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}$</textarea>
+        </label>
+        <details class="field field--extra" open>
+          <summary class="field__label"><span class="icon" data-icon="caret-down"></span>Chú thích</summary>
+          <textarea rows="7" spellcheck="false" aria-label="Chú thích">Từ trường biến thiên sinh ra điện trường xoáy.
+Mô phỏng theo từng bước thời gian:
+```c
+// Suất điện động cảm ứng: e = -ΔΦ/Δt
+float emf = -(flux - flux_prev) / dt;
+```</textarea>
+        </details>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row form-row--tags">
+          <span class="form-row__label">Tag</span>
+          <div class="tags">
+            <span class="tag">công thức<button type="button" aria-label="Bỏ tag công thức"><span class="icon" data-icon="x"></span></button></span>
+            <span class="tag">thi cuối kỳ<button type="button" aria-label="Bỏ tag thi cuối kỳ"><span class="icon" data-icon="x"></span></button></span>
+            <button class="tag tag--add" type="button" data-todo="Thêm tag"><span class="icon" data-icon="plus"></span>Thêm</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="insert-bar" role="toolbar" aria-label="Chèn vào nội dung">
+        <button class="btn btn--tinted" type="button" data-insert-math><span class="icon" data-icon="function"></span>Công thức<kbd>Ctrl+M</kbd></button>
+        <button class="btn btn--tinted" type="button" data-todo="Chèn code"><span class="icon" data-icon="code"></span>Code</button>
+        <button class="btn btn--tinted" type="button" data-todo="Chọn ảnh"><span class="icon" data-icon="image"></span>Ảnh</button>
+        <p class="insert-bar__hint"><kbd>Ctrl+Enter</kbd>lưu và tạo thẻ tiếp</p>
+      </div>
+    </section>
+
+    <section class="editor__preview" aria-labelledby="preview-label">
+      <div class="preview-head">
+        <h2 id="preview-label">Xem trước</h2>
+        <div class="segmented" role="radiogroup" aria-label="Chiều của thẻ" data-segmented="direction">
+          <button type="button" role="radio" aria-checked="true" data-value="forward">Chiều xuôi</button>
+          <button type="button" role="radio" aria-checked="false" data-value="reverse">Chiều ngược</button>
+        </div>
+      </div>
+      <article class="card card--preview">
+        <div data-direction="forward">
+          <p class="card__question">Định luật Faraday dạng vi phân</p>
+          <div class="card__answer">
+            <div class="formula" data-tex="\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}" data-display></div>
+            <div class="card__extra">
+              <p>Từ trường biến thiên sinh ra điện trường xoáy.<br>Mô phỏng theo từng bước thời gian:</p>
+              <pre><code class="language-c">// Suất điện động cảm ứng: e = -ΔΦ/Δt
+float emf = -(flux - flux_prev) / dt;</code></pre>
+            </div>
+          </div>
+        </div>
+        <div data-direction="reverse" hidden>
+          <div class="card__question"><div class="formula" data-tex="\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}" data-display></div></div>
+          <div class="card__answer">
+            <p class="card__answer-text">Định luật Faraday dạng vi phân</p>
+            <div class="card__extra">
+              <p>Từ trường biến thiên sinh ra điện trường xoáy.<br>Mô phỏng theo từng bước thời gian:</p>
+              <pre><code class="language-c">// Suất điện động cảm ứng: e = -ΔΦ/Δt
+float emf = -(flux - flux_prev) / dt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

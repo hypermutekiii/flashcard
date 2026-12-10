@@ -270,7 +270,7 @@ docs/  plan-chang-1.md · mockups/ (T2) · kiem-thu/chang-1.md (T4 trở đi) ·
 ### Task 2: Mẫu giao diện iOS (3 biến thể × 3 màn hình, sáng và tối) — ĐIỂM DỪNG 1
 
 **File:**
-- Tạo trong `lib/`: `katex/` (`katex.esm.js`, `katex.min.css`, `fonts/` gồm 20 file `.woff2`, `LICENSE`); `highlight/` (`core.min.js`, `languages/c.min.js`, `languages/cpp.min.js`, `LICENSE`); `fonts/inter/` (`inter-latin-wght-normal.woff2`, `inter-vietnamese-wght-normal.woff2`, `LICENSE`); `phosphor/` (`regular/*.svg`, `fill/*.svg` của các biểu tượng mẫu dùng, `LICENSE`)
+- Tạo trong `lib/`: `katex/` (`katex.esm.js`, `katex.min.css`, `fonts/` gồm 20 file `.woff2`, `LICENSE`); `highlight/` (`core.min.js`, `languages/c.min.js`, `languages/cpp.min.js`, `LICENSE`); `fonts/inter/` (`inter-latin-wght-normal.woff2`, `inter-vietnamese-wght-normal.woff2`, `inter-greek-wght-normal.woff2`, `LICENSE`); `phosphor/` (`regular/*.svg`, `fill/*.svg` của các biểu tượng mẫu dùng, `LICENSE`)
 - Tạo trong `docs/mockups/`: `index.html`, `shared/mockup.js`, `shared/mach-rc.svg`, và ba thư mục `a-co-dien/`, `b-liquid-glass/`, `c-ghi-chu/`, mỗi thư mục có `home.html`, `review.html`, `editor.html`, `style.css`
 - Sửa (sau khi người dùng chọn): `docs/design.md` mục 13.3
 
@@ -285,7 +285,7 @@ docs/  plan-chang-1.md · mockups/ (T2) · kiem-thu/chang-1.md (T4 trở đi) ·
 - [ ] **Bước 2: Chép file vào `lib/`:**
   - KaTeX: `dist/katex.mjs` → `lib/katex/katex.esm.js`; `dist/katex.min.css`; `dist/fonts/*.woff2` (20 file); `LICENSE`.
   - highlight.js: `es/core.min.js` → `lib/highlight/core.min.js`; `es/languages/c.min.js` và `cpp.min.js` → `lib/highlight/languages/`; `LICENSE`.
-  - Inter: `files/inter-latin-wght-normal.woff2`, `files/inter-vietnamese-wght-normal.woff2`, `LICENSE` → `lib/fonts/inter/`. Ghi lại dải `unicode-range` của hai bộ chữ này (lấy trong file CSS của gói) để dùng cho `@font-face`.
+  - Inter: `files/inter-latin-wght-normal.woff2`, `files/inter-vietnamese-wght-normal.woff2`, `files/inter-greek-wght-normal.woff2`, `LICENSE` → `lib/fonts/inter/`. Ghi lại dải `unicode-range` của ba bộ chữ này (lấy trong file CSS của gói) để dùng cho `@font-face`.
   - Phosphor: với mỗi biểu tượng mẫu dùng, chép `assets/regular/<tên>.svg` và `assets/fill/<tên>.svg` vào `lib/phosphor/regular/` và `lib/phosphor/fill/`; chép `LICENSE`.
 - [ ] **Bước 3: Gọi skill `taste-skill:design-taste-frontend`.** Chỉ áp dụng phần ghi ở design.md mục 13.4; bỏ hero, moment, shader và gate.
 - [ ] **Bước 4: Làm mẫu.** Ba biến thể theo bảng ở design.md mục 13.3. Mỗi biến thể có 3 trang:
@@ -408,7 +408,7 @@ docs/  plan-chang-1.md · mockups/ (T2) · kiem-thu/chang-1.md (T4 trở đi) ·
   - `--ease-spring` là một hàm `linear()` mô phỏng lò xo tắt dần nhanh (gần như không nảy), tính sẵn bằng một script Node nhỏ chạy trong thư mục tạm;
   - `@media (prefers-reduced-motion: reduce)` đặt mọi thời gian chuyển động về `0.01ms`;
   - `@media (prefers-reduced-transparency: reduce)` đặt `--glass-bg` thành màu đặc và `--glass-blur: 0px`.
-- [ ] **Bước 6: Viết `css/fonts.css` và `css/base.css`.** `fonts.css` khai báo `@font-face` cho Inter: `font-weight: 100 900`, hai bộ chữ `latin` và `vietnamese` với `unicode-range` lấy từ gói, `font-display: swap`. `base.css` gồm: đặt lại mặc định, kiểu chữ, nút, ô nhập, vòng sáng khi focus bằng bàn phím, thanh nhãn môi trường.
+- [ ] **Bước 6: Viết `css/fonts.css` và `css/base.css`.** `fonts.css` khai báo `@font-face` cho Inter: `font-weight: 100 900`, ba bộ chữ `latin`, `vietnamese` và `greek` với `unicode-range` lấy từ gói, `font-display: swap`. `base.css` gồm: đặt lại mặc định, kiểu chữ, nút, ô nhập, vòng sáng khi focus bằng bàn phím, thanh nhãn môi trường.
 - [ ] **Bước 7: Viết `index.html`, `js/ui/theme.js`, `js/main.js`.**
   - `index.html`: `lang="vi"`; nạp `lib/katex/katex.min.css`, `css/tokens.css`, `css/fonts.css`, `css/base.css`; một đoạn script nhỏ ngay trong `<head>` đọc `localStorage['flashcard-theme']` và đặt `data-theme` trước khi trang hiện (để không nháy màu); `<script type="module" src="js/main.js">`.
   - `js/main.js`: gọi `detectEnvironment(location)`, hiện `#env-bar` với `label` (bản thử: thanh màu cam; không rõ môi trường: thanh đỏ); đặt `document.title = titlePrefix + 'Flashcard'`; tạm hiện "Đang khởi động…" trong `#app`.

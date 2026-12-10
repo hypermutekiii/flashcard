@@ -1,0 +1,220 @@
+/* Phần dùng chung cho cả ba mẫu: font Inter, đặt lại mặc định, biểu tượng, màu code,
+   chuyển động chung, và thanh chọn mẫu (thanh này chỉ có trong mẫu, app thật không có).
+   Màu và số đo của từng mẫu nằm trong style.css của mẫu đó. */
+
+/* Inter bản biến thiên độ đậm. Ba bộ chữ: latin, vietnamese, greek.
+   Dải unicode-range chép từ gói @fontsource-variable/inter 5.3.1. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../../../lib/fonts/inter/inter-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../../../lib/fonts/inter/inter-vietnamese-wght-normal.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../../../lib/fonts/inter/inter-greek-wght-normal.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+/* Chế độ màu: mặc định theo Windows; nút Sáng/Tối đặt data-theme trên <html>. */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  /* Tên của dòng thời gian cuộn (tiêu đề lớn), để thanh điều hướng ở chỗ khác cũng dùng được */
+  timeline-scope: --large-title;
+}
+h1, h2, h3, p, figure, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+img, svg { max-width: 100%; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--color-accent-text); outline-offset: 2px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Biểu tượng Phosphor: tô bằng mask, nên tự đổi màu theo chữ (currentColor).
+   mockup.js gán --icon cho mỗi phần tử có data-icon. */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* Nhãn môi trường: giống nhau ở mọi mẫu, để không bao giờ nhầm bản thử với bản thật. */
+.env-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  background: #ff9f0a;
+  color: #1a1a1a;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+/* Tiêu đề lớn thu nhỏ khi cuộn (CSS scroll-driven animation).
+   Khi tiêu đề lớn trượt xuống dưới thanh trên cùng, tiêu đề nhỏ và nền thanh hiện dần.
+   --header-h là chiều cao nhãn môi trường + thanh điều hướng. */
+.large-title {
+  view-timeline: --large-title block;
+  view-timeline-inset: var(--header-h, 80px) 0px;
+}
+.nav--large .nav__title,
+.nav--large::before { opacity: 0; }
+@supports (animation-timeline: view()) {
+  .nav--large::before {
+    animation: mk-appear linear both;
+    animation-timeline: --large-title;
+    animation-range: exit 0% exit 35%;
+  }
+  .nav--large .nav__title {
+    animation: mk-appear linear both;
+    animation-timeline: --large-title;
+    animation-range: exit 55% exit 100%;
+  }
+}
+@supports not (animation-timeline: view()) {
+  .nav--large .nav__title,
+  .nav--large::before { opacity: 1; }
+}
+@keyframes mk-appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* Bảng trượt: lò xo khi hiện, mờ nhanh khi đóng. */
+.sheet[open] { animation: mk-sheet-in var(--dur-spring) var(--ease-spring); }
+.sheet[open]::backdrop { animation: mk-fade-in var(--dur-in) var(--ease-out); }
+.sheet.is-closing { animation: mk-sheet-out var(--dur-out) var(--ease-out) forwards; }
+.sheet.is-closing::backdrop { animation: mk-fade-out var(--dur-out) var(--ease-out) forwards; }
+@keyframes mk-sheet-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+@keyframes mk-sheet-out { to { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@keyframes mk-fade-in { from { opacity: 0; } }
+@keyframes mk-fade-out { to { opacity: 0; } }
+
+/* Mặt đáp hiện ra bằng lò xo nhẹ. */
+.card__answer:not([hidden]) { animation: mk-answer-in var(--dur-spring) var(--ease-spring); }
+@keyframes mk-answer-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Công thức đứng riêng: bỏ lề mặc định của KaTeX, để khoảng cách theo hệ thống của mẫu. */
+.formula .katex-display { margin: 0; }
+.formula .katex-display > .katex { white-space: normal; }
+
+/* Màu code (highlight.js) lấy từ biến của từng mẫu. */
+.hljs-comment, .hljs-quote { color: var(--code-comment); font-style: italic; }
+.hljs-keyword, .hljs-meta, .hljs-literal { color: var(--code-keyword); }
+.hljs-type, .hljs-built_in, .hljs-title { color: var(--code-type); }
+.hljs-number { color: var(--code-number); }
+.hljs-string, .hljs-char { color: var(--code-string); }
+
+/* Giảm chuyển động: bỏ trượt, nảy và co nút; chỉ đổi ngay. (:root:root để thắng biến trong style.css) */
+@media (prefers-reduced-motion: reduce) {
+  :root:root {
+    --dur-in: 0.01ms;
+    --dur-out: 0.01ms;
+    --dur-press: 0.01ms;
+    --dur-spring: 0.01ms;
+    --press-scale: 1;
+  }
+}
+/* Giảm độ trong suốt: thay kính bằng nền đặc. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:root {
+    --glass-bg: var(--glass-solid);
+    --glass-blur: 0px;
+  }
+}
+
+/* ---------- Thanh chọn mẫu (chỉ có trong mẫu) ---------- */
+.mockbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 8px 16px;
+  background: light-dark(#e3e3e8, #2c2c2e);
+  border-bottom: 1px solid light-dark(#cfcfd6, #3a3a3c);
+  color: light-dark(#2c2c2e, #e5e5ea);
+  font: 500 13px/1.2 'Inter', 'Segoe UI', sans-serif;
+  letter-spacing: 0;
+}
+.mockbar__home { font-weight: 650; }
+.mockbar__home:hover { text-decoration: underline; }
+.mockbar__group { display: flex; align-items: center; gap: 8px; }
+.mockbar__label { color: light-dark(#48484f, #b4b4bb); }
+.mockbar__seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: light-dark(#d1d1d8, #1c1c1e);
+}
+.mockbar__seg > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.mockbar__seg > [aria-current='page'],
+.mockbar__seg > [aria-pressed='true'] {
+  background: light-dark(#ffffff, #48484a);
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.mockbar__seg > :not([aria-current='page'], [aria-pressed='true']):hover {
+  background: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
+}
+.mockbar__hint { margin-left: auto; color: light-dark(#48484f, #b4b4bb); }
+
+/* Thông báo nhỏ của mẫu (khi bấm vào chức năng chưa có trong mẫu) */
+.mk-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 112px;
+  z-index: 100;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: light-dark(#1c1c1e, #f2f2f7);
+  color: light-dark(#ffffff, #1c1c1e);
+  font: 500 15px/1.4 'Inter', 'Segoe UI', sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transform: translateX(-50%);
+  animation: mk-toast-in var(--dur-spring) var(--ease-spring);
+}
+@keyframes mk-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }

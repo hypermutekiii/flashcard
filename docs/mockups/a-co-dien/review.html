@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi" data-variant="a" data-screen="review">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[THỬ] Mẫu A · Ôn</title>
+  <link rel="icon" href="data:,">
+  <script>try { var t = localStorage.getItem('mockup-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="../../../lib/katex/katex.min.css">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="../shared/mockup.js"></script>
+</head>
+<body>
+  <div class="top">
+    <div class="env-bar" data-env-bar>BẢN THỬ - localhost</div>
+    <header class="nav nav--review">
+      <div class="nav__left">
+        <a class="nav-btn nav-btn--back" href="home.html" title="Về trang chính (Esc)"><span class="icon" data-icon="caret-left"></span><span>Trang chính</span></a>
+      </div>
+      <p class="nav__title"><span data-remaining>Còn 63 thẻ</span></p>
+      <div class="nav__right">
+        <button class="nav-btn nav-btn--icon" type="button" data-undo title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><span class="icon" data-icon="arrow-counter-clockwise"></span></button>
+        <a class="nav-btn nav-btn--icon" href="editor.html" title="Sửa thẻ (E)" aria-label="Sửa thẻ"><span class="icon" data-icon="pencil-simple"></span></a>
+      </div>
+      <div class="progress" aria-hidden="true"><span data-progress style="--done: 0"></span></div>
+    </header>
+  </div>
+
+  <main class="page review">
+    <article class="card" data-card>
+      <p class="card__deck"><span class="icon" data-icon="folder"></span>Kỳ 20261 › Xử lý tín hiệu số</p>
+      <p class="card__question">Tần số cắt của mạch lọc RC thông thấp?</p>
+      <div class="card__answer" data-answer hidden>
+        <div class="formula" data-tex="f_c = \frac{1}{2\pi RC}" data-display></div>
+        <p class="card__extra">R tính bằng Ω, C tính bằng F</p>
+        <figure class="figure"><img src="../shared/mach-rc.svg" width="520" height="230" alt="Sơ đồ mạch lọc RC thông thấp: nguồn vào, điện trở R nối tiếp, tụ C nối xuống đất, điện áp ra lấy trên tụ"></figure>
+      </div>
+    </article>
+  </main>
+
+  <div class="answer-bar">
+    <div class="answer-bar__inner">
+      <button class="btn btn--primary btn--show" type="button" data-flip>Hiện đáp án <kbd>Space</kbd></button>
+      <div class="grades" data-grades hidden>
+        <button class="grade grade--again" type="button" data-grade="1" title="Again"><kbd>1</kbd><span class="grade__label">Quên</span><span class="grade__time">1 phút</span></button>
+        <button class="grade grade--hard" type="button" data-grade="2" title="Hard"><kbd>2</kbd><span class="grade__label">Khó</span><span class="grade__time">6 phút</span></button>
+        <button class="grade grade--good" type="button" data-grade="3" title="Good"><kbd>3</kbd><span class="grade__label">Nhớ</span><span class="grade__time">10 phút</span></button>
+        <button class="grade grade--easy" type="button" data-grade="4" title="Easy"><kbd>4</kbd><span class="grade__label">Dễ</span><span class="grade__time">8 ngày</span></button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
