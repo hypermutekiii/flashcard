@@ -13,3 +13,13 @@
 3. Mở tab thứ hai cùng địa chỉ: tab đó báo "App đang mở ở cửa sổ khác". Bấm "Dùng ở đây": tab đầu chuyển sang báo như vậy, tab thứ hai chạy bình thường.
 4. Cài đặt Windows → Trợ năng → Hiệu ứng hình ảnh → tắt "Hiệu ứng hoạt ảnh": chuyển màn hình và bảng trượt không còn trượt/nảy (đổi ngay).
 5. Phím tắt, bảng trượt và thông báo nhỏ chưa có nút nào gọi chúng ở bước này. Thử trong Console (F12) trên trang: `const d = await import('./js/ui/components/dialog.js'); d.confirmDialog({title:'Thử', message:'Xóa thẻ này?', danger:true})`. Bảng hiện giữa màn hình (hẹp thì sát đáy); Esc hoặc bấm nền mờ là hủy; đóng xong focus về chỗ cũ. Khi bảng đang mở, Esc không đưa về trang chính.
+
+## Task 6: thử ghi file vào thư mục Google Drive
+
+Trang tạm, chỉ để xem Edge có ghi được vào Google Drive không. Mở `http://localhost:8080/tools/thu-thu-muc.html` (sau khi `npm start`).
+
+1. Bấm "Chọn thư mục", chọn một thư mục trong Google Drive (ổ `G:` nếu Drive đang để chế độ "Truyền trực tuyến"). Bấm "Ghi file thử", rồi "Đọc lại". Nhật ký không báo LỖI, có thời gian ghi và 80 ký tự đầu của file.
+2. Mở drive.google.com: đã thấy thư mục `thu-ghi/` và các file `lan-...json`, `moi-nhat.json` chưa?
+3. Tải lại trang, bấm "Kiểm tra quyền", rồi "Xin quyền" nếu có nút. Edge có hiện lựa chọn "Cho phép mỗi lần truy cập" không? Đóng hẳn Edge, mở lại, kiểm tra quyền lần nữa và ghi lại kết quả (granted hay prompt).
+4. Nếu bước 1 lỗi: chuyển Google Drive sang chế độ "Phản chiếu tệp" rồi thử lại.
+5. Thử xong thì xóa thư mục `thu-ghi/` trong Drive.
