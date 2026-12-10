@@ -1,6 +1,6 @@
 # Thiết kế: App Flashcard ôn tập ngắt quãng
 
-> **Trạng thái:** đã duyệt ngày 2026-12-10
+> **Trạng thái:** đã duyệt ngày 2026-12-10. Cùng ngày, người dùng đổi hướng giao diện sang phong cách iOS (mục 13.2), kéo chế độ tối lên chặng 1.
 >
 > **Đọc tài liệu này trước khi lập kế hoạch hay viết code.** Chỗ nào ghi *(Claude chọn)* là quyết định do Claude đề xuất; người dùng đã đồng ý toàn bộ các mục này khi duyệt. Muốn đổi quyết định nào thì sửa ở đây trước, rồi mới sửa code.
 
@@ -39,9 +39,9 @@
 
 | Giai đoạn | Nội dung | Mục tiêu thời gian |
 |---|---|---|
-| **Chặng 1: dùng được thật** | thư mục và tag; tạo và sửa thẻ (công thức, ảnh, code, xem trước); kiểu "Cơ bản" và "Cơ bản (2 chiều)"; nhập CSV kèm mẫu lệnh cho AI; ôn bằng FSRS (4 mức, hoàn tác, giới hạn thẻ mới); màn hình chính; backup tự động, xuất/nhập .json, khôi phục; nhãn môi trường; PWA trên GitHub Pages chạy offline | 1–2 tuần |
+| **Chặng 1: dùng được thật** | thư mục và tag; tạo và sửa thẻ (công thức, ảnh, code, xem trước); kiểu "Cơ bản" và "Cơ bản (2 chiều)"; nhập CSV kèm mẫu lệnh cho AI; ôn bằng FSRS (4 mức, hoàn tác, giới hạn thẻ mới); màn hình chính; backup tự động, xuất/nhập .json, khôi phục; nhãn môi trường; giao diện phong cách iOS có chế độ sáng và tối; PWA trên GitHub Pages chạy offline | 1–2 tuần |
 | **Chặng 2: ôn thi** | chế độ ôn thi theo môn, lướt nhanh, đếm ngược ngày thi | trước mùa thi |
-| **Chặng 3: phần còn lại của Bản 1** | lưu trữ môn, thông báo nhắc ôn, số thẻ trên biểu tượng ở taskbar, xuất CSV, dọn ảnh không còn dùng, chế độ tối (nếu có) | sau đó |
+| **Chặng 3: phần còn lại của Bản 1** | lưu trữ môn, thông báo nhắc ôn, số thẻ trên biểu tượng ở taskbar, xuất CSV, dọn ảnh không còn dùng | sau đó |
 | **Bản 2** | trắc nghiệm, đúng/sai, chỉ ôn thẻ sai, thẻ tiếng Nhật (furigana, phát âm), thống kê, nhập/xuất .apkg của Anki | sau Bản 1 |
 
 **Nguyên tắc:** phần nền dữ liệu (cách lưu, số phiên bản, định dạng backup) phải làm đúng ngay từ chặng 1, vì thẻ thật bắt đầu được nhập từ đó. Các chặng sau chỉ được thêm vào, không đập đi làm lại.
@@ -208,7 +208,7 @@ flashcard/
 │     └─ screens/              home, review, editor, import, browse, settings, restore
 ├─ lib/                        thư viện chép sẵn, mỗi cái một thư mục kèm LICENSE
 │  ├─ README.md                nguồn, phiên bản, license, cách cập nhật
-│  └─ ts-fsrs/  katex/  marked/  highlight/  idb/  fonts/
+│  └─ ts-fsrs/  katex/  marked/  highlight/  idb/  fonts/inter/  phosphor/
 ├─ icons/                      icon app 192, 512, maskable
 ├─ tests/                      node --test, kèm fixtures/
 ├─ tools/
@@ -241,7 +241,8 @@ flashcard/
 | marked | 18.4.1 | MIT | `lib/marked.esm.js` | Markdown → HTML |
 | highlight.js | 11.12.0 (gói `@highlightjs/cdn-assets`) | BSD-3-Clause | `es/core.min.js`, `es/languages/c.min.js`, `cpp.min.js` | Thêm ngôn ngữ = chép 1 file và thêm 1 dòng đăng ký. Gói có sẵn python, matlab, verilog, vhdl. |
 | idb | 8.0.4 | ISC | `build/index.js` | Bọc IndexedDB thành `async/await` cho dễ đọc *(Claude chọn)* |
-| Font chữ | chọn ở bước mẫu giao diện | OFL | các file `.woff2` | Phải đủ dấu tiếng Việt |
+| Inter (font chữ) | 5.3.1 (gói `@fontsource-variable/inter`) | OFL-1.1 | `files/inter-latin-wght-normal.woff2`, `files/inter-vietnamese-wght-normal.woff2` | Người dùng chọn. Có đủ dấu tiếng Việt (đã kiểm tra gói có bộ `vietnamese`). |
+| Phosphor (biểu tượng) | 2.1.1 (gói `@phosphor-icons/core`) | MIT | chỉ những file `assets/regular/*.svg` và `assets/fill/*.svg` mà app dùng | Thay cho SF Symbols, vì SF Symbols không được phép dùng *(Claude chọn, mục 13.2)* |
 
 - Mọi file JS dùng đuôi `.js` (vì thế `katex.mjs` được chép thành `katex.esm.js`), để máy chủ nào cũng trả đúng kiểu file. *(Claude chọn)*
 - `lib/README.md` ghi nguồn, phiên bản, license, danh sách file đã chép, và cách cập nhật: tải bằng `npm pack` vào một thư mục tạm, chép file, chạy lại toàn bộ test, thử trên Edge. Mỗi thư viện có file LICENSE riêng nằm trong thư mục của nó.
@@ -332,6 +333,7 @@ flashcard/
 |---|---|---|
 | Thẻ mới mỗi ngày | 20 | Cài đặt |
 | Thư mục backup | chọn lúc mở app lần đầu | Cài đặt |
+| Giao diện: Tự động / Sáng / Tối | Tự động (theo Windows) | Cài đặt |
 | Giờ nhắc ôn (chặng 3) | 20:00, mặc định tắt | Cài đặt |
 | Mức nhớ mong muốn | 0,9 | Nâng cao |
 | Giờ bắt đầu ngày mới | 4 giờ sáng | Nâng cao |
@@ -640,6 +642,7 @@ README cũng dặn: khi gỡ app khỏi Edge, **đừng** chọn xóa dữ liệ
 
 Màn hình Cài đặt gồm:
 - thẻ mới mỗi ngày;
+- giao diện: Tự động / Sáng / Tối;
 - thư mục backup: chọn, đổi, "Backup ngay", trạng thái;
 - "Xuất backup" và "Khôi phục…";
 - trạng thái lưu trữ bền vững;
@@ -684,7 +687,7 @@ Mục "Nâng cao" chứa các cài đặt còn lại ở mục 7.3.
   - Chỉ chạy sau khi đã backup: bấm nút thì app backup ngay trước. Backup thất bại thì dừng, không xóa gì.
   - App hiện danh sách ảnh sẽ xóa (ảnh thu nhỏ, kích thước từng ảnh, tổng dung lượng) và hỏi xác nhận trước khi xóa.
   - Chỉ xóa trong app (kho `media`), trong một giao dịch. Ảnh trong thư mục backup `anh/` vẫn giữ nguyên (quy tắc 3, mục 9.7), nên các bản backup cũ vẫn khôi phục được đủ ảnh.
-- **Chế độ tối** (nếu hướng giao diện được chọn có): tự theo chế độ sáng/tối của Windows.
+- *(Chế độ tối đã chuyển lên chặng 1, xem mục 13.2.)*
 
 ---
 
@@ -709,28 +712,57 @@ Mục "Nâng cao" chứa các cài đặt còn lại ở mục 7.3.
 - Màn hình ôn là trung tâm: thẻ nằm giữa, chữ to dễ đọc, công thức rõ ràng, xung quanh ít thứ.
 - Bàn phím trước, chuột sau: thao tác nào hay dùng cũng có phím tắt, và cạnh nút có gợi ý phím nhỏ.
 - Ít cài đặt (mục 7.3).
-- Chữ tiếng Việt đẹp: dùng font đủ dấu, chép vào `lib/fonts/`. Code dùng font có sẵn của Windows: Cascadia Mono, dự phòng Consolas.
-- Màu, cỡ chữ và khoảng cách chỉ khai báo một lần, bằng biến CSS trong `css/tokens.css`.
+- Chữ để đọc từ 16 px, độ tương phản cao (mục 13.4), ở cả chế độ sáng lẫn tối.
+- Tôn trọng cài đặt "giảm chuyển động" của Windows.
+- Màu, cỡ chữ, khoảng cách, bo góc, bóng và chuyển động chỉ khai báo một lần, bằng biến CSS trong `css/tokens.css`, có đủ giá trị cho chế độ sáng và chế độ tối.
 - Thiết kế cho màn hình laptop trước (từ 1024 px trở lên), nhưng không vỡ khi màn hình hẹp.
 - Nhìn có cá tính riêng, không giống template.
 
-### 13.2 Dùng skill `taste-skill:design-taste-frontend` thế nào
+### 13.2 Phong cách iOS (người dùng chọn)
+
+Hướng chính là **phong cách iOS, theo tinh thần Apple Human Interface Guidelines (HIG)**. App lấy cách sắp xếp và cảm giác của iOS, nhưng không dùng tài sản nào của Apple.
+
+- **Danh sách bo góc gom nhóm** như app Cài đặt: dùng cho cây thư mục, danh sách thẻ, Cài đặt và khôi phục. Mỗi nhóm là một khối bo góc. Các dòng cách nhau bằng đường kẻ mảnh thụt vào. Dòng nào bấm vào để đi tiếp thì có dấu `›` ở cuối.
+- **Tiêu đề lớn thu nhỏ khi cuộn:** mỗi màn hình có tiêu đề cỡ lớn; cuộn xuống thì tiêu đề thu nhỏ vào giữa thanh điều hướng. Đây là hiệu ứng đi theo thao tác cuộn, không phải hiệu ứng hiện dần.
+- **Thanh điều hướng mờ kính**, dính ở trên cùng; nội dung cuộn bên dưới nó.
+- **Bảng trượt (sheet):** hộp thoại, chọn thư mục, xác nhận, tóm tắt khôi phục... hiện dạng bảng trượt lên từ dưới. Khi màn hình rộng thì bảng nổi giữa màn hình, như trên iPad. Esc đóng bảng.
+- **Toggle (công tắc gạt) và segmented control (nút chọn nhiều đoạn)** thay cho ô đánh dấu và nút tròn. Ví dụ: kiểu thẻ "Cơ bản | 2 chiều"; xem trước "Chiều xuôi | Chiều ngược"; giao diện "Tự động | Sáng | Tối".
+- **Chuyển động lò xo nhẹ** khi chuyển màn hình, khi bảng trượt lên/xuống, và khi tiêu đề thu nhỏ: khoảng 300–450 ms, gần như không nảy. Làm bằng CSS (hàm `linear()` mô phỏng lò xo), không thêm thư viện. Hiệu ứng nhỏ khi rê chuột và khi bấm vẫn theo thời gian ở mục 13.4.
+- **Chế độ sáng và tối, đẹp ngay từ chặng 1.** Mặc định theo chế độ của Windows. Trong Cài đặt chọn được "Tự động | Sáng | Tối". *(Claude chọn: thêm lựa chọn này)*
+- **Hiệu ứng kính kiểu Liquid Glass chỉ dùng cho thanh điều hướng và các bảng nổi** (bảng trượt, menu, thanh nút nổi). **Không bao giờ đặt kính sau nội dung thẻ:** mặt hỏi, mặt đáp, công thức, code và khung xem trước luôn nằm trên nền đặc, để chữ và công thức luôn dễ đọc.
+  - Kính làm bằng CSS: `backdrop-filter` (làm mờ, tăng độ đậm màu) và viền sáng mảnh. Không dùng WebGL hay shader.
+  - Chữ nằm trên kính vẫn phải đạt độ tương phản ở mục 13.4. Nền kính phải đủ đặc để đạt mức đó.
+  - Nếu trình duyệt báo người dùng muốn giảm độ trong suốt (`prefers-reduced-transparency`), app thay kính bằng nền đặc.
+- **Không dùng tài sản của Apple:** không dùng font SF Pro và bộ biểu tượng SF Symbols (giấy phép của Apple không cho dùng kiểu này), và không chép hình ảnh của Apple.
+  - **Font chữ:** Inter (license OFL, có tiếng Việt), bản biến thiên độ đậm. Chép bộ chữ `latin` và `vietnamese` vào `lib/fonts/inter/`. Code dùng font có sẵn của Windows: Cascadia Mono, dự phòng Consolas.
+  - **Biểu tượng:** Phosphor (license MIT). Chỉ chép những biểu tượng app dùng vào `lib/phosphor/`. *(Claude chọn Phosphor thay vì Lucide: Phosphor có cả bản nét mảnh lẫn bản tô đặc, giống cách iOS tô đặc biểu tượng của mục đang chọn.)*
+
+### 13.3 Bước chọn mẫu giao diện (đầu chặng 1)
+
+Claude làm **3 biến thể, đều theo phong cách iOS** nhưng khác nhau rõ ràng, cho ba màn hình: màn hình chính, màn hình ôn và màn hình soạn thẻ. Mỗi màn hình có cả chế độ sáng và tối.
+
+| Biến thể | Cảm giác |
+|---|---|
+| **A. iOS cổ điển, sáng sủa** | giống app Cài đặt: nền xám rất nhạt, nhóm danh sách màu trắng, màu nhấn xanh dương, thanh điều hướng mờ nhẹ |
+| **B. iOS 26 Liquid Glass** | thanh điều hướng và thanh nút nổi bằng kính có viền sáng, nền màn hình có sắc màu dịu để thấy rõ kính; thẻ vẫn nằm trên nền đặc |
+| **C. iOS tối giản kiểu app Ghi chú** | nền trắng ngà, chữ là chính, màu nhấn vàng hổ phách, gần như không có khung viền |
+
+Các mẫu là HTML tĩnh trong `docs/mockups/`, dùng font Inter, biểu tượng Phosphor và nội dung thật (công thức, ảnh mạch, code C). Người dùng mở bằng Edge qua `npm start` (máy chủ được tạo ngay trước bước này), rồi chọn một biến thể, hoặc trộn vài biến thể. Biến thể được chọn trở thành `css/tokens.css` và cách làm các thành phần.
+
+### 13.4 Dùng skill `taste-skill:design-taste-frontend` thế nào
 
 Skill này được viết để làm trang web giới thiệu công ty, nên app chỉ dùng phần nguyên tắc chung của nó.
 
 - **Dùng:**
-  - một hệ thống duy nhất: một thang khoảng cách (4/8/12/16/24/32/48/64), một kiểu bo góc, một kiểu nút, một kiểu khung;
+  - một hệ thống duy nhất: một thang khoảng cách (4/8/12/16/24/32/48/64), một bộ bo góc dùng nhất quán (khối nằm trong khối khác thì bo góc nhỏ hơn khối ngoài, như iOS), một kiểu nút, một kiểu khung;
   - chữ để đọc cỡ từ 16 px, giãn dòng 1,5–1,8; không chữ nào nhỏ hơn 13 px;
-  - độ tương phản: chữ chính từ 7:1, chữ phụ từ 4,5:1;
+  - độ tương phản: chữ chính từ 7:1, chữ phụ từ 4,5:1, ở cả chế độ sáng lẫn tối;
   - viết hoa kiểu câu;
-  - hiệu ứng nhỏ khi rê chuột và khi bấm: vào 150 ms, ra 120 ms, nhấn 90 ms, một đường cong ease-out, chỉ đổi transform/opacity, tôn trọng cài đặt "giảm chuyển động" của Windows;
-  - không có hiệu ứng hiện dần khi cuộn;
+  - hiệu ứng nhỏ khi rê chuột và khi bấm: vào 150 ms, ra 120 ms, nhấn 90 ms, một đường cong ease-out, chỉ đổi transform/opacity. Chuyển động lớn dùng lò xo (mục 13.2);
+  - khi Windows bật "giảm chuyển động": bỏ trượt và nảy, chỉ đổi độ mờ thật nhanh hoặc đổi ngay;
+  - không có hiệu ứng hiện dần khi cuộn (tiêu đề lớn thu nhỏ khi cuộn là ngoại lệ có chủ đích);
   - chữ trong app viết thật, rõ ràng, không văn vẻ.
 - **Bỏ:** phần hero, quy tắc "mỗi màn hình một mục", ảnh minh họa lớn, "moment", hiệu ứng shader, và bộ chấm điểm tự động (gate) của skill.
-
-### 13.3 Bước chọn mẫu giao diện (đầu chặng 1)
-
-Claude làm 2–3 hướng thiết kế khác hẳn nhau cho ba màn hình: màn hình chính, màn hình ôn và màn hình soạn thẻ. Các mẫu là HTML tĩnh trong `docs/mockups/`, dùng nội dung thật (công thức, ảnh mạch, code C). Người dùng mở bằng Edge qua `npm start` (máy chủ được tạo ngay trước bước này), rồi chọn một hướng, hoặc trộn vài hướng. Hướng được chọn trở thành `css/tokens.css` và cách làm các thành phần.
 
 ---
 
@@ -778,6 +810,7 @@ Mỗi bước đi theo vòng: viết test (nếu là logic thuần) → viết c
 | Edge có thể từ chối `storage.persist()` | hiện trạng thái trong Cài đặt; cài thành app giúp Edge dễ đồng ý hơn; backup vẫn là lưới an toàn |
 | File backup lớn dần sau nhiều năm (ước vài chục MB) | theo dõi; nếu vượt khoảng 50 MB thì tách theo năm (đổi định dạng thì tăng phiên bản) |
 | Quy tắc thẻ anh em, hoàn tác và giới hạn thẻ mới dễ viết sai | test Node thật kỹ cho `queue` |
+| Hiệu ứng kính làm chữ khó đọc, hoặc làm máy chậm | chỉ dùng kính ở thanh điều hướng và bảng nổi; nền kính đủ đặc để đạt độ tương phản; có nền đặc thay thế (mục 13.2) |
 
 ---
 
@@ -803,6 +836,7 @@ Người dùng nên đọc lướt danh sách này; muốn đổi điều nào t
 - **Nhập CSV:** được dán thẳng nội dung; có hoàn tác lần nhập; "trùng" nghĩa là cùng mặt trước trong cùng thư mục; tag cách nhau bằng dấu phẩy.
 - **Ôn thi:** "đúng" là Nhớ hoặc Dễ; công thức chia đều và thời gian nghỉ ở mục 10; mở lại môn đã lưu trữ thì rải thẻ quá hạn ra 7 ngày.
 - **Phát triển:** không đăng ký service worker trên localhost; cổng 8080; thao tác hàng loạt để sau chặng 1.
+- **Giao diện:** biểu tượng Phosphor (thay vì Lucide); có lựa chọn "Tự động | Sáng | Tối" trong Cài đặt; chuyển động lò xo 300–450 ms làm bằng CSS; bảng trượt nổi giữa màn hình khi màn hình rộng.
 - **An toàn thêm:** mỗi lúc chỉ một cửa sổ app hoạt động; chưa có thư mục backup thì tải file backup về máy trước khi nâng cấp dữ liệu; chỉ hỗ trợ Edge/Chrome trên máy tính; link chỉ nhận `http`/`https`.
 
 ---

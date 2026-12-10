@@ -48,6 +48,7 @@ App flashcard ôn tập lặp lại ngắt quãng (FSRS) cho riêng chủ dự �
 ## Giao diện
 
 - Dùng skill `taste-skill:design-taste-frontend`, nhưng **chỉ phần nguyên tắc chung**: một hệ thống khoảng cách, chữ và màu; chữ đọc từ 16 px; độ tương phản; hiệu ứng nhỏ khi rê chuột và bấm; tôn trọng "giảm chuyển động"; chữ viết thật, rõ ràng. **Bỏ** phần dành cho trang giới thiệu công ty: hero, mỗi màn hình một mục, ảnh lớn, moment, shader, gate. Chi tiết ở mục 13 của design.md.
+- Phong cách iOS theo tinh thần Apple HIG, có chế độ sáng và tối ngay từ chặng 1 (mục 13.2). Font Inter, biểu tượng Phosphor, chép vào `lib/`. **Không dùng font SF Pro và biểu tượng SF Symbols** (giấy phép Apple). Hiệu ứng kính chỉ ở thanh điều hướng và bảng nổi, không bao giờ nằm sau nội dung thẻ.
 - Giao diện phải đẹp, có cá tính, không giống template. Bàn phím trước, chuột sau.
 
 ## Skill và git
