@@ -819,7 +819,7 @@ Mỗi bước đi theo vòng: viết test (nếu là logic thuần) → viết c
 - Ghi được bằng File System Access API: 2 file khoảng 1 MB (`createWritable()`) vào thư mục `Flashcard Backup\thu-ghi\` trong Google Drive, mất 510 ms cho cả hai; File Explorer thấy đủ 2 file; đọc lại đúng nội dung.
 - Quyền `readwrite` trong cùng phiên: `granted`.
 - Kết luận: chế độ "Truyền trực tuyến" dùng được, không cần chuyển sang "Phản chiếu tệp". Bước 7 (backup) làm tiếp theo kế hoạch.
-- Chưa thử: quyền sau khi đóng hẳn Edge rồi mở lại (`granted` hay `prompt`), và Edge có lựa chọn "Cho phép mỗi lần truy cập" không.
+- Đóng hẳn Edge rồi mở lại: quyền vẫn là `granted`, không phải hỏi lại. Vậy backup tự động chạy được mỗi phiên mà không cần bấm. Thử ở `localhost`; ở Mốc 3 kiểm tra lại trên địa chỉ GitHub Pages (bản cài thành app).
 
 ---
 
