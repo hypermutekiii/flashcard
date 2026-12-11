@@ -41,10 +41,11 @@ export function canRead(env, subfolder) {
 /**
  * Đối chiếu `thong-tin.json` hiện có với app này (quy tắc 4).
  * `claimPending` chỉ giành quyền máy chính trong CÙNG bộ dữ liệu; không bao giờ cho ghi đè bộ dữ liệu khác.
+ * `overwriteOnce` là mã bộ dữ liệu mà người dùng đã đồng ý ghi đè (hoặc false): chỉ đúng bộ dữ liệu đó mới được ghi đè.
  */
 export function checkInfo({ info, collectionId, deviceId, claimPending = false, overwriteOnce = false }) {
   if (info === null || info === undefined) return 'write';
-  if (info.collectionId !== collectionId) return overwriteOnce ? 'write' : 'collection-mismatch';
+  if (info.collectionId !== collectionId) return overwriteOnce === info.collectionId ? 'write' : 'collection-mismatch';
   if (info.deviceId !== deviceId) return claimPending ? 'write' : 'device-mismatch';
   return 'write';
 }

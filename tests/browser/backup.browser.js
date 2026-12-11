@@ -15,7 +15,7 @@ import { createDeck } from '../../js/data/decks.js';
 import { saveNote } from '../../js/data/notes.js';
 import { recordReview } from '../../js/data/review-logs.js';
 import { saveMedia } from '../../js/data/media.js';
-import { writeText, writeBlob, removeFile, readText, listNames, classifyFsError } from '../../js/data/backup-folder.js';
+import { saveFolder, writeText, writeBlob, removeFile, readText, listNames, classifyFsError } from '../../js/data/backup-folder.js';
 import { runBackup, getBackupState, setBackupFlags } from '../../js/data/backup.js';
 
 const TEST = detectEnvironment({ hostname: 'localhost' });
@@ -304,7 +304,7 @@ test('ghi đè một lần: chép moi-nhat.json cũ sang truoc-ghi-de-…, khôn
   await rawWrite(root, 'ban-thu/moi-nhat.json', 'CU');
   const existing = 'ban-thu/' + beforeOverwriteFileName(new Date());
   await rawWrite(root, existing, 'DA-CO');
-  await setBackupFlags({ overwriteOnce: true });
+  await setBackupFlags({ overwriteOnce: 'bo-du-lieu-khac' });
   const result = await runBackup({ reason: 'manual', root, env: TEST });
   equal(result.ok, true);
   equal(await rawRead(root, existing), 'DA-CO');
@@ -321,7 +321,7 @@ test('ghi đè: bản moi-nhat.json cũ được chép sang lich-su/truoc-ghi-de
   const { root } = await seed();
   await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ collectionId: 'bo-du-lieu-khac' }));
   await rawWrite(root, 'ban-thu/moi-nhat.json', 'CU');
-  await setBackupFlags({ overwriteOnce: true });
+  await setBackupFlags({ overwriteOnce: 'bo-du-lieu-khac' });
   const result = await runBackup({ reason: 'manual', root, env: TEST });
   equal(result.ok, true);
   const copies = (await rawNames(root, 'ban-thu/lich-su')).filter((n) => /^truoc-ghi-de-.*\.json$/.test(n));
@@ -335,12 +335,45 @@ test('ghi đè: bản moi-nhat.json cũ được chép sang lich-su/truoc-ghi-de
 test('ghi đè chỉ có hiệu lực một lần', async () => {
   const { root } = await seed();
   await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ collectionId: 'bo-du-lieu-khac' }));
-  await setBackupFlags({ overwriteOnce: true });
+  await setBackupFlags({ overwriteOnce: 'bo-du-lieu-khac' });
   equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
   await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ collectionId: 'bo-du-lieu-khac' }));
   const result = await runBackup({ reason: 'manual', root, env: TEST });
   equal(result.ok, false);
   equal(result.kind, 'collection-mismatch');
+});
+
+test('quyền ghi đè của bộ dữ liệu X không áp dụng cho bộ dữ liệu Y', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ collectionId: 'bo-du-lieu-Y' }));
+  await rawWrite(root, 'ban-thu/moi-nhat.json', 'CU');
+  await setBackupFlags({ overwriteOnce: 'bo-du-lieu-X' });
+  const before = await snapshot(root);
+  const result = await runBackup({ reason: 'manual', root, env: TEST });
+  equal(result.ok, false);
+  equal(result.kind, 'collection-mismatch');
+  deepEqual(await snapshot(root), before);
+});
+
+test('chọn (lưu) thư mục backup làm mất quyền ghi đè', async () => {
+  const { root } = await seed();
+  await setBackupFlags({ overwriteOnce: 'bo-du-lieu-X', claimPending: true });
+  await saveFolder(root);
+  const state = await getBackupState();
+  equal(state.overwriteOnce, false);
+  equal(state.claimPending, true, 'chỉ đổi quyền ghi đè');
+});
+
+test('thong-tin.json rỗng, moi-nhat.json của bộ dữ liệu X, được phép ghi đè X: ghi được, bản cũ được chép', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', '');
+  const old = JSON.stringify({ format: 'flashcard-backup', collectionId: 'bo-du-lieu-X' });
+  await rawWrite(root, 'ban-thu/moi-nhat.json', old);
+  await setBackupFlags({ overwriteOnce: 'bo-du-lieu-X' });
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  const copies = (await rawNames(root, 'ban-thu/lich-su')).filter((n) => n.startsWith('truoc-ghi-de-'));
+  equal(copies.length, 1);
+  equal(await rawRead(root, `ban-thu/lich-su/${copies[0]}`), old);
 });
 
 test('thư mục backup bị xóa hoặc Drive chưa chạy: báo not-found, giữ cờ chưa backup', async () => {

@@ -9,7 +9,8 @@
 //    File MỚI thì được tạo rỗng ngay từ đầu, nên ghi hỏng hay trang bị tắt giữa chừng có thể để lại file 0 byte.
 //    Vì vậy file 0 byte được coi là CHƯA CÓ (ảnh trong anh/, file lịch sử của ngày, thong-tin.json): xem backup.js.
 import { assertCanWrite, canRead } from '../core/backup-policy.js';
-import { getLocal, setLocal } from './local.js';
+import { getDb } from './db.js';
+import { getLocal } from './local.js';
 
 const FOLDER_KEY = 'backupFolder';
 
@@ -27,8 +28,15 @@ export async function getSavedFolder() {
   return (await getLocal(FOLDER_KEY)) ?? null;
 }
 
+// Chọn hay đổi thư mục thì quyền ghi đè (đã gắn với bộ dữ liệu trong thư mục cũ) mất ngay (design.md quyết định 20).
+// Lưu thư mục và xóa quyền trong CÙNG một giao dịch (đọc-rồi-ghi trạng thái backup, giữ nguyên các cờ khác).
 export async function saveFolder(handle) {
-  await setLocal(FOLDER_KEY, handle);
+  const tx = getDb().transaction('local', 'readwrite');
+  const store = tx.objectStore('local');
+  const state = await store.get('backupState');
+  if (state) await store.put({ ...state, overwriteOnce: false }, 'backupState');
+  await store.put(handle, FOLDER_KEY);
+  await tx.done;
 }
 
 // ---------- Quyền ----------

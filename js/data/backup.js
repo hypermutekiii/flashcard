@@ -69,6 +69,31 @@ export async function writeSnapshot({ root, env, relPath }) {
   await writeText(root, env, relPath, buildBackupText(dump, env, new Date()).text);
 }
 
+/**
+ * Thông tin hiệu lực của thư mục backup, dùng chung cho runBackup và các hộp thoại chọn thư mục (để mã bộ dữ liệu
+ * người dùng đồng ý ghi đè đúng là mã runBackup sẽ đối chiếu). Đọc `<sub>/thong-tin.json`; rỗng hay hỏng thì hỏi moi-nhat.json.
+ * @returns {Promise<{ok:true, info:object|null} | {ok:false, kind:string, message:string}>}
+ */
+export async function readFolderInfo({ root, env }) {
+  const sub = env.backupSubfolder;
+  const infoText = await readText(root, env, `${sub}/thong-tin.json`);
+  let info = infoText === null ? null : parseInfo(infoText);
+  if (infoText !== null && info === null) {
+    // thong-tin.json rỗng hay hỏng. Thứ tự ghi là ảnh → moi-nhat → ngày → thong-tin, nên file rỗng gần như chắc chắn là
+    // lần backup đầu của máy này bị ngắt. Nhưng không đoán bừa: hỏi moi-nhat.json xem thư mục thuộc bộ dữ liệu nào.
+    const latestText = await readText(root, env, `${sub}/moi-nhat.json`);
+    if (latestText !== null && latestText.trim() !== '') {
+      const parsed = parseBackupText(latestText);
+      const other = parsed.ok ? parsed.backup?.collectionId : null;
+      if (typeof other !== 'string' || other === '') {
+        return { ok: false, kind: 'error', message: 'File thong-tin.json trong thư mục backup bị hỏng. Hãy xóa file đó rồi bấm “Backup ngay”.' };
+      }
+      info = { collectionId: other, deviceId: await getLocal('deviceId') }; // cùng máy này; chỉ để đối chiếu bộ dữ liệu
+    } // không có hoặc rỗng: thư mục mới (info = null)
+  }
+  return { ok: true, info };
+}
+
 // ---------- Một lần backup ----------
 const FAIL_TEXT = {
   'collection-mismatch': 'Thư mục backup đang chứa dữ liệu của một bộ dữ liệu khác.',
@@ -99,21 +124,9 @@ async function attempt({ root, env, afterDump }) {
   const state = await getBackupState();
   const collectionId = (await getCollection()).collectionId;
   const deviceId = await getLocal('deviceId');
-  const infoText = await readText(root, env, `${sub}/thong-tin.json`);
-  let info = infoText === null ? null : parseInfo(infoText);
-  if (infoText !== null && info === null) {
-    // thong-tin.json rỗng hay hỏng. Thứ tự ghi là ảnh → moi-nhat → ngày → thong-tin, nên file rỗng gần như chắc chắn là
-    // lần backup đầu của máy này bị ngắt. Nhưng không đoán bừa: hỏi moi-nhat.json xem thư mục thuộc bộ dữ liệu nào.
-    const latestText = await readText(root, env, `${sub}/moi-nhat.json`);
-    if (latestText !== null && latestText.trim() !== '') {
-      const parsed = parseBackupText(latestText);
-      const other = parsed.ok ? parsed.backup?.collectionId : null;
-      if (typeof other !== 'string' || other === '') {
-        return failure('error', 'File thong-tin.json trong thư mục backup bị hỏng. Hãy xóa file đó rồi bấm “Backup ngay”.');
-      }
-      info = { collectionId: other, deviceId }; // cùng máy này; chỉ để đối chiếu bộ dữ liệu
-    } // không có hoặc rỗng: thư mục mới (info = null)
-  }
+  const read = await readFolderInfo({ root, env });
+  if (!read.ok) return failure(read.kind, read.message);
+  const info = read.info;
   const verdict = checkInfo({ info, collectionId, deviceId, claimPending: state.claimPending, overwriteOnce: state.overwriteOnce });
   if (verdict !== 'write') return failure(verdict, FAIL_TEXT[verdict]);
 
@@ -129,7 +142,7 @@ async function attempt({ root, env, afterDump }) {
   await writeMissingImages(root, env, dump);
 
   // Bước 5: ghi đè một lần thì giữ nguyên văn bản cũ, tên không bao giờ trùng file truoc-… có sẵn
-  if (state.overwriteOnce) {
+  if (state.overwriteOnce && info && state.overwriteOnce === info.collectionId) {
     const old = await readText(root, env, `${sub}/moi-nhat.json`);
     if (old !== null) {
       const name = uniqueFileName(beforeOverwriteFileName(now), await listNames(root, env, `${sub}/lich-su`));

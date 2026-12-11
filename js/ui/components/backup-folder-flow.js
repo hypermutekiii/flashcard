@@ -6,10 +6,9 @@
 //  - "Giành quyền máy chính" chỉ bỏ qua kiểm tra deviceId (cờ claimPending), chỉ đặt sau khi người dùng đồng ý.
 //  - "Chọn thư mục khác", "Không", hủy hộp thoại: không lưu gì.
 import { appState, appEvents } from '../../app-state.js';
-import { parseInfo } from '../../core/backup-format.js';
 import { decideFolderAction } from '../../core/backup-policy.js';
-import { pickFolder, saveFolder, readText, getSavedFolder, folderPermission, requestFolderPermission } from '../../data/backup-folder.js';
-import { runBackup, setBackupFlags } from '../../data/backup.js';
+import { pickFolder, saveFolder, getSavedFolder, folderPermission, requestFolderPermission } from '../../data/backup-folder.js';
+import { runBackup, setBackupFlags, readFolderInfo } from '../../data/backup.js';
 import { isAppEmpty } from '../../data/dump.js';
 import { getCollection } from '../../data/meta.js';
 import { getLocal } from '../../data/local.js';
@@ -27,6 +26,7 @@ export function toastBackupResult(result) {
 }
 
 function infoSummary(info) {
+  if (!info.counts && !info.lastBackupAt) return 'chưa rõ số thẻ và ngày ghi'; // thong-tin.json hỏng, chỉ biết bộ dữ liệu từ moi-nhat.json
   const cards = info.counts?.cards ?? 0;
   const when = info.lastBackupAt ? `lần cuối ${formatDateTime(info.lastBackupAt)}` : 'chưa rõ ngày ghi';
   return `${cards} thẻ, ${when}`;
@@ -68,8 +68,8 @@ async function collectionMismatchFlow(handle, info) {
       phrase: 'GHI ĐÈ',
     });
     if (!typed) return;
-    await saveAndNotify(handle);
-    await setBackupFlags({ overwriteOnce: true });
+    await saveAndNotify(handle); // lưu thư mục xóa mọi quyền ghi đè cũ; quyền mới chỉ cho đúng bộ dữ liệu đang hiện trong hộp thoại
+    await setBackupFlags({ overwriteOnce: info.collectionId });
     toastBackupResult(await runBackup({ reason: 'manual' }));
   }
 }
@@ -116,8 +116,12 @@ export async function chooseBackupFolderFlow() {
 
   let action, info;
   try {
-    const infoText = await readText(handle, env, `${sub}/thong-tin.json`);
-    info = infoText === null ? null : parseInfo(infoText);
+    const read = await readFolderInfo({ root: handle, env });
+    if (!read.ok) {
+      showToast(read.message, { kind: 'danger', timeoutMs: 6000 });
+      return;
+    }
+    info = read.info;
     action = decideFolderAction({
       folderName: handle.name,
       info,
@@ -159,8 +163,12 @@ export async function resolveBackupMismatch(kind) {
     showToast('Edge chưa cho phép ghi vào thư mục backup.', { kind: 'warning', timeoutMs: 6000 });
     return;
   }
-  const infoText = await readText(handle, appState.env, `${sub}/thong-tin.json`);
-  const info = infoText === null ? null : parseInfo(infoText);
+  const read = await readFolderInfo({ root: handle, env: appState.env });
+  if (!read.ok) {
+    showToast(read.message, { kind: 'danger', timeoutMs: 6000 });
+    return;
+  }
+  const info = read.info;
   if (!info) {
     // Thư mục đã đổi từ lần báo lỗi (ví dụ file bị xóa): thử backup lại để trạng thái nói đúng tình hình
     toastBackupResult(await runBackup({ reason: 'manual' }));

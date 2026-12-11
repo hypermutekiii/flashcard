@@ -36,7 +36,11 @@ test('mã bộ dữ liệu và máy chính', () => {
   assert.equal(checkInfo({ info, collectionId: 'C', deviceId: 'E', claimPending: true }), 'write');
   // giành quyền máy chính không bao giờ cho ghi đè thư mục của bộ dữ liệu khác
   assert.equal(checkInfo({ info, collectionId: 'X', deviceId: 'E', claimPending: true }), 'collection-mismatch');
-  assert.equal(checkInfo({ info, collectionId: 'X', deviceId: 'E', overwriteOnce: true }), 'write');
+  // quyền ghi đè gắn với đúng mã bộ dữ liệu đã được người dùng đồng ý
+  assert.equal(checkInfo({ info, collectionId: 'X', deviceId: 'E', overwriteOnce: 'C' }), 'write');
+  assert.equal(checkInfo({ info, collectionId: 'X', deviceId: 'E', overwriteOnce: true }), 'collection-mismatch');
+  assert.equal(checkInfo({ info, collectionId: 'X', deviceId: 'E', overwriteOnce: 'Y' }), 'collection-mismatch');
+  assert.equal(checkInfo({ info, collectionId: 'X', deviceId: 'E', overwriteOnce: false }), 'collection-mismatch');
 });
 test('chọn thư mục backup', () => {
   const base = { info: null, collectionId: 'C', deviceId: 'D', appIsEmpty: false };
