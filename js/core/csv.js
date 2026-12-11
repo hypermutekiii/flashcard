@@ -2,7 +2,7 @@
 
 export const CSV_NOT_UTF8 = "File không phải UTF-8. Trong Excel hãy chọn Lưu dạng 'CSV UTF-8'.";
 
-const BOM = '﻿';
+const BOM = String.fromCharCode(0xfeff); // BOM (U+FEFF) viết bằng mã số để không thành ký tự ẩn
 
 // fatal: true để file bảng mã Windows bị từ chối, không đọc ra chữ sai âm thầm.
 // TextDecoder tự bỏ BOM ở đầu.

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeUtf8, stripBom, stripFences, detectDelimiter, parseCsv, toCsv, CSV_NOT_UTF8 } from '../js/core/csv.js';
 
-// BOM viết bằng escape để không bị mất khi sao chép (ký tự này vô hình).
-const BOM = '﻿';
+// BOM (U+FEFF) viết bằng mã số, không dán ký tự ẩn, để sao chép không làm mất.
+const BOM = String.fromCharCode(0xfeff);
 
 test('đọc UTF-8 và bỏ BOM; mã khác thì báo đúng câu', () => {
   assert.equal(decodeUtf8(new TextEncoder().encode(BOM + 'mat_truoc\nTrường')), 'mat_truoc\nTrường');
