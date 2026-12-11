@@ -1,17 +1,17 @@
 # Tiến độ chặng 1
 
-Cập nhật: 11/12/2026, sau Task 20 (commit `385e1ec`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 11/12/2026, sau Task 21 (commit `63bf5d1`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
-- Task 1–20 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 175 đạt (ở `385e1ec`); `npm run test:browser` 36 đạt (lần chạy cuối ở `6744796`).
+- Task 1–21 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
+- Test: `npm test` 189 đạt (ở `63bf5d1`); `npm run test:browser` 36 đạt (lần chạy cuối ở `6744796`).
 - Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
 
-1. **Task 21 (Từ CSV thành ghi chú; mẫu lệnh cho AI)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
+1. **Task 22 (Màn hình nhập CSV, nhập trong một giao dịch, hoàn tác)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
    - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs`. Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
 
 ## 3. Đã xong
@@ -42,6 +42,7 @@ Cập nhật: 11/12/2026, sau Task 20 (commit `385e1ec`). File này dành cho ch
 | 19 | Màn hình chính | `e2e5921`, `77665a1` |
 | Mốc 2 | Tự thử bằng Playwright 15/15 đạt sau khi sửa 3 lỗi; chủ dự án tự thử dán ảnh Win+Shift+S và kéo ảnh từ File Explorer: được. Ảnh ở `docs/kiem-thu/moc-2/` | `6744796`, `5522d90`, `6f0c87e` |
 | 20 | Đọc và ghi CSV (`js/core/csv.js`) | `8dcf8c7`, `385e1ec` |
+| 21 | CSV thành ghi chú, tìm trùng, mẫu lệnh cho AI (`csv-import.js`, `ai-prompt.js`, `docs/mau-lenh-ai.md`) | `63bf5d1` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -90,6 +91,9 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 ### 5.1. Dữ liệu (quan trọng nhất)
 
+- **F1. Dòng đầu là tiêu đề khi có ít nhất một tên cột quen thuộc** (đã làm, Task 21; test dùng `R tính bằng Ω` thay cho `ghi chú`, vì `ghi chú` là tên khác của cột chú thích).
+- **F18. Thiếu cột:** tiêu đề không có `mat_sau` thì mọi dòng lỗi "Thiếu mặt sau."; dòng ít ô hơn tiêu đề thì ô thiếu coi là rỗng (đã làm, Task 21).
+- **Thứ tự thẻ nhập từ CSV:** ghi chú thứ i có `createdAt` = lúc nhập + i mili giây, thẻ của nó cũng vậy, để thẻ mới ra đúng thứ tự trong file (đã làm, Task 21).
 - **F25. BOM viết bằng `String.fromCharCode(0xfeff)`** trong `js/core/csv.js` và test (đã làm, Task 20), không dán ký tự ẩn.
 
 - **F34. Cờ "chưa backup" bật trong cùng giao dịch với dữ liệu** (đã làm, `db.js`). `writeTransaction` luôn gồm kho `local` và bật `backupState.dirty = true` trước khi ghi. Lỗi thì hủy cả hai. `markChanged()` chỉ tăng số đếm trong bộ nhớ và phát `data-changed`.
@@ -166,9 +170,6 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 ### 5.4. Ghi chú cho các task sắp làm
 
-- **Task 21:**
-  - F1: đổi dữ liệu test thành `'Tần số cắt,$f_c$,R tính bằng Ω,tag1'`, extra mong đợi là `'R tính bằng Ω'`.
-  - F18: thêm test "thiếu cột": tiêu đề không có `mat_sau`, và dòng ít ô hơn tiêu đề (ô thiếu coi là rỗng).
 - **Task 22:** dùng `writeTransaction` để lỗi thì không ghi gì (F4); biểu tượng mới theo F7.
 - **Task 24:** hàm thuần đặt tên file `truoc-…` nhận danh sách tên đã có, không ghi chồng (F11).
 - **Task 25 (backup):**
@@ -229,6 +230,7 @@ Không có lỗi nào làm mất dữ liệu đang được biết. Đây đều
   - Hẹn giờ thử lại ghi đè mà không `clearTimeout`.
   - Lần tải sau mà lỗi thì vẫn giữ số cũ.
 - **Logic thuần:**
+  - Nhập CSV (Task 21): số thứ tự dòng (`index`) đếm sau khi bỏ dòng trống nên có thể lệch số dòng trong file; còn thiếu vài test biên (file chỉ có tiêu đề, trùng ở thư mục chưa có, thời điểm tạo của thẻ).
   - CSV (Task 20): `detectDelimiter` đảo trạng thái ngoặc kép ở mọi dấu `"` (đúng với `""` chỉ do trùng hợp); `parseCsv` nhận `"a"b` thành `ab`, không báo lỗi.
   - `formatInterval(NaN)` ra "NaN năm".
   - `durationMs` âm hoặc NaN lọt qua phiên (màn ôn đã tự chặn).
