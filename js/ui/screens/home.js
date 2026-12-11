@@ -164,6 +164,14 @@ export async function mount(root) {
   // ---------- Nạp dữ liệu ----------
   async function load() {
     const seq = ++loadSeq;
+    try {
+      await loadInner(seq);
+    } catch (err) {
+      if (alive && seq === loadSeq) throw err; // lỗi của lần tải đã cũ hoặc màn hình đã rời: bỏ qua
+    }
+  }
+
+  async function loadInner(seq) {
     const now = new Date();
     const [decks, notes, cards, settings] = await Promise.all([listDecks(), listNotes(), listCards(), getSettings()]);
     const todayLogs = await listReviewLogsSince(dayStart(now, settings.dayStartHour).toISOString());
@@ -190,14 +198,30 @@ export async function mount(root) {
     timer = setTimeout(refresh, Math.min(Math.max(wait, MIN_TIMER_MS), MAX_TIMER_MS));
   }
 
+  // Không bao giờ ném lỗi ra ngoài: mount luôn trả về unmount để router dọn được phím và hẹn giờ.
   async function refresh() {
     if (!alive) return;
     try {
       await load();
     } catch (err) {
       console.error(err);
-      if (alive && !document.hidden) timer = setTimeout(refresh, 60_000); // lỗi tạm: thử lại sau 1 phút
+      if (!alive) return;
+      // Chưa có gì để hiện thì báo lỗi; đang hiện nội dung cũ thì giữ nguyên và thử lại sau
+      if (shown === null) renderError(err);
+      clearTimeout(timer);
+      if (!document.hidden) timer = setTimeout(refresh, 60_000); // lỗi tạm: thử lại sau 1 phút
     }
+  }
+
+  function renderError(err) {
+    counts = { learning: 0, review: 0, new: 0, total: 0 }; // Enter không bắt đầu ôn khi đang lỗi
+    const box = el('section', 'home__today');
+    const retry = el('button', 'home__btn home__btn--primary', 'Thử lại');
+    retry.type = 'button';
+    retry.addEventListener('click', () => refresh());
+    box.append(el('p', 'home__error', `Không đọc được dữ liệu: ${err?.message ?? err}`), retry);
+    todayHost.replaceChildren(box);
+    foldersHost.replaceChildren();
   }
 
   const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
@@ -218,7 +242,7 @@ export async function mount(root) {
     { key: 'c', handler: go('settings') },
   ]);
 
-  await load();
+  await refresh();
   return {
     unmount() {
       alive = false;

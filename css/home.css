@@ -88,3 +88,6 @@
 .home__tile--green { background: var(--tile-green); }
 .home__tile--orange { background: var(--tile-orange); }
 .home__tile--gray { background: var(--tile-gray); }
+
+/* ---------- Lỗi đọc dữ liệu ---------- */
+.home__error { color: var(--color-danger); font-weight: 600; }
