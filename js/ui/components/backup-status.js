@@ -5,7 +5,7 @@ import { backupStatus } from '../../core/backup-policy.js';
 import { getSavedFolder, folderPermission, requestFolderPermission } from '../../data/backup-folder.js';
 import { getBackupState, runBackup } from '../../data/backup.js';
 import { showToast } from './toast.js';
-import { chooseBackupFolderFlow, toastBackupResult } from './backup-folder-flow.js';
+import { chooseBackupFolderFlow, resolveBackupMismatch, toastBackupResult } from './backup-folder-flow.js';
 
 const REFRESH_MS = 60_000; // "5 phút trước" phải tự cập nhật
 
@@ -55,7 +55,9 @@ export function mountBackupStatus(host, { actions = true } = {}) {
   button.addEventListener('click', async () => {
     if (!onClick || button.disabled) return;
     button.disabled = true;
-    try { await onClick(); } finally { button.disabled = false; }
+    try { await onClick(); }
+    catch (e) { showToast(`Có lỗi: ${e?.message ?? e}`, { kind: 'danger', timeoutMs: 6000 }); } // không để lỗi nuốt im lặng
+    finally { button.disabled = false; }
   });
 
   async function refresh() {
@@ -70,6 +72,8 @@ export function mountBackupStatus(host, { actions = true } = {}) {
       if (env?.backupSubfolder) {
         if (!folder) action = { label: 'Chọn thư mục backup', run: chooseBackupFolderFlow };
         else if (permission !== 'granted') action = { label: 'Bấm để tiếp tục backup', run: backupNow };
+        else if (state.lastError?.kind === 'collection-mismatch') action = { label: 'Xử lý…', run: () => resolveBackupMismatch('collection-mismatch') };
+        else if (state.lastError?.kind === 'device-mismatch') action = { label: 'Dùng máy này làm máy chính…', run: () => resolveBackupMismatch('device-mismatch') };
       }
     } catch (e) {
       status = { level: 'warning', text: 'Không đọc được trạng thái backup' };

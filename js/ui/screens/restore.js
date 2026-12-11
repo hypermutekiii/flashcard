@@ -13,6 +13,7 @@ import { confirmDialog } from '../components/dialog.js';
 import { showToast } from '../components/toast.js';
 import { downloadFile } from '../components/download.js';
 import { applyTheme } from '../theme.js';
+import { formatDateTime as formatDate } from '../format-date.js';
 import { icon } from '../icons.js';
 import { appState } from '../../app-state.js';
 import { beforeRestoreFileName, exportFileName, uniqueFileName, sortHistoryNames } from '../../core/backup-policy.js';
@@ -30,11 +31,6 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-function formatDate(iso) {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export async function mount(root) {

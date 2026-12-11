@@ -1,21 +1,107 @@
-// Chọn thư mục backup (design.md mục 9.7 quy tắc 6 và 11).
-// Task 25 làm hai trường hợp 'wrong-subfolder' và 'use'. Ba trường hợp còn lại (offer-restore, collection-mismatch,
-// device-mismatch) tạm chỉ lưu thư mục; runBackup sẽ không ghi gì và báo trạng thái. Task 27 thêm hộp thoại cho chúng.
+// Chọn thư mục backup (design.md mục 9.7 quy tắc 4, 6, 8 và 11; quyết định 21).
+// Năm trường hợp sau khi chọn: wrong-subfolder, use, offer-restore, collection-mismatch, device-mismatch.
+//
+// Quy tắc đang giữ:
+//  - Thư mục của bộ dữ liệu KHÁC không bao giờ bị ghi, trừ khi người dùng chọn "Ghi đè" VÀ gõ đúng "GHI ĐÈ".
+//  - "Giành quyền máy chính" chỉ bỏ qua kiểm tra deviceId (cờ claimPending), chỉ đặt sau khi người dùng đồng ý.
+//  - "Chọn thư mục khác", "Không", hủy hộp thoại: không lưu gì.
 import { appState, appEvents } from '../../app-state.js';
 import { parseInfo } from '../../core/backup-format.js';
 import { decideFolderAction } from '../../core/backup-policy.js';
-import { pickFolder, saveFolder, readText } from '../../data/backup-folder.js';
-import { runBackup } from '../../data/backup.js';
+import { pickFolder, saveFolder, readText, getSavedFolder, folderPermission, requestFolderPermission } from '../../data/backup-folder.js';
+import { runBackup, setBackupFlags } from '../../data/backup.js';
 import { isAppEmpty } from '../../data/dump.js';
 import { getCollection } from '../../data/meta.js';
 import { getLocal } from '../../data/local.js';
-import { confirmDialog } from './dialog.js';
+import { confirmDialog, choiceDialog, typedConfirmDialog } from './dialog.js';
 import { showToast } from './toast.js';
+import { navigate } from '../router.js';
+import { formatDateTime } from '../format-date.js';
+
+const RESTORE_SOURCE_KEY = 'flashcard-restore-source'; // màn hình khôi phục đọc khóa này (Task 26)
 
 /** Báo kết quả một lần backup bằng thông báo nhỏ. */
 export function toastBackupResult(result) {
   if (result.ok) showToast('Đã backup xong.', { kind: 'success' });
   else showToast(result.message, { kind: result.kind === 'no-folder' || result.kind === 'unknown-env' ? 'warning' : 'danger', timeoutMs: 6000 });
+}
+
+function infoSummary(info) {
+  const cards = info.counts?.cards ?? 0;
+  const when = info.lastBackupAt ? `lần cuối ${formatDateTime(info.lastBackupAt)}` : 'chưa rõ ngày ghi';
+  return `${cards} thẻ, ${when}`;
+}
+
+async function saveAndNotify(handle) {
+  await saveFolder(handle);
+  appEvents.dispatchEvent(new CustomEvent('backup-status')); // để màn hình hiện tên thư mục mới ngay
+}
+
+async function saveAndBackup(handle) {
+  await saveAndNotify(handle);
+  toastBackupResult(await runBackup({ reason: 'manual' }));
+}
+
+async function openRestoreFromFolder(handle) {
+  await saveAndNotify(handle);
+  sessionStorage.setItem(RESTORE_SOURCE_KEY, 'folder-latest');
+  navigate('restore');
+}
+
+/** Thư mục chứa backup của bộ dữ liệu khác, app đang có dữ liệu: ba lối đi. */
+async function collectionMismatchFlow(handle, info) {
+  const choice = await choiceDialog({
+    title: 'Thư mục này chứa backup của một bộ dữ liệu khác',
+    message: `Backup trong thư mục: ${infoSummary(info)}.`,
+    choices: [
+      { id: 'restore', label: 'Khôi phục từ backup này' },
+      { id: 'other', label: 'Chọn thư mục khác' },
+      { id: 'overwrite', label: 'Ghi đè', danger: true },
+    ],
+  });
+  if (choice === 'restore') await openRestoreFromFolder(handle);
+  else if (choice === 'other') await chooseBackupFolderFlow();
+  else if (choice === 'overwrite') {
+    const typed = await typedConfirmDialog({
+      title: 'Ghi đè backup trong thư mục này?',
+      message: 'Backup của bộ dữ liệu kia sẽ bị thay bằng dữ liệu của máy này. Bản mới nhất của nó được chép sang lich-su/ trước khi ghi đè.',
+      phrase: 'GHI ĐÈ',
+    });
+    if (!typed) return;
+    await saveAndNotify(handle);
+    await setBackupFlags({ overwriteOnce: true });
+    toastBackupResult(await runBackup({ reason: 'manual' }));
+  }
+}
+
+/** Dữ liệu đã chuyển sang máy khác: hỏi có giành quyền máy chính không. */
+async function deviceMismatchFlow(handle, info) {
+  const when = info.lastBackupAt ? ` (lần ghi cuối ${formatDateTime(info.lastBackupAt)})` : '';
+  const yes = await confirmDialog({
+    title: 'Dùng máy này làm máy chính?',
+    message: `Dữ liệu đã chuyển sang máy khác${when}. Dùng máy này làm máy chính? Máy kia sẽ ngừng ghi backup.`,
+    confirmLabel: 'Dùng máy này',
+    cancelLabel: 'Không',
+  });
+  if (!yes) return;
+  await saveAndNotify(handle);
+  await setBackupFlags({ claimPending: true });
+  toastBackupResult(await runBackup({ reason: 'manual' }));
+}
+
+/** Máy mới, app còn trống, thư mục đã có backup: đề nghị khôi phục. */
+async function offerRestoreFlow(handle, info) {
+  await saveAndNotify(handle);
+  const yes = await confirmDialog({
+    title: 'Khôi phục từ backup?',
+    message: `Thư mục này đã có backup (${infoSummary(info)}). Khôi phục dữ liệu từ backup này?`,
+    confirmLabel: 'Khôi phục',
+    cancelLabel: 'Không',
+  });
+  if (yes) {
+    sessionStorage.setItem(RESTORE_SOURCE_KEY, 'folder-latest');
+    navigate('restore');
+  }
 }
 
 export async function chooseBackupFolderFlow() {
@@ -28,12 +114,13 @@ export async function chooseBackupFolderFlow() {
   const handle = await pickFolder();
   if (!handle) return; // người dùng bấm Hủy
 
-  let action;
+  let action, info;
   try {
     const infoText = await readText(handle, env, `${sub}/thong-tin.json`);
+    info = infoText === null ? null : parseInfo(infoText);
     action = decideFolderAction({
       folderName: handle.name,
-      info: infoText === null ? null : parseInfo(infoText),
+      info,
       collectionId: (await getCollection()).collectionId,
       deviceId: await getLocal('deviceId'),
       appIsEmpty: await isAppEmpty(),
@@ -54,9 +141,31 @@ export async function chooseBackupFolderFlow() {
     if (again) await chooseBackupFolderFlow();
     return;
   }
+  if (action === 'offer-restore') return offerRestoreFlow(handle, info);
+  if (action === 'collection-mismatch') return collectionMismatchFlow(handle, info);
+  if (action === 'device-mismatch') return deviceMismatchFlow(handle, info);
+  await saveAndBackup(handle); // 'use'
+}
 
-  await saveFolder(handle);
-  appEvents.dispatchEvent(new CustomEvent('backup-status')); // để màn hình hiện tên thư mục mới ngay
-  const result = await runBackup({ reason: 'manual' });
-  toastBackupResult(result); // thành công, hoặc lý do dừng (bộ dữ liệu khác, máy khác…)
+/**
+ * Nút "Xử lý…" / "Dùng máy này làm máy chính…" trên dòng trạng thái: cùng các hộp thoại, cho thư mục ĐANG DÙNG.
+ * Phải gọi thẳng từ một cú bấm (xin quyền đọc thư mục nếu Edge đã thu hồi).
+ */
+export async function resolveBackupMismatch(kind) {
+  const handle = await getSavedFolder();
+  const sub = appState.env?.backupSubfolder;
+  if (!handle || !sub) return;
+  if (await folderPermission(handle) !== 'granted' && await requestFolderPermission(handle) !== 'granted') {
+    showToast('Edge chưa cho phép ghi vào thư mục backup.', { kind: 'warning', timeoutMs: 6000 });
+    return;
+  }
+  const infoText = await readText(handle, appState.env, `${sub}/thong-tin.json`);
+  const info = infoText === null ? null : parseInfo(infoText);
+  if (!info) {
+    // Thư mục đã đổi từ lần báo lỗi (ví dụ file bị xóa): thử backup lại để trạng thái nói đúng tình hình
+    toastBackupResult(await runBackup({ reason: 'manual' }));
+    return;
+  }
+  if (kind === 'collection-mismatch') await collectionMismatchFlow(handle, info);
+  else await deviceMismatchFlow(handle, info);
 }

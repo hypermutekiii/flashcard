@@ -131,3 +131,18 @@ Chạy `npm start` rồi mở `http://localhost:8080/#/cai-dat` bằng Edge. (Ch
 6. Khôi phục khi chưa chọn thư mục backup (mà app đang có thẻ): app tải file backup của dữ liệu hiện tại về thư mục Tải xuống rồi mới khôi phục, và báo điều đó.
 7. Trên bản thử, "Từ bản thật (ban-that, chỉ đọc)": đọc được bản của bản thật. Backup của bản thật có hộp xác nhận bình thường; backup của bản thử (`ban-thu`) hiện khung đỏ và hỏi xác nhận thêm một lần. Sau khi khôi phục, thư mục `ban-that\` không đổi gì.
 8. Xóa một file trong `ban-thu\anh\` rồi khôi phục "Bản mới nhất": tóm tắt có dòng vàng "… ảnh không tìm thấy trong thư mục anh/…"; vẫn khôi phục được, thẻ đó hiện [thiếu ảnh].
+
+## Task 27: máy chính, thư mục của bộ dữ liệu khác, lần đầu mở bản thật
+
+Thử ở Mốc 3, trên bản thật `https://hypermutekiii.github.io/flashcard/` (cài thành app trong Edge). Chạy thêm `npm test` và `npm run test:browser`.
+
+1. Lần đầu mở bản thật: hiện bảng "Chào mừng đến với Flashcard" với nút "Chọn thư mục backup" và "Để sau", kèm câu nhắc chọn "Cho phép mỗi lần truy cập". Bấm "Để sau": dòng trạng thái đỏ "Chưa chọn thư mục backup". Đóng app, mở lại: bảng không hiện nữa. Vào Cài đặt chọn thư mục: trạng thái về bình thường.
+2. Trên localhost (`npm start`), chọn đúng thư mục cha mà bản thật đang dùng: bản thử chỉ ghi vào `ban-thu\`, không đụng `ban-that\`. Bảng lần đầu không bao giờ hiện trên localhost.
+3. Thư mục của bộ dữ liệu khác (ví dụ chọn thư mục backup của một bản app đã xóa dữ liệu rồi tạo lại): hiện hộp "Thư mục này chứa backup của một bộ dữ liệu khác" với số thẻ và ngày ghi cuối.
+   - "Chọn thư mục khác": mở lại hộp chọn thư mục, chưa lưu gì.
+   - "Khôi phục từ backup này": mở màn hình Khôi phục với "Bản mới nhất" của thư mục đó.
+   - "Ghi đè": hỏi gõ `GHI ĐÈ`; nút Xác nhận chỉ bật khi gõ đúng. Sau khi xác nhận, `moi-nhat.json` cũ nằm trong `lich-su\truoc-ghi-de-….json`, `moi-nhat.json` mới là dữ liệu của máy này.
+   - Hủy hay bấm ra ngoài ở bất kỳ bước nào: thư mục không được lưu và không có file nào bị ghi.
+4. Máy mới, app còn trống, chọn thư mục đã có backup: hiện "Thư mục này đã có backup (… thẻ, lần cuối …). Khôi phục dữ liệu từ backup này?". Đồng ý: mở màn hình Khôi phục.
+5. Dữ liệu đã chuyển sang máy khác: trên máy phụ, chọn thư mục mà máy chính đang ghi: hỏi "Dùng máy này làm máy chính?". Đồng ý: backup ghi được. Quay lại máy cũ: dòng trạng thái báo "Dữ liệu đã chuyển sang máy khác" kèm nút "Dùng máy này làm máy chính…"; "Không" thì không ghi gì.
+6. Khi thư mục đang dùng bị một bộ dữ liệu khác ghi vào (ví dụ app ở trình duyệt khác cùng chọn thư mục đó và ghi đè), bấm "Backup ngay": dòng trạng thái vàng "Thư mục backup đang chứa dữ liệu khác" có nút "Xử lý…", bấm ra đúng hộp ba lựa chọn ở mục 3.

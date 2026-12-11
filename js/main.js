@@ -6,6 +6,7 @@ import { openDatabase, closeDatabase, DatabaseNewerError } from './data/db.js';
 import { getSettings } from './data/meta.js';
 import { applyTheme } from './ui/theme.js';
 import { startBackupScheduler } from './data/backup.js';
+import { runFirstRunIfNeeded } from './ui/components/first-run.js';
 
 // Hiện nhãn môi trường: bản thử luôn có thanh cam, môi trường lạ có thanh đỏ, bản thật không có thanh.
 const env = detectEnvironment(location);
@@ -94,6 +95,8 @@ async function start() {
   applyTheme((await getSettings()).theme);
   startRouter(app);
   startBackupScheduler(); // sau khi mở DB: có lịch tự backup và kiểm tra lúc mở app
+  // Lần đầu mở bản thật: bảng chọn thư mục backup. Không chặn khởi động; lỗi ở đây không được làm hỏng app.
+  runFirstRunIfNeeded().catch((e) => console.error('Lần đầu mở:', e));
 }
 
 await start();

@@ -317,6 +317,32 @@ test('ghi đè một lần: chép moi-nhat.json cũ sang truoc-ghi-de-…, khôn
   equal(parseInfo(await rawRead(root, 'ban-thu/thong-tin.json')).collectionId, (await getCollection()).collectionId);
 });
 
+test('ghi đè: bản moi-nhat.json cũ được chép sang lich-su/truoc-ghi-de-… rồi mới ghi', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ collectionId: 'bo-du-lieu-khac' }));
+  await rawWrite(root, 'ban-thu/moi-nhat.json', 'CU');
+  await setBackupFlags({ overwriteOnce: true });
+  const result = await runBackup({ reason: 'manual', root, env: TEST });
+  equal(result.ok, true);
+  const copies = (await rawNames(root, 'ban-thu/lich-su')).filter((n) => /^truoc-ghi-de-.*\.json$/.test(n));
+  equal(copies.length, 1);
+  equal(await rawRead(root, `ban-thu/lich-su/${copies[0]}`), 'CU');
+  equal(parseInfo(await rawRead(root, 'ban-thu/thong-tin.json')).collectionId, (await getCollection()).collectionId);
+  equal(parseBackupText(await rawRead(root, 'ban-thu/moi-nhat.json')).backup.collectionId, (await getCollection()).collectionId);
+  equal((await getBackupState()).overwriteOnce, false);
+});
+
+test('ghi đè chỉ có hiệu lực một lần', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ collectionId: 'bo-du-lieu-khac' }));
+  await setBackupFlags({ overwriteOnce: true });
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ collectionId: 'bo-du-lieu-khac' }));
+  const result = await runBackup({ reason: 'manual', root, env: TEST });
+  equal(result.ok, false);
+  equal(result.kind, 'collection-mismatch');
+});
+
 test('thư mục backup bị xóa hoặc Drive chưa chạy: báo not-found, giữ cờ chưa backup', async () => {
   const root = await cleanRoot();
   await openDatabase();
