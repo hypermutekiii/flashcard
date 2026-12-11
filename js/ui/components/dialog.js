@@ -41,10 +41,10 @@ export function openSheet({ title, content, size = 'medium', onCancel, beforeCan
   const closed = new Promise((resolve) => { resolveClosed = resolve; });
 
   function finish(result) {
+    const caret = readCaret(previous); // đọc TRƯỚC khi đóng: Chromium đóng <dialog> thì đưa con trỏ của ô về đầu ô
     dialog.close();
     dialog.remove();
-    // Trả focus về chỗ cũ, nếu chỗ đó còn trên trang
-    if (previous?.isConnected && typeof previous.focus === 'function') previous.focus();
+    restoreFocus(previous, caret);
     resolveClosed(result);
   }
 
@@ -82,6 +82,22 @@ export function openSheet({ title, content, size = 'medium', onCancel, beforeCan
   document.body.append(dialog);
   dialog.showModal();
   return { close, closed };
+}
+
+// Vị trí con trỏ trong ô chữ (input/textarea); phần tử khác thì null.
+function readCaret(el) {
+  if (typeof el?.setSelectionRange !== 'function' || el.selectionStart == null) return null;
+  return [el.selectionStart, el.selectionEnd, el.selectionDirection ?? 'none'];
+}
+
+// Trả focus về chỗ cũ, nếu chỗ đó còn trên trang.
+// Ô chữ: Chromium tự trả focus khi đóng <dialog> nhưng KHÔNG đưa con trỏ gõ của trang về ô đó (và đưa con trỏ
+// của ô về đầu ô), nên ô có focus mà phím chữ không vào: mất chữ đầu khi gõ ngay sau hộp "Thư mục mới".
+// focus() lúc ô đã có focus thì không làm gì, nên đặt lại vùng chọn của chính ô về đúng chỗ cũ.
+function restoreFocus(el, caret) {
+  if (!el?.isConnected || typeof el.focus !== 'function') return;
+  el.focus();
+  if (caret && document.activeElement === el) el.setSelectionRange(...caret);
 }
 
 // ---------- Thành phần dùng chung của các hộp thoại ----------
