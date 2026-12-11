@@ -83,7 +83,6 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
   }
 
   const isNew = !oldNote;
-  const existingCards = oldNote ? await getCardsByNote(oldNote.id) : [];
 
   // ---------- Trạng thái ----------
   const state = {
@@ -334,6 +333,9 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
         return null;
       }
       // Đổi sang kiểu ít chiều hơn: hỏi trước khi bỏ thẻ (lịch sử ôn của thẻ đó vẫn được giữ)
+      // Đọc thẻ hiện có NGAY LÚC LƯU (không dùng danh sách lúc mở): trình soạn thẻ có thể còn mở sau một lần lưu,
+      // và lần lưu trước có thể đã tạo thêm thẻ chiều ngược.
+      const existingCards = oldNote ? await getCardsByNote(oldNote.id) : [];
       if (existingCards.some((c) => !type.templates.includes(c.template))) {
         const ok = await confirmDialog({
           title: 'Bỏ thẻ chiều ngược?',
