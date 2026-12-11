@@ -3,7 +3,7 @@
 const placeholder = () => import('./placeholder.js');
 
 export const SCREENS = {
-  home: placeholder,
+  home: () => import('./home.js'),
   review: () => import('./review.js'),
   editor: () => import('./editor.js'),
   browse: () => import('./browse.js'),

@@ -87,3 +87,14 @@ Chạy `npm start`, mở `http://localhost:8080/#/the/moi`, tạo 3 thẻ (một
 7. Mở lại `#/on-tap` khi hết thẻ: hiện "Không có thẻ nào cần ôn lúc này." Mở `#/on-tap/abc` (id không có): hiện "Không tìm thấy thư mục này." và địa chỉ đổi thành `#/on-tap`, nút Back của Edge không kẹt.
 8. Thu hẹp cửa sổ dưới 520 px: nút quay lại chỉ còn mũi tên, tiêu đề không bị xuống dòng. Thử cả chế độ sáng và tối; bật "giảm chuyển động" của Windows thì thẻ đổi ngay, không trượt.
 9. Chấm nhầm thẻ cuối phiên: ở màn tóm tắt bấm Ctrl+Z (hoặc nút mũi tên vòng ở thanh trên): thẻ hiện lại ở mặt hỏi, `reviewLogs` giảm một dòng; chấm lại thì tóm tắt hiện lại. Chưa chấm thẻ nào mà bấm Ctrl+Z: hiện "Không còn gì để hoàn tác".
+
+## Task 19: màn hình chính
+
+Chạy `npm start`, mở `http://localhost:8080/`. (Chạy thêm `npm test`: 166 đạt.)
+
+1. Lần đầu mở (chưa có thẻ nào): thấy lời mời với hai nút "Tạo thẻ đầu tiên" và "Nhập CSV". Bấm Enter lúc này không đi đâu cả.
+2. Tạo 2 thẻ ở 2 thư mục khác nhau (ví dụ "Trường điện từ" và "Tiếng Nhật"): khối "Hôm nay cần ôn" ghi số 2 thật lớn, dòng nhỏ "(2 mới)"; mỗi thư mục ghi số thẻ của nó, thư mục cha cộng cả thư mục con. Thư mục không có thẻ đến hạn thì để trống số.
+3. Bấm một thư mục: hộp hỏi hiện hai lựa chọn "Ôn thư mục này" và "Xem thẻ" (và "Hủy"). Chọn "Ôn thư mục này": chỉ ôn thẻ của thư mục đó. Ôn hết mọi thẻ rồi về trang chính: ghi "Hôm nay xong rồi".
+4. Thử các phím trên trang chính: Enter (bắt đầu ôn, chỉ khi còn thẻ), N (tạo thẻ), I (nhập CSV), D (danh sách thẻ), C (cài đặt). Mỗi phím có chữ gợi ý ngay cạnh nút. Đang gõ trong một ô chữ (ví dụ ô tìm ở danh sách thẻ) thì các phím chữ cái không có tác dụng. Tab tới một dòng thư mục rồi bấm Enter: hộp hỏi mở ra đúng một lần.
+5. Để app mở qua 4 giờ sáng (hoặc đổi giờ Windows sang sau 4 giờ sáng hôm sau): số thẻ tự làm mới. Chuyển sang cửa sổ khác rồi quay lại cũng làm mới số ngay.
+6. Thu hẹp cửa sổ dưới 960 px: các khối xếp thành một cột, không bị tràn ngang. Thử cả chế độ sáng và tối.
