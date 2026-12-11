@@ -73,8 +73,8 @@ writeFileSync(FILE_PHIEN_BAN, setAppVersion(goc.phienBan, moi));
 writeFileSync(FILE_SW, setAppVersion(goc.sw, moi));
 console.log(`Phiên bản ${cu} -> ${moi}. Đang chạy test...\n`);
 
-// 7. Chạy đúng thứ `npm test` chạy. Hỏng thì trả hai file về NGUYÊN VĂN ban đầu.
-const test = spawnSync('npm', ['test'], { cwd: ROOT, stdio: 'inherit', shell: true });
+// 7. Chạy đúng thứ `npm test` chạy (một chuỗi cố định, không có tham số lạ nên dùng shell an toàn). Hỏng thì trả hai file về NGUYÊN VĂN ban đầu.
+const test = spawnSync('npm test', { cwd: ROOT, stdio: 'inherit', shell: true });
 if (test.status !== 0) {
   writeFileSync(FILE_PHIEN_BAN, goc.phienBan);
   writeFileSync(FILE_SW, goc.sw);
