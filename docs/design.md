@@ -276,7 +276,7 @@ flashcard/
 - `APP_VERSION` (ví dụ `1.0.0`) hiện trong Cài đặt và tăng mỗi lần đưa lên GitHub Pages. Nó khác `SCHEMA_VERSION` (mục 7.2). Số này nằm ở hai chỗ: `js/version.js` và `sw.js` (trình duyệt chỉ biết có bản mới khi chính file `sw.js` đổi). `npm test` có test kiểm tra hai chỗ luôn bằng nhau.
 - **Đưa lên GitHub chỉ bằng một lệnh: `npm run phat-hanh`**, không bao giờ push tay. *(Chủ dự án yêu cầu: không phải tự nhớ tăng số phiên bản.)* Lệnh chạy trên nhánh `main` và làm lần lượt:
   1. kiểm tra đang ở nhánh `main`, không còn thay đổi chưa commit, và đã có remote `origin`;
-  2. kiểm tra repo không chứa thẻ, ảnh của thẻ (`.webp`), file `.csv`, `.apkg` hay file backup (repo công khai; cùng mẫu kiểm tra ở Task 30 của kế hoạch chặng 1);
+  2. kiểm tra repo không chứa thẻ, ảnh của thẻ (`.webp`), file `.csv`, `.apkg` hay file backup (repo công khai; cùng mẫu kiểm tra ở Task 30 của kế hoạch chặng 1). Kiểm cả file đang có lẫn mọi file nằm trong các commit sắp đẩy lên (file đã xóa ở commit sau vẫn bị đẩy lên cùng commit cũ), và đọc đúng tên file có dấu tiếng Việt;
   3. tăng số vá của `APP_VERSION` ở cả `js/version.js` và `sw.js` (ví dụ `1.0.0` → `1.0.1`);
   4. chạy `npm test`; hỏng thì trả hai file về số cũ và dừng;
   5. commit "Phát hành phiên bản X.Y.Z";
