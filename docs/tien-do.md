@@ -1,17 +1,17 @@
 # Tiến độ chặng 1
 
-Cập nhật: 11/12/2026, sau Task 22 (commit `ab7941a`) và lần sửa cỡ công thức (`6b446df`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 11/12/2026, sau Task 23 (commit `609d04f`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
-- Task 1–22 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 191 đạt, `npm run test:browser` 41 đạt (cả hai chạy ở `6b446df`).
+- Task 1–23 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
+- Test: `npm test` 204 đạt (ở `609d04f`); `npm run test:browser` 41 đạt (ở `6b446df`).
 - Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 và chụp lại ảnh 08, rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
 
-1. **Task 23 (Định dạng file backup)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
+1. **Task 24 (Quy tắc backup)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
    - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs` (cả danh sách) và `chup-lai-08.mjs` (chỉ ảnh 08, 08b). Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
 
 ## 3. Đã xong
@@ -45,6 +45,7 @@ Cập nhật: 11/12/2026, sau Task 22 (commit `ab7941a`) và lần sửa cỡ c�
 | 21 | CSV thành ghi chú, tìm trùng, mẫu lệnh cho AI (`csv-import.js`, `ai-prompt.js`, `docs/mau-lenh-ai.md`) | `63bf5d1` |
 | — | Chủ dự án xem ảnh 08, quyết: ô chỉ có một công thức `$...$` thì hiện như `$$...$$`; mẫu lệnh AI dùng `$$` cho công thức đứng riêng (design.md 9.3, Phụ lục A). Chụp lại ảnh 08, thêm 08b | `6b446df` |
 | 22 | Màn hình nhập CSV: xem trước, nhập trong một giao dịch, hoàn tác (`js/data/import.js`, `js/ui/screens/import.js`) | `ab7941a` |
+| 23 | Định dạng file backup: tạo, kiểm tra, tóm tắt (`js/core/backup-format.js`). Sửa 1 vòng: giá trị `null` bị từ chối rõ ràng; ảnh không có dữ liệu chỉ cảnh báo (design 9.7 sửa trước) | `6f5fa1b`, `34a9aa6`, `609d04f` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -189,6 +190,7 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
   - F9: `replaceAllData` trả settings, màn hình tự gọi `applyTheme` (giữ hướng ui → data → core).
   - F10: file `.json` thiếu dữ liệu ảnh thì cảnh báo "`<n>` ảnh không có trong file; thẻ sẽ hiện [thiếu ảnh]." kèm gợi ý khôi phục từ thư mục.
   - F11.
+  - Từ Task 23: khôi phục phải xóa và ghi mọi kho trong **một** giao dịch (lỗi ghi thì dữ liệu cũ còn nguyên). Bản ghi ảnh không có dữ liệu thì bỏ, thẻ hiện [thiếu ảnh] (`validateBackup` đã cảnh báo). Xuất bằng tay phải đưa `Map` đủ mọi ảnh. Thư mục backup có `file` mà thiếu trong `anh/` thì cảnh báo, không chặn.
   - `rejects(promise, matcher)` trong `tests/browser/assert.js` hiện cần `matcher`. Nếu cần gọi không có matcher thì sửa `checkError` cho phép bỏ trống (F27).
 - **Task 27:** `first-run.js` đặt ở `js/ui/components/` (F23), dùng `openSheet`.
 - **Task 28:** giữ nguyên phần backup (Task 25) và xuất/khôi phục (Task 26) trong `settings.js` (F28).
@@ -246,6 +248,7 @@ Không có lỗi nào làm mất dữ liệu trong cách app đang dùng. Có m�
   - Hẹn giờ thử lại ghi đè mà không `clearTimeout`.
   - Lần tải sau mà lỗi thì vẫn giữ số cũ.
 - **Logic thuần:**
+  - Định dạng backup (Task 23): `counts`, `settings` chỉ kiểm khác `null` (nên kiểm là object; `settings: 'abc'` sẽ thành khóa "0","1","2"); bước kiểm tra cấu trúc chạy trên file chưa nâng cấp, khi có schema v2 phải nâng cấp trước; test cứng `schemaVersion: 2` (nên dùng `SCHEMA_VERSION + 1`); `file: null` không bị cảnh báo thiếu dữ liệu; còn thiếu vài test biên.
   - Nhập CSV (Task 21): số thứ tự dòng (`index`) đếm sau khi bỏ dòng trống nên có thể lệch số dòng trong file; còn thiếu vài test biên (file chỉ có tiêu đề, trùng ở thư mục chưa có, thời điểm tạo của thẻ).
   - CSV (Task 20): `detectDelimiter` đảo trạng thái ngoặc kép ở mọi dấu `"` (đúng với `""` chỉ do trùng hợp); `parseCsv` nhận `"a"b` thành `ab`, không báo lỗi.
   - `formatInterval(NaN)` ra "NaN năm".
