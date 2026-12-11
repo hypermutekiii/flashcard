@@ -146,3 +146,14 @@ Thử ở Mốc 3, trên bản thật `https://hypermutekiii.github.io/flashcard
 4. Máy mới, app còn trống, chọn thư mục đã có backup: hiện "Thư mục này đã có backup (… thẻ, lần cuối …). Khôi phục dữ liệu từ backup này?". Đồng ý: mở màn hình Khôi phục.
 5. Dữ liệu đã chuyển sang máy khác: trên máy phụ, chọn thư mục mà máy chính đang ghi: hỏi "Dùng máy này làm máy chính?". Đồng ý: backup ghi được. Quay lại máy cũ: dòng trạng thái báo "Dữ liệu đã chuyển sang máy khác" kèm nút "Dùng máy này làm máy chính…"; "Không" thì không ghi gì.
 6. Khi thư mục đang dùng bị một bộ dữ liệu khác ghi vào (ví dụ app ở trình duyệt khác cùng chọn thư mục đó và ghi đè), bấm "Backup ngay": dòng trạng thái vàng "Thư mục backup đang chứa dữ liệu khác" có nút "Xử lý…", bấm ra đúng hộp ba lựa chọn ở mục 3.
+
+## Task 28: màn hình Cài đặt đầy đủ
+
+Chạy `npm start` rồi mở `http://localhost:8080/#/cai-dat` bằng Edge. (Chạy thêm `npm test` và `npm run test:browser`.) Các nhóm theo thứ tự: Ôn tập, Giao diện, Backup, Lưu trữ, Nâng cao, Thông tin.
+
+1. Đổi "Giao diện" sang Tối rồi Sáng: đổi màu ngay; tải lại trang không bị nháy màu sai.
+2. Đặt "Thẻ mới mỗi ngày" là 5 (rời ô hoặc bấm Enter: hiện "Đã lưu"): trang chính chỉ còn tối đa 5 thẻ mới. Gõ `-1`: báo lỗi ngay dưới ô, không lưu (về trang chính vẫn là 5).
+3. Mục "Nâng cao" đang thu gọn; mở ra (chuột hoặc Tab rồi Enter), gõ bước học `10 phút`: báo lỗi; gõ `1m, 10m`: lưu được. Thử thêm mức nhớ `1,5` (báo lỗi) và `0,92` (lưu được).
+4. Mục "Thông tin" ghi phiên bản app, phiên bản dữ liệu 1, mã bộ dữ liệu (8 ký tự).
+5. Mục "Lưu trữ" ghi "Đã bật" hoặc "Chưa bật…" (có nút "Xin lưu trữ bền vững" khi chưa bật).
+6. Công tắc "Xáo trộn nhẹ ngày ôn": Tab tới công tắc, bấm Space hoặc Enter để gạt; tải lại trang vẫn giữ trạng thái.

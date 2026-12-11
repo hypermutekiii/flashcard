@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCHEMA_VERSION, DB_NAME, STORE_NAMES, DEFAULT_SETTINGS, normalizeSettings } from '../js/core/schema.js';
+import { SCHEMA_VERSION, DB_NAME, STORE_NAMES, DEFAULT_SETTINGS, normalizeSettings, validateSettings, parseSteps } from '../js/core/schema.js';
 
 test('hằng số không đổi', () => {
   assert.equal(SCHEMA_VERSION, 1);
@@ -23,4 +23,18 @@ test('giữ giá trị đã có, thêm giá trị thiếu, không làm mất kh�
 test('không dùng chung mảng với DEFAULT_SETTINGS', () => {
   normalizeSettings().learningSteps.push('1h');
   assert.deepEqual(DEFAULT_SETTINGS.learningSteps, ['1m', '10m']);
+});
+
+test('cài đặt mặc định hợp lệ; giá trị sai bị bắt', () => {
+  assert.deepEqual(validateSettings(normalizeSettings()), {});
+  const e = validateSettings(normalizeSettings({ newCardsPerDay: -1, desiredRetention: 1.2, dayStartHour: 24,
+    learningSteps: ['10x'], maximumInterval: 0, theme: 'xanh' }));
+  assert.deepEqual(Object.keys(e).sort(),
+    ['dayStartHour', 'desiredRetention', 'learningSteps', 'maximumInterval', 'newCardsPerDay', 'theme']);
+});
+test('đọc bước học', () => {
+  assert.deepEqual(parseSteps('1m, 10m'), ['1m', '10m']);
+  assert.deepEqual(parseSteps(' 1h '), ['1h']);
+  assert.deepEqual(parseSteps(''), []);
+  assert.equal(parseSteps('10 phút'), null);
 });
