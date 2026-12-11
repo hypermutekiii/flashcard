@@ -8,6 +8,6 @@ export const SCREENS = {
   editor: () => import('./editor.js'),
   browse: () => import('./browse.js'),
   import: () => import('./import.js'),
-  settings: placeholder,
+  settings: () => import('./settings.js'),
   restore: placeholder,
 };

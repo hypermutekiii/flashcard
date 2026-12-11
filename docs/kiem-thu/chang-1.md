@@ -108,3 +108,13 @@ Chạy `npm start` rồi mở `http://localhost:8080/#/nhap-csv`. (Chạy thêm 
 3. Trong Excel, lưu một file kiểu "CSV (phân cách bằng dấu phẩy)" (không phải UTF-8), chọn file đó: app báo đúng câu về UTF-8. Lưu lại kiểu "CSV UTF-8": đọc đúng, kể cả khi Excel dùng dấu `;`.
 4. Dán lại đúng CSV vừa nhập: mọi dòng hiện "Trùng" và được bỏ qua.
 5. Nhập xong bấm "Hoàn tác lần nhập này": thẻ và thư mục mới tạo biến mất.
+
+## Task 25: backup tự động vào thư mục Google Drive
+
+Chạy `npm start` rồi mở `http://localhost:8080/#/cai-dat` bằng Edge. (Chạy thêm `npm test` và `npm run test:browser`.) Bản thử chỉ ghi vào `ban-thu\`, không bao giờ vào `ban-that\`.
+
+1. Cài đặt → "Chọn thư mục…" → chọn một thư mục trong Google Drive (ví dụ `G:\My Drive\Flashcard`). Edge hỏi quyền: chọn "Cho phép mỗi lần truy cập". Trong thư mục xuất hiện `ban-thu\` có `thong-tin.json`, `moi-nhat.json`, `lich-su\`, `anh\`. **Không** có `ban-that\`.
+2. Thử chọn nhầm thư mục `ban-thu`: app báo "Bạn đã chọn thư mục “ban-thu”. Hãy chọn thư mục cha chứa nó." và không lưu thư mục đó.
+3. Tạo một thẻ, chờ 2 phút: dòng trạng thái ghi "Backup: vừa xong", `moi-nhat.json` có thẻ mới.
+4. Đóng hẳn Edge, mở lại app: nếu Edge hỏi lại quyền thì trang chính có nút "Bấm để tiếp tục backup"; một cú bấm là xong.
+5. Đổi tên thư mục backup trong File Explorer, bấm "Backup ngay": trạng thái vàng "Không tìm thấy thư mục backup". Đổi tên lại, bấm "Backup ngay": về bình thường.

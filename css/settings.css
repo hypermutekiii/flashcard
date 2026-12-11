@@ -1,0 +1,34 @@
+/* Màn hình Cài đặt và dòng trạng thái backup (mẫu A "iOS cổ điển"). Chỉ dùng biến từ tokens.css. */
+.settings { max-width: 640px; margin: 0 auto; padding-bottom: var(--space-8); }
+.settings__group { display: grid; gap: var(--space-3); }
+.settings__heading { padding: 0 var(--space-1); color: var(--color-text-secondary); font-size: var(--text-sub); font-weight: 600; }
+.settings__list { margin: 0; padding: 0; list-style: none; border-radius: var(--radius-m); background: var(--color-surface-grouped); overflow: hidden; }
+.settings__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px; padding: var(--space-2) var(--space-4); }
+.settings__row + .settings__row { border-top: 1px solid var(--color-separator); }
+.settings__row--status { display: block; padding: 0; }
+.settings__label { flex: none; }
+.settings__value { min-width: 0; color: var(--color-text-secondary); text-align: right; overflow-wrap: anywhere; }
+.settings__buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.settings__buttons button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.settings__buttons .icon { width: 20px; height: 20px; }
+.settings__hint { padding: 0 var(--space-1); color: var(--color-text-secondary); font-size: var(--text-sub); }
+.settings__hint--warn { color: var(--color-warning); }
+
+/* ---------- Dòng trạng thái backup (màn hình chính và Cài đặt) ---------- */
+.backup-status {
+  --level-color: var(--color-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+}
+.backup-status[data-level='ok'] { --level-color: var(--color-success); }
+.backup-status[data-level='warning'] { --level-color: var(--color-warning); }
+.backup-status[data-level='danger'] { --level-color: var(--color-danger); }
+.backup-status__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--level-color); }
+.backup-status__text { flex: 1 1 160px; min-width: 0; font-size: var(--text-body); overflow-wrap: anywhere; }
+.backup-status__btn { flex: none; min-height: 40px; background: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
+/* Trên màn hình chính dòng này là một khối riêng, giống các khối khác */
+.home__slot > .backup-status { border-radius: var(--radius-m); background: var(--color-surface-grouped); }

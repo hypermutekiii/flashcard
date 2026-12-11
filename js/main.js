@@ -5,6 +5,7 @@ import { acquireWindowLock, takeOverWindowLock } from './ui/single-window.js';
 import { openDatabase, closeDatabase, DatabaseNewerError } from './data/db.js';
 import { getSettings } from './data/meta.js';
 import { applyTheme } from './ui/theme.js';
+import { startBackupScheduler } from './data/backup.js';
 
 // Hiện nhãn môi trường: bản thử luôn có thanh cam, môi trường lạ có thanh đỏ, bản thật không có thanh.
 const env = detectEnvironment(location);
@@ -92,6 +93,7 @@ async function start() {
   if (lockLost) { closeDatabase(); return; } // mất khóa trong lúc mở DB: giữ màn hình "đang mở ở cửa sổ khác"
   applyTheme((await getSettings()).theme);
   startRouter(app);
+  startBackupScheduler(); // sau khi mở DB: có lịch tự backup và kiểm tra lúc mở app
 }
 
 await start();
