@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readAppVersion, setAppVersion, bumpPatch, findPrivateFiles } from './phat-hanh-core.mjs';
+import { readAppVersion, setAppVersion, bumpPatch, findPrivateFiles, parseNulList } from './phat-hanh-core.mjs';
 
 // Thư mục gốc của repo (thư mục cha của tools/); mọi lệnh chạy ở đây.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -15,8 +15,10 @@ const URL_PAGES = 'https://hypermutekiii.github.io/flashcard/';
 
 // Chạy git không qua shell. Trả về { ok, out, err }.
 function git(...args) {
+  // Tham số cuối là { raw: true } thì giữ nguyên đầu ra (cần cho -z, không cắt khoảng trắng).
+  const opt = typeof args[args.length - 1] === "object" ? args.pop() : {};
   const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
-  return { ok: r.status === 0, out: (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() };
+  return { ok: r.status === 0, out: opt.raw ? (r.stdout ?? '') : (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() };
 }
 
 function dung(cauThongBao) {
@@ -45,13 +47,19 @@ if (!git('remote', 'get-url', 'origin').ok) {
   dung('Chưa có remote "origin". Hãy chạy: git remote add origin https://github.com/hypermutekiii/flashcard.git rồi chạy lại.');
 }
 
-// 4. Repo công khai: không được chứa thẻ, ảnh, csv, backup.
-const dsFile = git('ls-files');
-if (!dsFile.ok) dung('Không đọc được danh sách file của git.');
-const rieng = findPrivateFiles(dsFile.out.split('\n').filter(Boolean));
+// 4. Repo công khai: không được chứa thẻ, ảnh, csv, backup. Kiểm CẢ file đang có LẪN mọi file
+//    nằm trong các commit sắp đẩy lên (file đã xóa ở commit sau vẫn bị đẩy lên cùng commit cũ).
+//    -z và core.quotepath=off để tên file có dấu tiếng Việt không bị git bọc ngoặc kép.
+//    Chưa có nhánh theo dõi của origin (lần push đầu) thì cả lịch sử được kiểm: thà kiểm thừa còn hơn thiếu.
+const dsHienTai = git('-c', 'core.quotepath=off', 'ls-files', '-z', { raw: true });
+const dsLichSu = git('-c', 'core.quotepath=off', 'log', '--format=', '--name-only', '-z', 'HEAD', '--not', '--remotes=origin', { raw: true });
+if (!dsHienTai.ok || !dsLichSu.ok) dung('Không đọc được danh sách file của git.');
+const hienTai = new Set(parseNulList(dsHienTai.out));
+const rieng = findPrivateFiles([...new Set([...hienTai, ...parseNulList(dsLichSu.out)])]);
 if (rieng.length > 0) {
-  dung('Repo đang chứa file có thể là dữ liệu cá nhân, không được đưa lên GitHub công khai:\n  '
-    + rieng.join('\n  ') + '\nHãy gỡ chúng khỏi git (git rm --cached) rồi chạy lại.');
+  dung('Repo có file có thể là dữ liệu cá nhân, không được đưa lên GitHub công khai:\n  '
+    + rieng.map((p) => p + (hienTai.has(p) ? '  (đang có trong repo)' : '  (chỉ nằm trong commit cũ chưa đẩy lên)')).join('\n  ')
+    + '\nĐừng push. Xem README, mục "Đưa bản mới lên".');
 }
 
 // 5. Hai file phải đang cùng một phiên bản.

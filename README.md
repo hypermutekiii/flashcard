@@ -37,7 +37,9 @@ Nếu lệnh từ chối, nó nói rõ lý do và không đổi gì:
 - **"Đang ở nhánh ..., chưa phải nhánh main"**: chạy `git checkout main` rồi chạy lại.
 - **"Còn thay đổi chưa commit"**: commit hoặc bỏ các thay đổi đó rồi chạy lại.
 - **"Chưa có remote origin"**: chạy `git remote add origin https://github.com/hypermutekiii/flashcard.git`.
-- **"Repo đang chứa file có thể là dữ liệu cá nhân"**: có thẻ, ảnh, `.csv` hay file backup trong git. Gỡ ra bằng `git rm --cached <file>`.
+- **"Repo có file có thể là dữ liệu cá nhân"**: có thẻ, ảnh, `.csv` hay file backup trong git. Lệnh ghi rõ từng file và nói nó "đang có trong repo" hay "chỉ nằm trong commit cũ chưa đẩy lên".
+  - File chưa từng `git add` thì lệnh không báo gì; chỉ cần đừng thêm nó vào git.
+  - File đã nằm trong một commit chưa đẩy lên (kể cả khi sau đó đã xóa, hoặc đã `git rm --cached`): **đừng tự sửa lịch sử git và đừng push**. Hãy nhờ Claude gỡ file khỏi các commit chưa đẩy.
 - **"js/version.js ghi ... nhưng sw.js ghi ..."**: hai số phiên bản lệch nhau, sửa cho bằng nhau.
 - **"Test không qua"**: sửa lỗi test; hai file phiên bản đã tự trả về số cũ.
 - **"Chưa đẩy lên được, máy đã trở lại như trước"**: chưa đăng nhập GitHub, mất mạng, hoặc trên GitHub có bản mới hơn (khi đó `git pull --ff-only`). Xử lý xong thì chạy lại.

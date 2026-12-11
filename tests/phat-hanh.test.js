@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  readAppVersion, setAppVersion, bumpPatch, findPrivateFiles,
+  readAppVersion, setAppVersion, bumpPatch, findPrivateFiles, parseNulList,
 } from '../tools/phat-hanh-core.mjs';
 
 test('bumpPatch: tăng số vá', () => {
@@ -66,4 +66,17 @@ test('findPrivateFiles: cho phép file thường và file mẫu của test', () 
     findPrivateFiles(['tests/fixtures/backup-v1.json', 'js/version.js', 'sw.js', 'icons/icon-192.png', 'README.md']),
     [],
   );
+});
+
+test('findPrivateFiles: bắt file có dấu tiếng Việt', () => {
+  assert.deepEqual(
+    findPrivateFiles(['Kỳ 20261/Trường điện từ.csv', 'ảnh.webp', 'Kỳ 20261/ghi chú.md']),
+    ['Kỳ 20261/Trường điện từ.csv', 'ảnh.webp'],
+  );
+});
+
+test('parseNulList: tách theo NUL, bỏ NUL cuối và mục rỗng', () => {
+  assert.deepEqual(parseNulList('a.js\0b/c.csv\0'), ['a.js', 'b/c.csv']);
+  assert.deepEqual(parseNulList('a\0\0b'), ['a', 'b']);
+  assert.deepEqual(parseNulList(''), []);
 });

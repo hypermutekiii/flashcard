@@ -39,3 +39,9 @@ export function bumpPatch(version) {
 export function findPrivateFiles(paths) {
   return paths.filter((p) => MAU_RIENG_TU.test(p));
 }
+
+// Đọc đầu ra của git khi dùng -z: các đường dẫn cách nhau bằng ký tự NUL.
+// Dùng -z (kèm core.quotepath=off) để tên file có dấu tiếng Việt không bị git bọc dấu ngoặc kép.
+export function parseNulList(output) {
+  return output.split('\0').filter((s) => s !== '');
+}
