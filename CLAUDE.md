@@ -55,3 +55,5 @@ App flashcard ôn tập lặp lại ngắt quãng (FSRS) cho riêng chủ dự �
 
 - **Không dùng skill caveman** trong dự án này.
 - Commit git sau mỗi bước hoàn thành, **message bằng tiếng Việt**.
+- **Sau mỗi task xong** (đã qua review): cập nhật `docs/tien-do.md` (task vừa xong, quyết định mới tự đưa ra, lỗi còn tồn đọng, bước tiếp theo) rồi commit.
+- Bắt đầu phiên mới: đọc `docs/tien-do.md` để biết đang ở đâu và đang làm theo quy trình nào.
