@@ -56,7 +56,9 @@ test('ôn lại: thẻ có xác suất còn nhớ thấp nhất lên trước', 
   const base = { state: 2, due: DUE_OK, last_review: '2026-11-30T03:00:00.000Z' };
   const a = mk(d.id, { ...base, stability: 2 });
   const b = mk(d.id, { ...base, stability: 50 });
-  // Đặt B trước A trong mảng để chắc chắn thứ tự không đến từ thứ tự đầu vào.
+  // Id cố định: nếu bỏ sắp theo xác suất thì thứ tự id ('card-a' < 'card-z') cho B trước A -> test hỏng.
+  a.cards[0].id = 'card-z';
+  b.cards[0].id = 'card-a';
   const res = q({ decks: [d], ...world([b, a]) });
   assert.deepEqual(ids(res.review), [a.cards[0].id, b.cards[0].id]);
 });
@@ -134,6 +136,9 @@ test('trong một thư mục, thẻ mới theo thứ tự tạo', () => {
 test('ghi chú 2 chiều mới: hôm nay chỉ học chiều xuôi', () => {
   const d = makeDeck();
   const p = mk(d.id, {}, 'basic-reverse');
+  // Id cố định: thẻ ngược có id nhỏ hơn, nên chỉ thứ tự chiều (xuôi trước) mới cho thẻ xuôi lên đầu.
+  p.cards[0].id = 'card-z';
+  p.cards[1].id = 'card-a';
   const res = q({ decks: [d], ...world([p]) });
   assert.deepEqual(ids(res.newCards), [p.cards[0].id]);
   assert.equal(p.cards[0].template, 'forward');
@@ -144,6 +149,11 @@ test('chiều ngược đã ôn hôm nay thì chiều xuôi đến hạn để m
   const d = makeDeck();
   const p = mk(d.id, REVIEW, 'basic-reverse');
   const [fwd, rev] = p.cards;
+  // Chiều xuôi nhớ kém hơn (stability thấp) nên nếu bỏ quy tắc anh em, nó sẽ lên trước chiều ngược.
+  fwd.fsrs.stability = 2;
+  rev.fsrs.stability = 50;
+  fwd.id = 'card-a';
+  rev.id = 'card-z';
   const todayLogs = [makeLog({ cardId: rev.id, noteId: p.note.id, prevState: 2 })];
   const res = q({ decks: [d], ...world([p]) }, { todayLogs });
   // Chiều ngược cũng đến hạn và là thẻ "chủ" của ghi chú nên vẫn được ôn tiếp; chiều xuôi thì không.
@@ -151,10 +161,32 @@ test('chiều ngược đã ôn hôm nay thì chiều xuôi đến hạn để m
   assert.deepEqual(ids(res.review), [rev.id]);
 });
 
+test('anh em giữa các danh sách, không có log hôm nay: chiều ngược chờ', () => {
+  // Ngày thứ 2 của ghi chú 2 chiều: chiều xuôi đang học/ôn lại, chiều ngược còn mới.
+  const d = makeDeck();
+  const cases = [
+    { name: 'học + mới', f: { state: 1, due: DUE_OK }, r: {}, list: 'learning' },
+    { name: 'ôn lại + mới', f: REVIEW, r: {}, list: 'review' },
+    { name: 'học + ôn lại', f: { state: 1, due: DUE_OK }, r: REVIEW, list: 'learning' },
+  ];
+  for (const c of cases) {
+    const p = mk(d.id, {}, 'basic-reverse');
+    const [fwd, rev] = p.cards;
+    Object.assign(fwd.fsrs, c.f);
+    Object.assign(rev.fsrs, c.r);
+    const res = q({ decks: [d], ...world([p]) });
+    assert.deepEqual(ids(res[c.list]), [fwd.id], c.name);
+    assert.equal(res.counts.total, 1, c.name);
+    assert.equal(res.counts.new, 0, c.name);
+    assert.ok(![...res.learning, ...res.review, ...res.newCards].some((x) => x.id === rev.id), c.name);
+  }
+});
+
 test('thẻ đang học đã ôn hôm nay vẫn được ôn tiếp', () => {
   const d = makeDeck();
   const p = mk(d.id, { state: 1, due: DUE_OK }, 'basic-reverse');
   const [fwd, rev] = p.cards;
+  rev.fsrs.due = '2026-12-10T01:00:00.000Z'; // chiều ngược đến hạn sớm hơn: bỏ quy tắc thì nó lên trước
   const todayLogs = [makeLog({ cardId: fwd.id, noteId: p.note.id, prevState: 0 })];
   const res = q({ decks: [d], ...world([p]) }, { todayLogs });
   assert.deepEqual(ids(res.learning), [fwd.id]); // thẻ chủ vẫn ở lại, thẻ anh em chờ
@@ -270,6 +302,25 @@ test('computeHomeData: số của mỗi thư mục bằng số khi ôn thư mụ
   assert.ok(home.counts.total > 0);
   assert.equal(home.perDeck.size, decks.length);
   for (const d of decks) {
+    assert.deepEqual(home.perDeck.get(d.id), buildQueue({ ...args, deckId: d.id }).counts, d.name);
+  }
+});
+
+test('computeHomeData: giới hạn thẻ mới chung, mỗi thư mục vẫn bằng khi ôn riêng', () => {
+  const A = makeDeck({ name: 'A' }), B = makeDeck({ name: 'B' }), C = makeDeck({ name: 'C' });
+  const decks = [A, B, C];
+  const parts = [];
+  for (const d of decks) for (let i = 0; i < 4; i++) parts.push(mk(d.id, { createdAt: `2026-12-01T00:00:0${i}.000Z` }));
+  const w = world(parts);
+  const s = normalizeSettings({ enableFuzz: false, newCardsPerDay: 5 });
+  // Một thẻ mới đã học hôm nay (ở A) -> còn 4 thẻ mới cho 12 thẻ.
+  const todayLogs = [makeLog({ prevState: 0 })];
+  const args = { ...w, decks, todayLogs, settings: s, now: NOW };
+  const home = computeHomeData(args);
+  assert.equal(home.counts.new, 4);
+  for (const d of decks) {
+    // Ôn riêng một thư mục: lấy đủ 4 thẻ của chính nó (giới hạn chung vẫn còn 4), không phải phần chia từ danh sách toàn cục.
+    assert.equal(home.perDeck.get(d.id).new, 4, d.name);
     assert.deepEqual(home.perDeck.get(d.id), buildQueue({ ...args, deckId: d.id }).counts, d.name);
   }
 });
