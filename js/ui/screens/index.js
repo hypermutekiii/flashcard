@@ -9,5 +9,5 @@ export const SCREENS = {
   browse: () => import('./browse.js'),
   import: () => import('./import.js'),
   settings: () => import('./settings.js'),
-  restore: placeholder,
+  restore: () => import('./restore.js'),
 };

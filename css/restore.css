@@ -1,0 +1,34 @@
+/* Màn hình khôi phục (mẫu A "iOS cổ điển"). Chỉ dùng biến từ tokens.css; không có kính phía sau nội dung. */
+.restore { max-width: 640px; margin: 0 auto; padding-bottom: var(--space-8); }
+.restore__body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.restore__group { display: grid; gap: var(--space-2); }
+.restore__heading { padding: 0 var(--space-1); color: var(--color-text-secondary); font-size: var(--text-sub); font-weight: 600; }
+.restore__list { margin: 0; padding: 0; list-style: none; border-radius: var(--radius-m); background: var(--color-surface-grouped); overflow: hidden; }
+.restore__item + .restore__item { border-top: 1px solid var(--color-separator); }
+.restore__row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: 100%; min-height: 52px; padding: var(--space-2) var(--space-4);
+  border: 0; border-radius: 0; background: none; color: var(--color-text); text-align: left;
+}
+.restore__rowtext { display: flex; flex-direction: column; min-width: 0; }
+.restore__label { font-size: var(--text-body); overflow-wrap: anywhere; }
+.restore__hint { color: var(--color-text-secondary); font-size: var(--text-sub); overflow-wrap: anywhere; }
+.restore__row .icon { color: var(--color-text-secondary); }
+.restore__status, .restore__empty { color: var(--color-text-secondary); font-size: var(--text-body); }
+
+.restore__box { padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); font-size: var(--text-body); overflow-wrap: anywhere; }
+.restore__box--danger { background: var(--grade-again-bg); color: var(--color-danger); box-shadow: inset 0 0 0 1px var(--color-danger); font-weight: 600; }
+.restore__box-title { font-weight: 700; }
+.restore__warning { padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); background: var(--grade-hard-bg); color: var(--color-warning); font-size: var(--text-sub); font-weight: 600; overflow-wrap: anywhere; }
+.restore__error { color: var(--color-danger); font-size: var(--text-body); font-weight: 600; overflow-wrap: anywhere; }
+.restore__error[hidden] { display: none; }
+
+.restore__table { width: 100%; border-collapse: collapse; border-radius: var(--radius-m); background: var(--color-surface-grouped); overflow: hidden; font-size: var(--text-body); }
+.restore__table th, .restore__table td { padding: var(--space-3) var(--space-4); text-align: right; border-top: 1px solid var(--color-separator); overflow-wrap: anywhere; }
+.restore__table thead th { border-top: 0; color: var(--color-text-secondary); font-size: var(--text-sub); font-weight: 600; }
+.restore__table th[scope='row'] { text-align: left; font-weight: 400; color: var(--color-text-secondary); }
+.restore__table td { font-variant-numeric: tabular-nums; }
+
+.restore__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.restore__go { background: var(--color-danger); color: light-dark(#ffffff, #1a0000); font-weight: 700; }
+.restore__back { align-self: flex-start; }

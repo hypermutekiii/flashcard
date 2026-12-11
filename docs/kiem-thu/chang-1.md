@@ -118,3 +118,16 @@ Chạy `npm start` rồi mở `http://localhost:8080/#/cai-dat` bằng Edge. (Ch
 3. Tạo một thẻ, chờ 2 phút: dòng trạng thái ghi "Backup: vừa xong", `moi-nhat.json` có thẻ mới.
 4. Đóng hẳn Edge, mở lại app: nếu Edge hỏi lại quyền thì trang chính có nút "Bấm để tiếp tục backup"; một cú bấm là xong.
 5. Đổi tên thư mục backup trong File Explorer, bấm "Backup ngay": trạng thái vàng "Không tìm thấy thư mục backup". Đổi tên lại, bấm "Backup ngay": về bình thường.
+
+## Task 26: xuất file backup và khôi phục
+
+Chạy `npm start` rồi mở `http://localhost:8080/#/cai-dat` bằng Edge. (Chạy thêm `npm test` và `npm run test:browser`.) Nên tạo vài thẻ có ảnh trước khi thử.
+
+1. Cài đặt → "Xuất backup (.json)": file `flashcard-backup-….json` về thư mục Tải xuống. Mở bằng Notepad: phần chữ đọc được nằm ở trên, ảnh (một chuỗi dài) nằm ở cuối.
+2. Xóa vài thẻ, rồi Cài đặt → "Khôi phục…" → "Chọn file .json…" → chọn file vừa xuất: bảng tóm tắt hai cột "Trong backup" và "Hiện tại" hiện đúng số. Bấm "Khôi phục", đồng ý: về trang chính, thẻ quay lại, ảnh vẫn hiện.
+3. Mở file xuất bằng Notepad, xóa một đoạn ở giữa, lưu, rồi chọn file đó để khôi phục: app hiện khung đỏ nói rõ lý do và câu "Dữ liệu hiện tại không bị đụng tới."; không có nút Khôi phục; thẻ hiện tại còn nguyên.
+4. Khôi phục → "Một bản trong lịch sử": thấy các file ngày (mới nhất trước). Chọn một bản: có bảng tóm tắt.
+5. Sau khi khôi phục từ thư mục backup, trong `ban-thu\lich-su\` có file `truoc-khoi-phuc-….json`. Khôi phục hai lần trong cùng một phút: file thứ hai có đuôi `-2`, file đầu không bị ghi chồng.
+6. Khôi phục khi chưa chọn thư mục backup (mà app đang có thẻ): app tải file backup của dữ liệu hiện tại về thư mục Tải xuống rồi mới khôi phục, và báo điều đó.
+7. Trên bản thử, "Từ bản thật (ban-that, chỉ đọc)": đọc được bản của bản thật. Backup của bản thật có hộp xác nhận bình thường; backup của bản thử (`ban-thu`) hiện khung đỏ và hỏi xác nhận thêm một lần. Sau khi khôi phục, thư mục `ban-that\` không đổi gì.
+8. Xóa một file trong `ban-thu\anh\` rồi khôi phục "Bản mới nhất": tóm tắt có dòng vàng "… ảnh không tìm thấy trong thư mục anh/…"; vẫn khôi phục được, thẻ đó hiện [thiếu ảnh].

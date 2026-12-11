@@ -3,10 +3,14 @@
 // Quy tắc đang giữ:
 //  - Chữ người dùng (tên thư mục) chỉ vào DOM qua textContent.
 //  - Mount không bao giờ ném lỗi ra ngoài (router không gọi unmount nếu mount hỏng).
-import { setNavBar, routeHref } from '../router.js';
+import { setNavBar, routeHref, navigate } from '../router.js';
 import { createLargeTitle } from '../components/large-title.js';
 import { mountBackupStatus, backupNow } from '../components/backup-status.js';
 import { chooseBackupFolderFlow } from '../components/backup-folder-flow.js';
+import { downloadFile } from '../components/download.js';
+import { showToast } from '../components/toast.js';
+import { exportFileName } from '../../core/backup-policy.js';
+import { exportBackupText } from '../../data/restore.js';
 import { getSavedFolder } from '../../data/backup-folder.js';
 import { appState, appEvents } from '../../app-state.js';
 import { icon } from '../icons.js';
@@ -56,7 +60,17 @@ export async function mount(root) {
   buttons.append(chooseBtn, nowBtn);
 
   const hint = el('p', 'settings__hint', 'Khi Edge hỏi quyền, nên chọn “Cho phép mỗi lần truy cập”.');
-  group.append(heading, list, buttons, hint);
+  // Xuất file một mình (ảnh nằm trong file) và khôi phục
+  const exportBtn = el('button', '');
+  exportBtn.type = 'button';
+  exportBtn.append(el('span', '', 'Xuất backup (.json)'));
+  const restoreBtn = el('button', '');
+  restoreBtn.type = 'button';
+  restoreBtn.append(el('span', '', 'Khôi phục…'));
+  const dataButtons = el('div', 'settings__buttons');
+  dataButtons.append(exportBtn, restoreBtn);
+
+  group.append(heading, list, buttons, hint, dataButtons);
   if (!supported) {
     group.append(el('p', 'settings__hint settings__hint--warn', 'Trình duyệt này không cho chọn thư mục. Hãy dùng Microsoft Edge hoặc Chrome trên máy tính.'));
   }
@@ -79,6 +93,16 @@ export async function mount(root) {
   }
   chooseBtn.addEventListener('click', () => guarded(chooseBtn, chooseBackupFolderFlow));
   nowBtn.addEventListener('click', () => guarded(nowBtn, backupNow));
+  exportBtn.addEventListener('click', () => guarded(exportBtn, async () => {
+    try {
+      downloadFile(exportFileName(new Date()), await exportBackupText());
+      showToast('Đã xuất file backup. Xem thư mục Tải xuống.', { kind: 'success' });
+    } catch (e) {
+      console.error(e);
+      showToast(`Không xuất được file backup: ${e?.message || 'lỗi không rõ'}`, { kind: 'danger', timeoutMs: 6000 });
+    }
+  }));
+  restoreBtn.addEventListener('click', () => navigate('restore'));
   chooseBtn.disabled = !supported || !canBackup;
   nowBtn.disabled = !canBackup;
 
