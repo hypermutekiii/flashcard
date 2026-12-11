@@ -1,18 +1,18 @@
 # Tiến độ chặng 1
 
-Cập nhật: 11/12/2026, sau Task 28 (commit `329ea76`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 11/12/2026, sau Task 29 (commit `bdb8523`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
-- Task 1–28 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 224 đạt, `npm run test:browser` 82 đạt (cả hai ở `329ea76`).
+- Task 1–29 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
+- Test: `npm test` 229 đạt, `npm run test:browser` 82 đạt (cả hai ở `bdb8523`).
 - **Sửa cỡ công thức (yêu cầu sau Mốc 2): đã làm xong** ở `6b446df`. Ô chỉ có một công thức `$...$` hiện như `$$...$$` (`render.js`, có test). Mẫu lệnh AI đã đổi: `$$` cho công thức đứng riêng, `$` cho công thức giữa câu. Ảnh 08 đã chụp lại, có thêm 08b (`27100f2`). Công thức trong dòng giữ cỡ của KaTeX (F51). Chủ dự án xem ảnh 08b để quyết có cần phóng thêm không.
 - Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 và chụp lại ảnh 08, rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
 
-1. **Task 29 (Cài thành app, chạy offline)**, rồi Task 30 và Mốc 3. Xem mục 5.4.
+1. **Task 30 (README, `.nojekyll`, gộp danh sách thử)**, cộng lệnh `npm run phat-hanh` theo yêu cầu mới của chủ dự án (design.md 6.6), rồi review toàn nhánh và Mốc 3. Xem mục 5.4.
    - Ở Mốc 3, chủ dự án thử tay Task 25 với thư mục Google Drive thật (5 bước ở `docs/kiem-thu/chang-1.md`). Lịch chạy backup (2 phút sau thay đổi, khi ẩn app, lúc mở app) chưa có test tự động, chỉ thử tay. Xem mục 5.4 (ghi chú cho từng task sau).
    - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs` (cả danh sách) và `chup-lai-08.mjs` (chỉ ảnh 08, 08b). Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
 
@@ -53,6 +53,7 @@ Cập nhật: 11/12/2026, sau Task 28 (commit `329ea76`). File này dành cho ch
 | 26 | Xuất file backup (.json) và màn hình khôi phục có kiểm tra trước (`js/data/restore.js`, `js/ui/screens/restore.js`): một giao dịch, lưu dữ liệu hiện tại trước khi khôi phục. Sửa 1 vòng: danh sách lịch sử xếp mới nhất trước (`sortHistoryNames`) | `f751b5e`, `27c8db8`, `9bfefb5` |
 | 27 | Máy chính, thư mục của bộ dữ liệu khác (3 lựa chọn, "Ghi đè" phải gõ `GHI ĐÈ`), bảng lần đầu mở bản thật (`js/ui/components/first-run.js`). Sửa 1 vòng: quyền ghi đè gắn với đúng mã bộ dữ liệu đã đồng ý, đổi thư mục thì mất (design quyết định 20 sửa trước) | `bd933a3`, `d74bbee`, `1dd5a3d` |
 | 28 | Màn hình Cài đặt đầy đủ: Ôn tập, Giao diện, Backup, Lưu trữ bền vững, Nâng cao (thu gọn), Thông tin; kiểm tra cài đặt trước khi lưu (`validateSettings`, `parseSteps` trong `js/core/schema.js`); nút nào lỗi cũng báo bằng thông báo nhỏ. Sửa 1 vòng: không đọc được cài đặt thì màn vẫn mở, ẩn các mục cài đặt và không cho lưu | `015b244`, `329ea76` |
+| 29 | Cài thành app và chạy offline: `sw.js` (lưu sẵn từng file, lấy từ bộ nhớ đệm trước), `manifest.webmanifest`, 3 icon tự vẽ bằng `tools/make-icons.mjs`, `js/ui/sw-register.js`, thông báo "Có bản mới · Cập nhật" ở trang chính. Review opus đạt ngay, không lỗi nặng | `bdb8523` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -118,6 +119,8 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 - **F32. Trang test trình duyệt xóa dữ liệu trước mỗi test**, nên chỉ chạy ở `localhost`/`127.0.0.1` cổng 8081. Ở nơi khác nó từ chối và không đụng gì. Có test Node kiểm điều kiện này. Task 29: cân nhắc không đưa `tests/` lên Pages.
 - **F33.** Mất khóa cửa sổ thì đóng kết nối DB ngay.
 - **F52. Không đọc được cài đặt thì không bao giờ lưu cài đặt mặc định đè lên** (đã làm, Task 28): màn Cài đặt vẫn mở phần Backup, Lưu trữ, Thông tin; ẩn Ôn tập, Giao diện, Nâng cao và hiện "Không đọc được cài đặt…"; hàm lưu từ chối ghi.
+- **F53. Service worker tải thẳng từ máy chủ khi cài bản mới** (`cache: 'reload'`, đã làm, Task 29). Lý do: GitHub Pages cho giữ file 10 phút; không làm vậy thì bản mới có thể lưu file cũ, trộn hai phiên bản.
+- **F54. Bản thử không có `?sw=1`:** gỡ service worker VÀ xóa bộ nhớ đệm `flashcard-*`, không tự tải lại (đã làm, Task 29). `tests/` vẫn nằm trên Pages (không có bước build để loại), trang test tự từ chối ngoài `localhost:8081` (F32); service worker không lưu `tests/`.
 - **F11. Không bao giờ ghi chồng file `truoc-…`.** Trùng tên thì thêm `-2`, `-3`… (đã sửa design 9.7). Đã làm hàm `uniqueFileName(relPath, existingNames)` ở Task 24; Task 25 và 26 phải dùng nó.
 
 ### 5.2. Ôn tập
@@ -193,11 +196,8 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 - **Task 26 (khôi phục):** đã làm (F9: `replaceAllData` trả settings, màn hình gọi `applyTheme`; F10; F11; một giao dịch, cờ backup ghi trong cùng giao dịch).
 - **Task 27:** đã làm (F23: `first-run.js` ở `js/ui/components/`; nút ở dòng trạng thái đã bắt lỗi và báo bằng thông báo nhỏ). `backupState.overwriteOnce` giờ là mã bộ dữ liệu được phép ghi đè (hoặc `false`), không còn là `true`/`false`.
 - **Task 28:** đã làm (F28 giữ phần backup và xuất/khôi phục; nút nào trong Cài đặt lỗi cũng báo bằng thông báo nhỏ; F52).
-- **Task 29 (PWA):**
-  - F24: PRECACHE là đường dẫn trần (`'css/base.css'`) cộng `'./'`; `sw.js` chỉ dùng `self.addEventListener` ở cấp ngoài cùng; nghe `controllerchange` chỉ bên trong `applyUpdate()`.
-  - Thêm favicon (hiện mọi trang báo lỗi 404 favicon).
-  - Không bao giờ tự tải lại khi `appState.isReviewing`.
-  - Xem F32 về thư mục `tests/`.
+- **Task 29 (PWA):** đã làm (F24; favicon; không tự tải lại khi đang ôn; F53, F54).
+- **Task 30:** thêm `npm run phat-hanh` (design.md 6.6, CLAUDE.md): tự tăng số vá ở `js/version.js` và `sw.js`, chạy `npm test`, commit, push. Lần đẩy đầu ở Mốc 3 đi qua lệnh này, nên bản đầu trên Pages là `1.0.1`.
 
 ## 6. Ruling nhỏ khác
 
@@ -247,6 +247,7 @@ Không có lỗi nào làm mất dữ liệu trong cách app đang dùng. Có m�
   - Hẹn giờ thử lại ghi đè mà không `clearTimeout`.
   - Lần tải sau mà lỗi thì vẫn giữ số cũ.
 - **Logic thuần:**
+  - Cài thành app (Task 29): vùng an toàn của icon maskable tính theo hình tròn 40% (góc thẻ bị cắt khi mặt nạ tròn), thẻ sau xanh nhạt thay vì trắng; nút "Cập nhật" chép lại style nút chính, cao 40 px (< 44 px), không có trạng thái "đang cập nhật"; `?sw=0` cũng được coi như `?sw=1`; câu báo "dữ liệu mới hơn app" nên bảo "đóng mọi cửa sổ app rồi mở lại" (quan trọng ở chặng 2); màu chép tay vào `index.html`, manifest, `make-icons.mjs`; chưa có test cho các hàm xử lý của service worker; `start()` lỗi thì không đăng ký service worker; `role="status"` đặt sai chỗ; mục thử bước 3 nên bảo tải lại thêm một lần; ghi chú "không bao giờ đổi" cho tin `SKIP_WAITING`.
   - Cài đặt (Task 28): `css/settings.css` viết cứng `#fff`, bóng, 150 ms, px thay vì biến trong `tokens.css`; bấm nhanh công tắc "Xáo trộn nhẹ" có thể chạy đua (khôi phục bằng `!on`); xin lưu trữ bền vững bị từ chối thì không báo gì; chưa có test cho `checkSetting`, `settingsField`, `toggle`; một dòng `if (!alive)` thừa; câu "Không đọc được cài đặt" hiện hai lần (khung và thông báo nhỏ).
   - Máy chính và lần đầu (Task 27): **ưu tiên:** hộp gõ `GHI ĐÈ` so từng mã ký tự, bộ gõ Unikey kiểu "Unicode tổ hợp" sẽ không bao giờ bật được nút Xác nhận (nên so sau `normalize('NFC')`, `dialog.js`); bấm hai lần nút "Chọn thư mục backup" ở bảng lần đầu có thể mở hai hộp chọn; "Xử lý…" dựa vào loại lỗi cũ thay vì đọc lại thư mục; test chưa kiểm cổng đồng ý ở giao diện; `first-run.js` chép lại vài hàm nhỏ của `dialog.js`.
   - Xuất và khôi phục (Task 26): khôi phục không chờ lần backup tự động đang chạy (cửa sổ hẹp, không mất dữ liệu); `applyTheme`/`showToast`/`navigate` nằm chung `try` với `replaceAllData` (nếu chúng lỗi sau khi đã ghi thì báo sai "không bị đụng tới"); không chặn điều hướng khi đang khôi phục; tải file dự phòng không xác nhận được người dùng đã lưu; xuất cực lớn (~350 MB ảnh) chạm giới hạn chuỗi (thất bại an toàn); `khong-ro` hiện thô; lịch sử còn hiện file 0 byte; chữ cảnh báo 15 px, nút đang bận mờ, không chuyển focus, thiếu `scope="col"`; thiếu test cho bước lưu trước khi khôi phục; `placeholder` thừa trong `screens/index.js`.
