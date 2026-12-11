@@ -1,17 +1,18 @@
 # Tiến độ chặng 1
 
-Cập nhật: 11/12/2026, sau Task 23 (commit `609d04f`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 11/12/2026, sau Task 24 (commit `acc2c63`). Phiên dừng theo yêu cầu của chủ dự án (sắp hết lượt), **chưa bắt đầu Task 25**. File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
-- Task 1–23 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 204 đạt (ở `609d04f`); `npm run test:browser` 41 đạt (ở `6b446df`).
+- Task 1–24 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
+- Test: `npm test` 218 đạt (ở `acc2c63`); `npm run test:browser` 41 đạt (ở `6b446df`).
+- **Sửa cỡ công thức (yêu cầu sau Mốc 2): đã làm xong** ở `6b446df`. Ô chỉ có một công thức `$...$` hiện như `$$...$$` (`render.js`, có test). Mẫu lệnh AI đã đổi: `$$` cho công thức đứng riêng, `$` cho công thức giữa câu. Ảnh 08 đã chụp lại, có thêm 08b (`27100f2`). Công thức trong dòng giữ cỡ của KaTeX (F51). Chủ dự án xem ảnh 08b để quyết có cần phóng thêm không.
 - Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 và chụp lại ảnh 08, rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
 
-1. **Task 24 (Quy tắc backup)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
+1. **Task 25 (Backup tự động vào thư mục)**, rồi lần lượt tới Task 30 và Mốc 3. Brief đã trích sẵn ở `.superpowers/sdd/plan-chang-1/task-25-brief.md` (chạy lại `task-brief` nếu mất). Các quyết định cho Task 25 ở mục 5.4. Dự định: implementer sonnet, review opus. Xem mục 5.4 (ghi chú cho từng task sau).
    - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs` (cả danh sách) và `chup-lai-08.mjs` (chỉ ảnh 08, 08b). Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
 
 ## 3. Đã xong
@@ -46,6 +47,7 @@ Cập nhật: 11/12/2026, sau Task 23 (commit `609d04f`). File này dành cho ch
 | — | Chủ dự án xem ảnh 08, quyết: ô chỉ có một công thức `$...$` thì hiện như `$$...$$`; mẫu lệnh AI dùng `$$` cho công thức đứng riêng (design.md 9.3, Phụ lục A). Chụp lại ảnh 08, thêm 08b | `6b446df` |
 | 22 | Màn hình nhập CSV: xem trước, nhập trong một giao dịch, hoàn tác (`js/data/import.js`, `js/ui/screens/import.js`) | `ab7941a` |
 | 23 | Định dạng file backup: tạo, kiểm tra, tóm tắt (`js/core/backup-format.js`). Sửa 1 vòng: giá trị `null` bị từ chối rõ ràng; ảnh không có dữ liệu chỉ cảnh báo (design 9.7 sửa trước) | `6f5fa1b`, `34a9aa6`, `609d04f` |
+| 24 | Quy tắc backup (`js/core/backup-policy.js`): chặn ghi sai môi trường, máy chính, tên file, dọn lịch sử, trạng thái; thêm `uniqueFileName` (F11). Review opus đạt ngay, không lỗi nặng | `acc2c63` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -110,7 +112,7 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 - **`moveDeck`** từ chối thư mục cha không tồn tại ("Không tìm thấy thư mục cha.").
 - **F32. Trang test trình duyệt xóa dữ liệu trước mỗi test**, nên chỉ chạy ở `localhost`/`127.0.0.1` cổng 8081. Ở nơi khác nó từ chối và không đụng gì. Có test Node kiểm điều kiện này. Task 29: cân nhắc không đưa `tests/` lên Pages.
 - **F33.** Mất khóa cửa sổ thì đóng kết nối DB ngay.
-- **F11. Không bao giờ ghi chồng file `truoc-…`.** Trùng tên thì thêm `-2`, `-3`… (đã sửa design 9.7). Task 24 và 26 làm.
+- **F11. Không bao giờ ghi chồng file `truoc-…`.** Trùng tên thì thêm `-2`, `-3`… (đã sửa design 9.7). Đã làm hàm `uniqueFileName(relPath, existingNames)` ở Task 24; Task 25 và 26 phải dùng nó.
 
 ### 5.2. Ôn tập
 
@@ -182,8 +184,11 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 - **Task 24:** hàm thuần đặt tên file `truoc-…` nhận danh sách tên đã có, không ghi chồng (F11).
 - **Task 25 (backup):**
-  - F3: thêm hook test `afterDump` cho `runBackup`, và hàm thuần `dirtyAfterBackup({ seqAtStart, seqNow })` trong `backup-policy.js` có test Node.
-  - Tắt cờ dirty sau backup: phải so `changeSeq` và tạo giao dịch ghi `local` ngay trong cùng tick (hoặc thêm `updateLocal` nguyên tử).
+  - F3: thêm hook test `afterDump` cho `runBackup` (chạy ngay sau `readDump`; test "thay đổi trong lúc backup" dùng hook này thay vì đua thời gian), và hàm thuần `dirtyAfterBackup({ seqAtStart, seqNow })` trong `backup-policy.js` có test Node.
+  - Tắt cờ dirty sau backup: dùng **một** giao dịch ghi trên `local`: đọc `backupState` trước, rồi mới so `getChangeSeq()` với `seq` (bên trong giao dịch, sau lần đọc), rồi ghi. Lý do: `markChanged()` chạy sau khi giao dịch dữ liệu commit; so trước khi mở giao dịch có thể xóa cờ của một lần ghi đang dở. `setBackupFlags` cũng đọc, sửa, ghi trong một giao dịch.
+  - F11: bước 5 (ghi đè một lần) đặt tên bằng `uniqueFileName(beforeOverwriteFileName(now), listNames(<sub>/lich-su))`.
+  - Test trình duyệt tự dọn thư mục gốc OPFS ở đầu mỗi test backup (trang test chỉ xóa DB).
+  - Mọi lệnh ghi thật gọi `assertCanWrite` ở dòng đầu; tách `relPath` bằng `/`, không đổi hoa thường; file ngày chỉ ghi lần đầu mỗi ngày; `exportFileName` chỉ dùng cho file tải về.
   - **Không chỉ dựa vào `review-ended`:** hoàn tác ở màn tóm tắt sửa dữ liệu mà không phát sự kiện mới. Phải dựa vào cờ dirty ở các thời điểm khác nữa.
   - Thêm `setNavBar` vào danh sách dùng (F27).
 - **Task 26 (khôi phục):**
@@ -248,6 +253,7 @@ Không có lỗi nào làm mất dữ liệu trong cách app đang dùng. Có m�
   - Hẹn giờ thử lại ghi đè mà không `clearTimeout`.
   - Lần tải sau mà lỗi thì vẫn giữ số cũ.
 - **Logic thuần:**
+  - Quy tắc backup (Task 24): `lastSuccessAt` hỏng thì báo "ok · NaN ngày trước" và không đòi backup lúc mở (nên coi như chưa backup lần nào); `lastError` không có `message` ra "Backup lỗi: undefined"; đường dẫn trần `ban-thu` vẫn qua `assertCanWrite` (nên đòi có tên file); test chưa ghim câu báo lỗi và chưa thử đúng biên 24 giờ, 7 ngày.
   - Định dạng backup (Task 23): `counts`, `settings` chỉ kiểm khác `null` (nên kiểm là object; `settings: 'abc'` sẽ thành khóa "0","1","2"); bước kiểm tra cấu trúc chạy trên file chưa nâng cấp, khi có schema v2 phải nâng cấp trước; test cứng `schemaVersion: 2` (nên dùng `SCHEMA_VERSION + 1`); `file: null` không bị cảnh báo thiếu dữ liệu; còn thiếu vài test biên.
   - Nhập CSV (Task 21): số thứ tự dòng (`index`) đếm sau khi bỏ dòng trống nên có thể lệch số dòng trong file; còn thiếu vài test biên (file chỉ có tiêu đề, trùng ở thư mục chưa có, thời điểm tạo của thẻ).
   - CSV (Task 20): `detectDelimiter` đảo trạng thái ngoặc kép ở mọi dấu `"` (đúng với `""` chỉ do trùng hợp); `parseCsv` nhận `"a"b` thành `ab`, không báo lỗi.
