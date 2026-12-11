@@ -68,3 +68,21 @@ test('thong-tin.json', () => {
   assert.equal(parseInfo('{hỏng'), null);
   assert.equal(parseInfo('{"format":"khac"}'), null);
 });
+test('mã hoặc trường tham chiếu là null/sai kiểu thì bị từ chối bằng lý do rõ ràng', () => {
+  const noId = copy(); noId.decks[0].id = null;
+  assert.equal(reasonOf(noId), 'Một thư mục thiếu trường “id” (mã không rõ).');
+  const noDue = copy(); noDue.cards[0].fsrs.due = null;
+  assert.match(reasonOf(noDue), /thiếu trường “fsrs\.due”/);
+  const badTags = copy(); badTags.notes[0].tags = 'abc';
+  assert.match(reasonOf(badTags), /thiếu trường “tags”/);
+});
+test('parentId null vẫn hợp lệ nhưng phải có khóa', () => {
+  assert.equal(fixture.decks[0].parentId, null);
+  assert.equal(validateBackup(fixture).ok, true);
+  const noKey = copy(); delete noKey.decks[0].parentId;
+  assert.match(reasonOf(noKey), /thiếu trường “parentId”/);
+});
+test('ảnh không có cả file lẫn dataBase64: chỉ cảnh báo', () => {
+  const b = copy(); delete b.media[0].dataBase64;
+  assert.deepEqual(validateBackup(b), { ok: true, warnings: ['1 ảnh không có dữ liệu trong file; thẻ sẽ hiện [thiếu ảnh].'] });
+});

@@ -72,6 +72,19 @@ export function parseBackupText(text) {
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
 
+const isValidId = (v) => typeof v === 'string' && v !== '';
+
+// null cũng tính là thiếu (IndexedDB sẽ lỗi DataError khi ghi), trừ parentId của thư mục:
+// thư mục gốc có parentId = null, nhưng khóa này vẫn phải có mặt.
+function isMissing(store, rec, path) {
+  if (!isObject(rec)) return true;
+  const value = getPath(rec, path);
+  if (path === 'id') return !isValidId(value);
+  if (path === 'tags') return !Array.isArray(value);
+  if (store === 'decks' && path === 'parentId') return value === undefined;
+  return value === undefined || value === null;
+}
+
 // Kiểm tra theo thứ tự, gặp lỗi đầu tiên thì dừng. Lỗi thì từ chối cả file, không đụng dữ liệu đang có.
 export function validateBackup(backup) {
   const fail = (reason) => ({ ok: false, reason });
@@ -97,9 +110,11 @@ export function validateBackup(backup) {
 
   for (const k of STORE_KEYS) {
     for (const rec of backup[k]) {
-      const missing = REQUIRED[k].find((p) => getPath(rec, p) === undefined)
-        ?? (k === 'media' && rec.file === undefined && rec.dataBase64 === undefined ? 'file hoặc dataBase64' : undefined);
-      if (missing) return fail(`Một ${LABELS[k]} thiếu trường “${missing}” (mã ${rec?.id}).`);
+      const missing = REQUIRED[k].find((p) => isMissing(k, rec, p));
+      if (missing) {
+        const id = isObject(rec) && isValidId(rec.id) ? rec.id : 'không rõ';
+        return fail(`Một ${LABELS[k]} thiếu trường “${missing}” (mã ${id}).`);
+      }
     }
   }
 
@@ -140,6 +155,9 @@ export function validateBackup(backup) {
   if (skewed) warnings.push(`${skewed} thẻ có thư mục lệch với ghi chú; app sẽ sửa theo ghi chú.`);
   const unknownType = backup.notes.filter((n) => !getCardType(n.type)).length;
   if (unknownType) warnings.push(`${unknownType} ghi chú có kiểu lạ; app sẽ giữ nguyên và chỉ cho xem.`);
+  // Ảnh không có dữ liệu (không có cả file lẫn dataBase64) chỉ cảnh báo: một ảnh lỗi không được chặn cả file (design 9.7).
+  const noData = backup.media.filter((m) => m.file === undefined && m.dataBase64 === undefined).length;
+  if (noData) warnings.push(`${noData} ảnh không có dữ liệu trong file; thẻ sẽ hiện [thiếu ảnh].`);
   const mediaIds = new Set(backup.media.map((m) => m.id));
   const missingMedia = new Set();
   for (const n of backup.notes) {
