@@ -111,6 +111,14 @@ export function planHistoryPrune(fileNames) {
 
 // ---- Khi nào backup, và trạng thái hiện cho người dùng ----
 
+/**
+ * Sau một lần backup thành công, cờ "chưa backup" có còn bật không? Còn, nếu có thay đổi trong lúc backup:
+ * bản vừa ghi được đọc từ DB lúc đầu nên chưa chứa thay đổi đó. `seq` là số đếm thay đổi (data/changes.js).
+ */
+export function dirtyAfterBackup({ seqAtStart, seqNow }) {
+  return seqNow !== seqAtStart;
+}
+
 export function needsBackupOnOpen({ dirty, lastSuccessAt, now }) {
   if (dirty) return true;
   if (!lastSuccessAt) return true;

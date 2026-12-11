@@ -3,3 +3,4 @@ import './data.browser.js';
 import './images.browser.js';
 import './dialog.browser.js';
 import './import.browser.js';
+import './backup.browser.js';

@@ -1,0 +1,216 @@
+// Backup tự động vào thư mục Google Drive (design.md mục 9.7). Đây là chỗ điều phối; quy tắc nằm ở core/backup-policy.js,
+// định dạng file ở core/backup-format.js, việc đọc ghi file ở backup-folder.js.
+//
+// Quy tắc đang giữ:
+//  - Mỗi lúc chỉ MỘT lần backup chạy. Gọi thêm lúc đang chạy thì chờ, rồi chạy đúng một lần nữa (gộp mọi lời gọi chờ).
+//  - Gặp bộ dữ liệu khác hay máy chính khác thì dừng TRƯỚC khi ghi bất cứ gì.
+//  - Lỗi không bao giờ động tới file đã có và không tắt cờ "chưa backup".
+//  - Cờ "chưa backup" chỉ tắt khi không có thay đổi nào xảy ra trong lúc backup (dirtyAfterBackup).
+//  - Backup không bao giờ tải lại trang hay đụng tới phiên ôn.
+import { appState, appEvents } from '../app-state.js';
+import { detectEnvironment } from '../env.js';
+import { APP_VERSION } from '../version.js';
+import { buildBackup, serializeBackup, buildInfo, parseInfo, mediaFilePath } from '../core/backup-format.js';
+import { checkInfo, dailyFileName, beforeOverwriteFileName, uniqueFileName, planHistoryPrune,
+  needsBackupOnOpen, dirtyAfterBackup } from '../core/backup-policy.js';
+import { getDb } from './db.js';
+import { getLocal } from './local.js';
+import { getChangeSeq } from './changes.js';
+import { getCollection } from './meta.js';
+import { getMediaBlob } from './media.js';
+import { readDump } from './dump.js';
+import { getSavedFolder, folderPermission, writeText, writeBlob, removeFile, readText, listNames, classifyFsError } from './backup-folder.js';
+
+const DEBOUNCE_MS = 2 * 60 * 1000; // quy tắc 1: 2 phút sau lần thay đổi cuối cùng
+const EMPTY_STATE = { dirty: false, lastSuccessAt: null, lastError: null, claimPending: false, overwriteOnce: false };
+
+// ---------- Trạng thái backup (kho local) ----------
+export async function getBackupState() {
+  return { ...EMPTY_STATE, ...(await getLocal('backupState')) };
+}
+
+// Đọc rồi ghi trong CÙNG một giao dịch. `fn(trạng thái hiện tại)` trả về trạng thái mới.
+// Không dùng writeTransaction: ghi trạng thái backup không phải "dữ liệu đổi" (không bật cờ, không báo data-changed).
+async function updateBackupState(fn) {
+  const tx = getDb().transaction('local', 'readwrite');
+  const store = tx.objectStore('local');
+  const current = { ...EMPTY_STATE, ...(await store.get('backupState')) };
+  await store.put(fn(current), 'backupState');
+  await tx.done;
+}
+
+export function setBackupFlags(partial) {
+  return updateBackupState((current) => ({ ...current, ...partial }));
+}
+
+// ---------- Ghi ảnh và bản backup ----------
+// Ảnh chỉ ghi khi chưa có file cùng tên; không bao giờ ghi đè hay xóa trong anh/ (quy tắc 3).
+async function writeMissingImages(root, env, dump) {
+  const sub = env.backupSubfolder;
+  const existing = new Set(await listNames(root, env, `${sub}/anh`));
+  for (const media of dump.media) {
+    const path = mediaFilePath(media); // 'anh/<id>.webp'
+    if (existing.has(path.slice('anh/'.length))) continue;
+    const blob = await getMediaBlob(media.id);
+    if (blob) await writeBlob(root, env, `${sub}/${path}`, blob);
+  }
+}
+
+function buildBackupText(dump, env, now) {
+  const backup = buildBackup({ dump, appVersion: APP_VERSION, environment: env.backupSubfolder, exportedAt: now.toISOString() });
+  return { backup, text: serializeBackup(backup) };
+}
+
+/** Ghi các ảnh còn thiếu vào <sub>/anh/, rồi ghi bản đầy đủ (chế độ thư mục) vào `relPath`. Task 26 dùng cho truoc-khoi-phuc-…. */
+export async function writeSnapshot({ root, env, relPath }) {
+  const dump = await readDump();
+  await writeMissingImages(root, env, dump);
+  await writeText(root, env, relPath, buildBackupText(dump, env, new Date()).text);
+}
+
+// ---------- Một lần backup ----------
+const FAIL_TEXT = {
+  'collection-mismatch': 'Thư mục backup đang chứa dữ liệu của một bộ dữ liệu khác.',
+  'device-mismatch': 'Dữ liệu đã chuyển sang máy khác.',
+  permission: 'Edge chưa cho phép ghi vào thư mục backup.',
+  'not-found': 'Không tìm thấy thư mục backup.',
+};
+
+// Kết quả ok:false. 'unknown-env' và 'no-folder' không phải lỗi của lần ghi nên không vào lastError (bước 9).
+async function failure(kind, message) {
+  if (kind !== 'unknown-env' && kind !== 'no-folder') {
+    try {
+      await updateBackupState((s) => ({ ...s, lastError: { kind, message, at: new Date().toISOString() } }));
+    } catch { /* DB đã đóng: không che lỗi gốc */ }
+  }
+  return { ok: false, kind, message };
+}
+
+async function attempt({ root, env, afterDump }) {
+  const sub = env.backupSubfolder;
+  // Bước 1
+  if (sub === null || sub === undefined) return failure('unknown-env', 'Địa chỉ này không có backup tự động.');
+  root = root ?? await getSavedFolder();
+  if (!root) return failure('no-folder', 'Chưa chọn thư mục backup.');
+  if (await folderPermission(root) !== 'granted') return failure('permission', FAIL_TEXT.permission);
+
+  // Bước 2: đối chiếu thong-tin.json; khác 'write' thì dừng, chưa ghi gì
+  const infoText = await readText(root, env, `${sub}/thong-tin.json`);
+  const info = infoText === null ? null : parseInfo(infoText);
+  if (infoText !== null && info === null) {
+    // Có file nhưng không đọc được: không đoán là "thư mục mới", vì có thể ghi đè bản backup của dữ liệu khác.
+    return failure('error', 'File thong-tin.json trong thư mục backup bị hỏng. Hãy chọn thư mục khác hoặc xóa file đó.');
+  }
+  const state = await getBackupState();
+  const collectionId = (await getCollection()).collectionId;
+  const deviceId = await getLocal('deviceId');
+  const verdict = checkInfo({ info, collectionId, deviceId, claimPending: state.claimPending, overwriteOnce: state.overwriteOnce });
+  if (verdict !== 'write') return failure(verdict, FAIL_TEXT[verdict]);
+
+  // Bước 3: số đếm thay đổi lấy TRƯỚC khi đọc dữ liệu; thay đổi sau đó chưa nằm trong bản này
+  const seq = getChangeSeq();
+  const dump = await readDump();
+  await afterDump?.(); // chỉ để test chèn thay đổi vào đúng khoảng này
+
+  const now = new Date();
+  const { backup, text } = buildBackupText(dump, env, now);
+
+  // Bước 4
+  await writeMissingImages(root, env, dump);
+
+  // Bước 5: ghi đè một lần thì giữ nguyên văn bản cũ, tên không bao giờ trùng file truoc-… có sẵn
+  if (state.overwriteOnce) {
+    const old = await readText(root, env, `${sub}/moi-nhat.json`);
+    if (old !== null) {
+      const name = uniqueFileName(beforeOverwriteFileName(now), await listNames(root, env, `${sub}/lich-su`));
+      await writeText(root, env, `${sub}/${name}`, old);
+    }
+  }
+
+  // Bước 6: moi-nhat.json, file lịch sử đầu tiên của ngày, rồi dọn lịch sử cũ
+  await writeText(root, env, `${sub}/moi-nhat.json`, text);
+  const historyNames = await listNames(root, env, `${sub}/lich-su`);
+  const dayName = dailyFileName(now).slice('lich-su/'.length);
+  if (!historyNames.includes(dayName)) {
+    await writeText(root, env, `${sub}/${dailyFileName(now)}`, text);
+    historyNames.push(dayName);
+  }
+  for (const name of planHistoryPrune(historyNames)) await removeFile(root, env, `${sub}/lich-su/${name}`);
+
+  // Bước 7
+  const nowIso = now.toISOString();
+  const infoOut = buildInfo({ collectionId, deviceId, environment: sub, appVersion: APP_VERSION, lastBackupAt: nowIso, counts: backup.counts });
+  await writeText(root, env, `${sub}/thong-tin.json`, JSON.stringify(infoOut, null, 2) + '\n');
+
+  // Bước 8: so số đếm TRONG giao dịch, sau khi đã đọc trạng thái (xem ghi chú ở dirtyAfterBackup)
+  await updateBackupState((s) => ({
+    ...s,
+    lastSuccessAt: nowIso,
+    lastError: null,
+    claimPending: false,
+    overwriteOnce: false,
+    dirty: dirtyAfterBackup({ seqAtStart: seq, seqNow: getChangeSeq() }),
+  }));
+  return { ok: true, at: nowIso };
+}
+
+async function execute(options) {
+  const { reason, root = null, env = appState.env ?? detectEnvironment(location), afterDump } = options;
+  let result;
+  try {
+    result = await attempt({ root, env, afterDump });
+  } catch (e) {
+    const kind = classifyFsError(e);
+    result = await failure(kind, FAIL_TEXT[kind] ?? (e?.message || 'Lỗi không rõ khi ghi backup.'));
+  }
+  // Bước 10 (phần phát tin)
+  appEvents.dispatchEvent(new CustomEvent('backup-status', { detail: { reason, result } }));
+  return result;
+}
+
+// Bước 10: một lần chạy, một lần chờ. Mọi lời gọi trong lúc đang chạy dùng chung MỘT lần chạy tiếp theo.
+let current = null;
+let queued = null;
+
+function start(options) {
+  const run = execute(options).finally(() => { if (current === run) current = null; });
+  current = run;
+  return run;
+}
+
+/**
+ * `root` và `env` chỉ truyền khi chạy test; `afterDump` cũng chỉ dành cho test.
+ * @returns {Promise<{ok:true, at:string} | {ok:false, kind:string, message:string}>}
+ */
+export function runBackup(options = {}) {
+  if (queued !== null) return queued;
+  if (current === null) return start(options);
+  queued = current.then(() => { queued = null; return start(options); });
+  return queued;
+}
+
+// ---------- Khi nào backup (quy tắc 1) ----------
+let schedulerStarted = false;
+
+export function startBackupScheduler() {
+  if (schedulerStarted) return;
+  schedulerStarted = true;
+  const fire = (reason) => { runBackup({ reason }).catch((e) => console.error('Backup lỗi:', e)); };
+
+  // 2 phút sau lần thay đổi cuối. Luôn bật, kể cả lúc đang ôn: hoàn tác ở màn tóm tắt cũng ghi dữ liệu.
+  let timer = null;
+  appEvents.addEventListener('data-changed', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fire('debounce'), DEBOUNCE_MS);
+  });
+  appEvents.addEventListener('review-ended', () => fire('review-ended'));
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'hidden') return;
+    if ((await getBackupState()).dirty) fire('hidden');
+  });
+
+  // Lúc mở app
+  getBackupState().then((s) => {
+    if (needsBackupOnOpen({ dirty: s.dirty, lastSuccessAt: s.lastSuccessAt, now: new Date() })) fire('open');
+  }).catch((e) => console.error('Backup lỗi:', e));
+}

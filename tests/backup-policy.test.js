@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assertCanWrite, canRead, checkInfo, decideFolderAction, dailyFileName, beforeRestoreFileName,
   beforeOverwriteFileName, exportFileName, planHistoryPrune, needsBackupOnOpen, backupStatus, formatAgo,
-  isEnvSubfolderName, uniqueFileName } from '../js/core/backup-policy.js';
+  isEnvSubfolderName, uniqueFileName, dirtyAfterBackup } from '../js/core/backup-policy.js';
 import { detectEnvironment } from '../js/env.js';
 
 process.env.TZ = 'Asia/Ho_Chi_Minh';
@@ -122,4 +122,11 @@ test('planHistoryPrune không bao giờ trả file truoc-…-2.json', () => {
   const out = planHistoryPrune([...days, ...strange]);
   assert.ok(out.length > 0);
   for (const s of strange) assert.ok(!out.includes(s));
+});
+
+// Ruling F3: cờ "chưa backup" chỉ được tắt khi KHÔNG có thay đổi nào xảy ra trong lúc backup.
+test('dirtyAfterBackup: số đếm không đổi thì tắt cờ, đổi thì giữ cờ', () => {
+  assert.equal(dirtyAfterBackup({ seqAtStart: 5, seqNow: 5 }), false);
+  assert.equal(dirtyAfterBackup({ seqAtStart: 5, seqNow: 6 }), true);
+  assert.equal(dirtyAfterBackup({ seqAtStart: 0, seqNow: 3 }), true);
 });
