@@ -2228,7 +2228,7 @@ Các bước của `runBackup` (mục 9.7), gọi `sub = env.backupSubfolder`:
 - [ ] **Bước 1: Viết `README.md`** (tiếng Việt, ngắn, cho người dùng đọc lại sau này):
   - App này là gì; địa chỉ dùng thật `https://hypermutekiii.github.io/flashcard/`; cách cài thành app trong Edge.
   - Chạy trên máy để sửa app: cần Node 26 và Edge; `npm start` (bản thử ở `http://localhost:8080`), `npm test`, `npm run test:browser`.
-  - Đưa bản mới lên: tăng `APP_VERSION` ở **cả** `js/version.js` và `sw.js` (test báo nếu quên một chỗ) → `npm test` → commit → `git push`.
+  - Đưa bản mới lên: chỉ dùng `npm run phat-hanh` (tự tăng số vá ở cả `js/version.js` và `sw.js`, chạy `npm test`, commit, push; design.md 6.6). Không push tay. *(Sửa theo yêu cầu của chủ dự án sau Task 29.)*
   - Đổi máy: đúng 5 bước ở mục 9.8.
   - Cảnh báo: khi gỡ app khỏi Edge, **đừng** chọn xóa dữ liệu; không bật "xóa cookie và dữ liệu trang khi đóng Edge"; thẻ thật chỉ nằm ở bản GitHub Pages, bản localhost là bản thử.
   - Repo không chứa thẻ, ảnh hay file backup; thư viện và giấy phép xem `lib/README.md`.
@@ -2246,14 +2246,14 @@ Các bước của `runBackup` (mục 9.7), gọi `sub = env.backupSubfolder`:
 Máy này chưa có lệnh `gh`, nên việc tạo repo và bật Pages do người dùng bấm trên trang GitHub (cần đăng nhập).
 
 - [ ] **Bước 1:** Nhờ người dùng (một tin nhắn, các bước đánh số): mở `https://github.com/new`, đặt tên `flashcard`, chọn **Public**, **không** đánh dấu thêm README, .gitignore hay license, bấm "Create repository". Chờ trả lời.
-- [ ] **Bước 2:** Chạy `git remote add origin https://github.com/hypermutekiii/flashcard.git` rồi `git push -u origin main`. Nếu cửa sổ đăng nhập GitHub hiện ra thì người dùng đăng nhập. Không bao giờ dùng `--force`.
+- [ ] **Bước 2:** Chạy `git remote add origin https://github.com/hypermutekiii/flashcard.git`; đưa `main` lên bằng `chang-1` (`git checkout main`, `git merge --ff-only chang-1`); rồi `npm run phat-hanh` (lần phát hành đầu: `1.0.1`). Nếu cửa sổ đăng nhập GitHub hiện ra thì người dùng đăng nhập. Không bao giờ dùng `--force`.
 - [ ] **Bước 3:** Gửi người dùng **một** tin nhắn gồm:
   1. cách bật Pages: repo → Settings → Pages → "Deploy from a branch" → nhánh `main`, thư mục `/ (root)` → Save; chờ 1–2 phút;
   2. **danh sách thử gộp** (không quá 12 dòng), rút từ phần Mốc 3 của `docs/kiem-thu/chang-1.md`: cài app từ `https://hypermutekiii.github.io/flashcard/`; lần đầu mở chọn thư mục backup trong Google Drive ("Cho phép mỗi lần truy cập"); tạo vài thẻ, chờ 2 phút, xem `ban-that\` trong Drive; tắt Wi-Fi rồi mở app; "Xuất backup (.json)"; Cài đặt có phiên bản và "Lưu trữ bền vững"; trên localhost, Khôi phục từ "bản thật (ban-that, chỉ đọc)" rồi kiểm tra `ban-that\` không có file mới.
 
   Chờ trả lời.
 - [ ] **Bước 4:** Kiểm tra từ máy này: `curl -sI https://hypermutekiii.github.io/flashcard/` trả 200; `curl -s https://hypermutekiii.github.io/flashcard/sw.js` có đúng `APP_VERSION`.
-- [ ] **Bước 5:** Sửa các lỗi người dùng báo (mỗi lỗi một commit). Rồi tăng `APP_VERSION` lên `1.0.1` ở cả hai chỗ, commit `Tăng phiên bản 1.0.1`, `git push`. Nhờ người dùng mở app đã cài: trang chính hiện "Có bản mới · Cập nhật"; đang ôn thì không hiện; bấm "Cập nhật" thì app tải lại và Cài đặt ghi `1.0.1`.
+- [ ] **Bước 5:** Sửa các lỗi người dùng báo (mỗi lỗi một commit). Rồi chạy `npm run phat-hanh` (lên `1.0.2`). Nhờ người dùng mở app đã cài: trang chính hiện "Có bản mới · Cập nhật"; đang ôn thì không hiện; bấm "Cập nhật" thì app tải lại và Cài đặt ghi `1.0.2`.
 - [ ] **Bước 6:** Ghi `docs/tien-do.md`: chặng 1 xong, bắt đầu dùng thật; bước tiếp theo là lập kế hoạch chặng 2 (ôn thi). Commit `Xong chặng 1`.
 
 ---

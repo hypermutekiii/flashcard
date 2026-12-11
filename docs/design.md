@@ -273,7 +273,16 @@ flashcard/
 - `sw.js` lưu sẵn mọi file của app và thư viện theo một danh sách ghi rõ từng file, kèm hằng số `APP_VERSION`. App lấy file từ bộ nhớ đệm trước (cache-first) nên chạy được khi không có mạng. Không lưu `docs/`, `tests/`, `tools/`.
 - Khi có bản mới, service worker mới tải xong thì đứng chờ. App hiện "Có bản mới · Cập nhật" ở màn hình chính. Thông báo này **không bao giờ** hiện trong màn hình ôn, và app không tự tải lại. Bấm "Cập nhật" thì bản mới chạy và trang tải lại.
 - Trên localhost, mặc định **không** đăng ký service worker, để code mới luôn được nạp. Thêm `?sw=1` vào cuối địa chỉ để thử chế độ offline. *(Claude chọn)*
-- `APP_VERSION` (ví dụ `1.0.0`) hiện trong Cài đặt và tăng mỗi lần đưa lên GitHub Pages. Nó khác `SCHEMA_VERSION` (mục 7.2).
+- `APP_VERSION` (ví dụ `1.0.0`) hiện trong Cài đặt và tăng mỗi lần đưa lên GitHub Pages. Nó khác `SCHEMA_VERSION` (mục 7.2). Số này nằm ở hai chỗ: `js/version.js` và `sw.js` (trình duyệt chỉ biết có bản mới khi chính file `sw.js` đổi). `npm test` có test kiểm tra hai chỗ luôn bằng nhau.
+- **Đưa lên GitHub chỉ bằng một lệnh: `npm run phat-hanh`**, không bao giờ push tay. *(Chủ dự án yêu cầu: không phải tự nhớ tăng số phiên bản.)* Lệnh chạy trên nhánh `main` và làm lần lượt:
+  1. kiểm tra đang ở nhánh `main`, không còn thay đổi chưa commit, và đã có remote `origin`;
+  2. kiểm tra repo không chứa thẻ, ảnh của thẻ (`.webp`), file `.csv`, `.apkg` hay file backup (repo công khai; cùng mẫu kiểm tra ở Task 30 của kế hoạch chặng 1);
+  3. tăng số vá của `APP_VERSION` ở cả `js/version.js` và `sw.js` (ví dụ `1.0.0` → `1.0.1`);
+  4. chạy `npm test`; hỏng thì trả hai file về số cũ và dừng;
+  5. commit "Phát hành phiên bản X.Y.Z";
+  6. push `main` lên GitHub, không bao giờ `--force`. Push lỗi thì gỡ commit vừa tạo, để máy trở về đúng như trước khi chạy lệnh.
+
+  Bước nào lỗi thì dừng, báo bằng một câu tiếng Việt rõ ràng, và không làm các bước sau.
 
 ### 6.7 Máy chủ localhost
 

@@ -27,6 +27,7 @@ App flashcard ôn tập lặp lại ngắt quãng (FSRS) cho riêng chủ dự �
 - `js/core/` và `js/card-types/` là logic thuần (không DOM, không IndexedDB) và phải có test chạy bằng `node --test`.
 - Phát triển: `npm start` → `http://localhost:8080` (cổng cố định). Test: `npm test`.
 - Dùng thật: GitHub Pages `https://hypermutekiii.github.io/flashcard/`, cài thành app (PWA) trong Edge. **Thẻ thật chỉ nằm ở bản này.**
+- **Mỗi lần chủ dự án bảo "đẩy lên GitHub": luôn dùng `npm run phat-hanh`, không push tay.** Lệnh này tự tăng số phiên bản (cả `js/version.js` và `sw.js`), chạy `npm test`, commit rồi push (design.md mục 6.6).
 - Bản localhost luôn hiện nhãn "BẢN THỬ - localhost".
 
 ## Dữ liệu: không bao giờ được làm mất
