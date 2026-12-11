@@ -37,6 +37,7 @@ Chủ dự án đã tự thử tay hai mục mà Playwright chỉ giả lập đ
 - "Tạo thẻ có công thức dưới 30 giây" là thời gian người gõ. Máy gõ mất 1,7 giây; phần của app (xem trước ~0,2 giây, lưu tức thì) không làm chậm.
 - Script gõ quá nhanh (lưu chỉ ~40 ms sau khi đóng hộp "Thư mục mới", lúc thư mục chưa ghi xong) thì app báo "Hãy chọn thư mục trước khi lưu." và giữ nguyên chữ. Người gõ tay không nhanh vậy được.
 - Phân số viết trong `$...$` (công thức nằm trong dòng) hiện nhỏ, ví dụ `$f_c = \frac{1}{2\pi RC}$` trong ảnh `08`. Muốn to hơn thì viết `$$...$$` (công thức đứng riêng một dòng). Chủ dự án xem ảnh rồi quyết.
+  - **Đã sửa sau Mốc 2** (theo quyết định của chủ dự án, design.md mục 9.3): ô chỉ có đúng một công thức `$...$` thì hiện như `$$...$$` (căn giữa, phân số cỡ đủ); công thức trong dòng giữ cỡ mặc định của KaTeX (1,21 lần chữ). Ảnh `08` đã chụp lại; ảnh `08b` cho thấy công thức nằm giữa câu và chú thích chỉ có một công thức. Script chụp: `chup-lai-08.mjs`.
 - Trình duyệt vẫn báo thiếu `favicon.ico` (biểu tượng tab). Task 29 sẽ thêm.
 
 ## Ảnh chụp
@@ -49,7 +50,8 @@ Mỗi ảnh có hai bản: `-sang.png` (chế độ sáng) và `-toi.png` (chế
 - `04-soan-the-2-chieu`: thẻ 2 chiều, xem trước chiều ngược
 - `05-trang-chinh`: trang chính có 4 thẻ cần ôn, cây thư mục
 - `06-danh-sach-tim`: danh sách thẻ, tìm "mach dien"
-- `07-on-tap-mat-hoi`, `08-on-tap-mat-dap`: màn ôn, trước và sau khi lật
+- `07-on-tap-mat-hoi`, `08-on-tap-mat-dap`: màn ôn, trước và sau khi lật (`08` chụp lại sau khi sửa cỡ công thức)
+- `08b-on-tap-cong-thuc-trong-dong`: mặt đáp có công thức nằm giữa câu, chú thích chỉ có một công thức (chụp sau khi sửa)
 - `09-on-tap-sua-the`: bảng "Sửa thẻ" khi đang ôn
 - `09b-on-tap-sau-khi-sua`: thẻ sau khi sửa, thông báo "Đã lưu thẻ" nằm trên thanh nút
 - `10-on-tap-tom-tat`: màn tóm tắt cuối phiên

@@ -1,18 +1,18 @@
 # Tiến độ chặng 1
 
-Cập nhật: 11/12/2026, sau Task 21 (commit `63bf5d1`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 11/12/2026, sau Task 22 (commit `ab7941a`) và lần sửa cỡ công thức (`6b446df`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
-- Task 1–21 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 189 đạt (ở `63bf5d1`); `npm run test:browser` 36 đạt (lần chạy cuối ở `6744796`).
-- Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
+- Task 1–22 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
+- Test: `npm test` 191 đạt, `npm run test:browser` 41 đạt (cả hai chạy ở `6b446df`).
+- Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 và chụp lại ảnh 08, rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
 
-1. **Task 22 (Màn hình nhập CSV, nhập trong một giao dịch, hoàn tác)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
-   - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs`. Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
+1. **Task 23 (Định dạng file backup)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
+   - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs` (cả danh sách) và `chup-lai-08.mjs` (chỉ ảnh 08, 08b). Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
 
 ## 3. Đã xong
 
@@ -43,6 +43,8 @@ Cập nhật: 11/12/2026, sau Task 21 (commit `63bf5d1`). File này dành cho ch
 | Mốc 2 | Tự thử bằng Playwright 15/15 đạt sau khi sửa 3 lỗi; chủ dự án tự thử dán ảnh Win+Shift+S và kéo ảnh từ File Explorer: được. Ảnh ở `docs/kiem-thu/moc-2/` | `6744796`, `5522d90`, `6f0c87e` |
 | 20 | Đọc và ghi CSV (`js/core/csv.js`) | `8dcf8c7`, `385e1ec` |
 | 21 | CSV thành ghi chú, tìm trùng, mẫu lệnh cho AI (`csv-import.js`, `ai-prompt.js`, `docs/mau-lenh-ai.md`) | `63bf5d1` |
+| — | Chủ dự án xem ảnh 08, quyết: ô chỉ có một công thức `$...$` thì hiện như `$$...$$`; mẫu lệnh AI dùng `$$` cho công thức đứng riêng (design.md 9.3, Phụ lục A). Chụp lại ảnh 08, thêm 08b | `6b446df` |
+| 22 | Màn hình nhập CSV: xem trước, nhập trong một giao dịch, hoàn tác (`js/data/import.js`, `js/ui/screens/import.js`) | `ab7941a` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -161,6 +163,13 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 - **F47. Đóng hộp thoại trả con trỏ gõ về đúng chỗ cũ** (đã làm, `dialog.js`): đọc vị trí con trỏ của ô trước `dialog.close()`, đặt lại bằng `setSelectionRange` sau khi đóng. Lý do: Chromium trả focus nhưng không trả con trỏ gõ, phím chữ không vào ô. Có test trong `tests/browser/dialog.browser.js`.
 - **F48. Thông báo nhỏ nổi lên trên thanh nút chấm** khi thanh đang hiện (`css/review.css`, biến `--grade-h`, `--review-bar-h`).
 - **F49. Xem trước trong bảng trượt dính sát mép trên** (`.sheet .editor__preview { top: 0 }`).
+- **F50. Màn hình nhập CSV** (Task 22):
+  - Esc trong ô dán chỉ rời ô; Esc lần nữa về trang chính, không hỏi (nội dung dán chép lại được từ AI).
+  - Ctrl+Enter nhập, kể cả khi đang ở trong ô (trừ khi có hộp thoại).
+  - Hoàn tác xong quay về form nhập, chữ đã dán còn nguyên.
+  - Hoàn tác xóa thư mục mới theo vòng lặp tới khi hết (thư mục con mới trước, cha mới sau); thư mục đã có thêm thẻ khác thì giữ.
+  - Thư mục mặc định là thư mục dùng lần trước (`sessionStorage` `flashcard-last-deck`), không có thì thư mục đầu cây; không tự mở hộp "Thư mục mới".
+- **F51. Công thức trong dòng giữ cỡ mặc định của KaTeX** (1,21 lần chữ; đo trong Edge: chữ 17 px, công thức 20,6 px, dòng không cao thêm). Chủ dự án xin 1,15–1,2 lần, KaTeX đã ở mức này nên không thêm CSS. Phân số có căn ở mẫu làm dòng cao thêm khoảng 3 px, là cách KaTeX xếp chữ.
 - **F7.** Cần biểu tượng mới thì chép `regular/<tên>.svg` và `fill/<tên>-fill.svg` của Phosphor 2.1.1 vào `lib/phosphor/{regular,fill}/<tên>.svg` (bỏ đuôi `-fill`), rồi thêm vào `lib/README.md`.
 - **F13.** Kính chỉ dùng ở thanh điều hướng và bảng nổi (gồm thanh nút chấm); không bao giờ ở sau nội dung thẻ.
 - **F15.** Test tương phản:
@@ -170,7 +179,6 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 ### 5.4. Ghi chú cho các task sắp làm
 
-- **Task 22:** dùng `writeTransaction` để lỗi thì không ghi gì (F4); biểu tượng mới theo F7.
 - **Task 24:** hàm thuần đặt tên file `truoc-…` nhận danh sách tên đã có, không ghi chồng (F11).
 - **Task 25 (backup):**
   - F3: thêm hook test `afterDump` cho `runBackup`, và hàm thuần `dirtyAfterBackup({ seqAtStart, seqNow })` trong `backup-policy.js` có test Node.
@@ -198,7 +206,7 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 ## 7. Lỗi nhỏ còn tồn đọng (để review cuối xử lý)
 
-Không có lỗi nào làm mất dữ liệu đang được biết. Đây đều là lỗi nhỏ đã ghi lại; review toàn nhánh sau Task 30 sẽ quyết sửa cái nào trước khi gộp.
+Không có lỗi nào làm mất dữ liệu trong cách app đang dùng. Có một chỗ cần sửa sớm vì liên quan tới dữ liệu: `undoImport` không chặn mã lần nhập rỗng (xem "Nhập CSV (Task 22)" bên dưới); hiện không có đường nào gọi sai. Đây đều là lỗi nhỏ đã ghi lại; review toàn nhánh sau Task 30 sẽ quyết sửa cái nào trước khi gộp.
 
 - **Router và màn hình:**
   - Router không gọi `unmount` khi `mount` ném lỗi. Màn ôn còn đường lỗi ở lần vẽ đầu làm `isReviewing` kẹt `true`.
@@ -222,6 +230,14 @@ Không có lỗi nào làm mất dữ liệu đang được biết. Đây đều
   - Chữ gõ trong lúc lưu bị coi là "đã lưu", nên rời đi không bị hỏi.
   - Chặn mọi thao tác thả, kể cả kéo-thả chữ thường.
   - Lỗi đọc thẻ lúc lưu không có thông báo.
+- **Nhập CSV (Task 22)**, bốn mục đầu nên sửa trước:
+  - `undoImport(undefined)` khớp mọi ghi chú tạo bằng tay (chúng không có `importId`), có thể xóa hết thẻ chưa ôn. Cần chặn mã rỗng và có test.
+  - Dán rồi bấm Ctrl+Enter trong vòng 300 ms thì dùng kết quả phân tích cũ (có thể không làm gì).
+  - Chọn file lỗi (không phải UTF-8) vẫn giữ tên file, xem trước và nút "Nhập N thẻ" của nội dung cũ; Ctrl+Enter nhập nội dung cũ.
+  - Ctrl+Enter khi màn hình đang báo lỗi tải ("Thử lại") gây lỗi JS.
+  - Rời màn hình khi đang nhập thì không có thông báo đã nhập; hoàn tác xong mà tải lại lỗi thì nút hoàn tác bật lại sai; không kiểm lại thư mục mặc định còn tồn tại.
+  - Test còn thiếu: không ghi đè bản ghi đã có, lịch sử ôn còn nguyên sau hoàn tác, thư mục mới dưới cha có sẵn; có `ok(true)` vô nghĩa.
+  - CSS: ô dán 15 px; khoảng đệm 2 px lệch thang; class `.chip`, `.prow` không có tiền tố; dòng trùng mờ 0,7 giảm tương phản. Lấy nhãn nút bằng `firstChild.nextSibling` dễ gãy. Xem trước vẽ lại mọi dòng mỗi lần dừng gõ. Sau hoàn tác ở chế độ "Chọn file" focus rơi mất; Esc không chạy khi focus ở ô chọn.
 - **Danh sách thẻ:**
   - Xóa thư mục lỗi vẫn rời màn hình.
   - Tag cũ không ghi lại vào `sessionStorage`.
