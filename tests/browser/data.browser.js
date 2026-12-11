@@ -298,3 +298,40 @@ test('saveNote vào thư mục không tồn tại thì từ chối, không ghi g
   equal((await listNotes()).length, 0);
   equal((await listCards()).length, 0);
 });
+
+test('ghi hỏng giữa chừng thì cờ chưa backup cũng quay về false cùng dữ liệu', async () => {
+  await openDatabase();
+  equal((await getLocal('backupState')).dirty, false);
+  const seq = getChangeSeq();
+  await rejects(writeTransaction(['decks'], async (tx) => {
+    tx.objectStore('decks').put({ id: crypto.randomUUID(), name: 'Dở', parentId: null, archived: false, createdAt: NOW, updatedAt: NOW });
+    tx.objectStore('decks').put({ name: 'Không có id' });
+  }));
+  equal((await listDecks()).length, 0);
+  equal((await getLocal('backupState')).dirty, false);
+  equal(getChangeSeq(), seq);
+});
+
+test('ghi thành công: cờ dirty đã là true khi lời hứa vừa xong (đọc ở giao dịch riêng)', async () => {
+  await openDatabase();
+  await createDeck({ name: 'A', parentId: null });
+  const state = await getDb().transaction('local').objectStore('local').get('backupState');
+  equal(state.dirty, true);
+  equal(state.lastSuccessAt, null);
+});
+
+test('moveDeck vào thư mục cha không tồn tại thì từ chối, không ghi gì', async () => {
+  await openDatabase();
+  const a = await createDeck({ name: 'A', parentId: null });
+  const before = await listDecks();
+  await rejects(moveDeck(a.id, crypto.randomUUID()), /Không tìm thấy thư mục cha/);
+  deepEqual(await listDecks(), before);
+});
+
+test('moveDeck với parent undefined lưu parentId là null', async () => {
+  await openDatabase();
+  const a = await createDeck({ name: 'A', parentId: null });
+  const b = await createDeck({ name: 'B', parentId: a.id });
+  await moveDeck(b.id, undefined);
+  equal((await listDecks()).find((d) => d.id === b.id).parentId, null);
+});

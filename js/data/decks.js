@@ -43,10 +43,11 @@ export function moveDeck(id, newParentId) {
     const decks = await store.getAll();
     const deck = decks.find((d) => d.id === id);
     if (!deck) throw new Error('Không tìm thấy thư mục.');
+    if (newParentId != null && !decks.some((d) => d.id === newParentId)) throw new Error('Không tìm thấy thư mục cha.');
     if (!canMoveDeck(decks, id, newParentId)) throw new Error('Không chuyển được thư mục vào chính nó hay thư mục con của nó.');
-    const problem = validateDeckName(decks, { name: deck.name, parentId: newParentId, exceptId: id });
+    const problem = validateDeckName(decks, { name: deck.name, parentId: newParentId ?? null, exceptId: id });
     if (problem) throw new Error(problem);
-    await store.put({ ...deck, parentId: newParentId, updatedAt: new Date().toISOString() });
+    await store.put({ ...deck, parentId: newParentId ?? null, updatedAt: new Date().toISOString() });
   });
 }
 

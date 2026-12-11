@@ -2,7 +2,6 @@
 import { openDB } from '../../lib/idb/idb.js';
 import { DB_NAME, SCHEMA_VERSION, normalizeSettings } from '../core/schema.js';
 import { MIGRATIONS } from '../core/migrations.js';
-// Vòng import db.js <-> changes.js chỉ dùng trong thân hàm lúc chạy (không dùng lúc nạp), nên an toàn.
 import { markChanged } from './changes.js';
 
 export class DatabaseNewerError extends Error {
@@ -74,15 +73,21 @@ export async function openDatabase({ onVersionChange } = {}) {
 }
 
 // Mọi lần ghi từ một bản ghi trở lên đều đi qua hàm này, để không bao giờ có dữ liệu ghi dở:
-// store.put/add/delete ném lỗi ĐỒNG BỘ (DataError, DataCloneError) thì giao dịch không tự hủy,
-// các lệnh ghi trước đó vẫn sẽ được lưu. Vì vậy ta tự gọi abort() khi có lỗi.
-// Chỉ sau khi giao dịch lưu xong (tx.done) mới báo "dữ liệu đã đổi".
+// - store.put/add/delete ném lỗi ĐỒNG BỘ (DataError, DataCloneError) thì giao dịch không tự hủy,
+//   các lệnh ghi trước đó vẫn sẽ được lưu. Vì vậy ta tự gọi abort() khi có lỗi.
+// - Cờ "chưa backup" (local.backupState.dirty) được bật TRONG CÙNG giao dịch, trước khi chạy fn:
+//   dữ liệu và cờ cùng lưu hoặc cùng hủy. Nếu bật ở giao dịch riêng, app tắt giữa hai lần ghi
+//   sẽ làm backup bỏ sót thay đổi.
+// Chỉ sau khi giao dịch lưu xong (tx.done) mới tăng số đếm và báo "dữ liệu đã đổi".
 export async function writeTransaction(storeNames, fn) {
-  const tx = getDb().transaction(storeNames, 'readwrite');
+  const tx = getDb().transaction([...new Set([...storeNames, 'local'])], 'readwrite');
   const done = tx.done;
   done.catch(() => {}); // tránh báo "lỗi chưa được xử lý" khi ta đã tự hủy
   let result;
   try {
+    const local = tx.objectStore('local');
+    const state = await local.get('backupState');
+    if (state && !state.dirty) await local.put({ ...state, dirty: true }, 'backupState');
     result = await fn(tx);
   } catch (e) {
     try { tx.abort(); } catch { /* giao dịch đã kết thúc */ }
