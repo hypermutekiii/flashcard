@@ -1,5 +1,5 @@
 import { detectEnvironment } from './env.js';
-import { appState } from './app-state.js';
+import { appState, appEvents } from './app-state.js';
 import { startRouter, stopRouter } from './ui/router.js';
 import { acquireWindowLock, takeOverWindowLock } from './ui/single-window.js';
 import { openDatabase, closeDatabase, DatabaseNewerError } from './data/db.js';
@@ -7,6 +7,7 @@ import { getSettings } from './data/meta.js';
 import { applyTheme } from './ui/theme.js';
 import { startBackupScheduler } from './data/backup.js';
 import { runFirstRunIfNeeded } from './ui/components/first-run.js';
+import { registerServiceWorker } from './ui/sw-register.js';
 
 // Hiện nhãn môi trường: bản thử luôn có thanh cam, môi trường lạ có thanh đỏ, bản thật không có thanh.
 const env = detectEnvironment(location);
@@ -100,3 +101,13 @@ async function start() {
 }
 
 await start();
+
+// Đăng ký service worker SAU khi app đã chạy (không làm chậm khởi động). Lỗi ở đây không chặn gì.
+// Bản mới chỉ báo qua sự kiện; không bao giờ tự tải lại.
+registerServiceWorker({
+  env,
+  onUpdateReady: (apply) => {
+    appState.updateReady = apply;
+    appEvents.dispatchEvent(new Event('update-ready'));
+  },
+});

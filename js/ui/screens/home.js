@@ -14,6 +14,7 @@ import { bindKeys } from '../keys.js';
 import { choiceDialog } from '../components/dialog.js';
 import { createLargeTitle } from '../components/large-title.js';
 import { mountBackupStatus } from '../components/backup-status.js';
+import { mountUpdateBanner } from '../components/update-banner.js';
 import { icon } from '../icons.js';
 import { computeHomeData } from '../../core/queue.js';
 import { dayStart, nextDayStart } from '../../core/scheduler.js';
@@ -85,6 +86,7 @@ export async function mount(root) {
   page.append(createLargeTitle('Hôm nay'), updateSlot, grid);
   root.append(page);
   const unmountBackupStatus = mountBackupStatus(backupSlot);
+  const unmountUpdateBanner = mountUpdateBanner(updateSlot);
 
   // ---------- Vẽ ----------
   function buildTools() {
@@ -253,6 +255,7 @@ export async function mount(root) {
       document.removeEventListener('visibilitychange', onVisible);
       unbind();
       unmountBackupStatus();
+      unmountUpdateBanner();
     },
   };
 }
