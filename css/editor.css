@@ -4,6 +4,8 @@
 @media (min-width: 960px) {
   .editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .editor__preview { position: sticky; top: calc(var(--header-h) + var(--space-5)); }
+  /* Trong bảng trượt (sửa thẻ khi ôn), thanh trên cùng nằm ngoài khung cuộn của bảng: dính sát mép trên */
+  .sheet .editor__preview { top: 0; }
 }
 .editor__form { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 /* Thứ tự Tab là: Mặt trước, Mặt sau, Chú thích, Tag, Thư mục, Kiểu. Riêng nhóm Thư mục/Kiểu hiện lên đầu form. */
