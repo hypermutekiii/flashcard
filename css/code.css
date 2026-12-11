@@ -1,0 +1,23 @@
+/* Khối code: luôn nằm trên nền đặc, không bao giờ là kính (design.md mục 13).
+   Màu lấy từ tokens.css, đã có cả sáng lẫn tối. */
+pre:has(> code.hljs) {
+  margin: 12px 0;
+  padding: 12px 16px;
+  overflow-x: auto;
+  background: var(--code-bg);
+  border-radius: 12px;
+}
+code.hljs {
+  display: block;
+  font-family: var(--font-code);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--code-text);
+  tab-size: 4;
+}
+.hljs-comment, .hljs-quote { color: var(--code-comment); font-style: italic; }
+.hljs-keyword, .hljs-meta, .hljs-meta .hljs-keyword { color: var(--code-keyword); }
+.hljs-number, .hljs-literal { color: var(--code-number); }
+.hljs-string, .hljs-meta .hljs-string { color: var(--code-string); }
+.hljs-type, .hljs-title, .hljs-title.function_, .hljs-built_in { color: var(--code-type); }
+.media-missing { color: var(--code-comment); font-style: italic; }
