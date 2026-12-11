@@ -6,7 +6,7 @@ export const SCREENS = {
   home: placeholder,
   review: placeholder,
   editor: () => import('./editor.js'),
-  browse: placeholder,
+  browse: () => import('./browse.js'),
   import: placeholder,
   settings: placeholder,
   restore: placeholder,

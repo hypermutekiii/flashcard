@@ -61,3 +61,15 @@ Chạy `npm start`, mở `http://localhost:8080/#/the/moi`. (Chạy thêm `npm r
 5. Dán ảnh rồi bấm Esc: app hỏi "Bỏ thay đổi chưa lưu?" (chèn ảnh cũng tính là đã sửa). Ô Tag và ô Thư mục không nhận ảnh dán.
 6. Mở hộp "＋ Thư mục mới…", gõ gì đó rồi Ctrl+Enter trong hộp: thẻ không bị lưu.
 7. Mở F12 → Application → IndexedDB → `media`: mỗi ảnh một dòng, `mime` là `image/webp`; dán lại đúng ảnh cũ không tạo dòng mới.
+
+## Task 14: danh sách thẻ và quản lý thư mục
+
+Chạy `npm start`, mở `http://localhost:8080/#/danh-sach` (hoặc ở trang chính bấm "Danh sách thẻ"). Cần có vài thẻ trong các thư mục khác nhau (tạo ở `#/the/moi`).
+
+1. Chọn thư mục "Trường điện từ" ở cột trái. Bấm "Thư mục mới", gõ `Chương 10` rồi Enter, làm tiếp với `Chương 2`: "Chương 2" đứng trước "Chương 10". Tạo thêm `chương 2` cùng chỗ: hộp vẫn mở và báo "Đã có thư mục cùng tên ở đây." (Esc để hủy).
+2. Bấm "Đổi tên" để đổi tên một thư mục. Bấm "Chuyển vào…" để chuyển nó vào thư mục khác (dùng mũi tên lên/xuống, Enter để chọn, Esc để hủy). Mở lại "Chuyển vào…": dòng của chính thư mục đó và các thư mục con của nó bị mờ, không chọn được, mũi tên nhảy qua chúng. Khi đang ở "Tất cả thư mục", ba nút "Đổi tên", "Chuyển vào…", "Xóa" bị mờ.
+3. Gõ `truong dien tu` vào ô tìm: ra các thẻ có chữ "Trường điện từ" ở mặt trước, mặt sau, chú thích hoặc tag (danh sách cập nhật sau khoảng 0,15 giây). Bấm `/` từ bất cứ đâu trong màn hình (không đang gõ trong ô): con trỏ nhảy vào ô tìm. Esc trong ô thì xóa chữ; Esc lần nữa thoát khỏi ô; Esc lần ba về trang chính. Chọn một tag ở ô "Mọi tag": chỉ còn thẻ có tag đó. Dòng "… ghi chú · … thẻ" đổi theo.
+4. Chọn một thư mục còn thẻ rồi bấm "Xóa": hộp hỏi nói rõ số thư mục con, ghi chú, thẻ (phần nào bằng 0 thì không nhắc) và "Lịch sử ôn vẫn được giữ."; "Hủy" hoặc Esc thì không mất gì. Xóa thư mục trống: xóa ngay, hiện "Đã xóa thư mục". Xóa xong màn hình về "Tất cả thư mục".
+5. Bấm một dòng thẻ để sửa, đổi vài chữ, Ctrl+Enter lưu, quay lại danh sách (nút "Quay lại" của Edge hoặc Esc về trang chính rồi vào lại): chữ đang tìm và tag đang chọn vẫn còn. Dòng thẻ có nút "Chuyển thư mục" (chọn thư mục khác) và "Xóa" (thẻ 2 chiều hỏi "Xóa thẻ này (cả 2 chiều)?").
+6. Sửa địa chỉ thành `#/danh-sach/abc` (id không có): hiện "Không tìm thấy thư mục này." và về "Tất cả thư mục"; nút Back của Edge không bị kẹt ở địa chỉ sai.
+7. Thu hẹp cửa sổ dưới khoảng 800 px: cột thư mục biến mất, thay bằng nút hiện tên thư mục đang chọn; bấm nút đó mở bảng có cây thư mục và các nút quản lý. Thử cả chế độ sáng và tối.
