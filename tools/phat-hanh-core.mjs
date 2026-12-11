@@ -1,0 +1,41 @@
+// Phần logic thuần của `npm run phat-hanh` (không đụng file, không chạy lệnh) để test được.
+// Phần có tác dụng phụ nằm ở tools/phat-hanh.mjs.
+
+// Khai báo phiên bản: `APP_VERSION = '1.2.3'` (có thể có `export const` hoặc `const` đứng trước).
+const KHAI_BAO = /\bAPP_VERSION(\s*=\s*')(\d+\.\d+\.\d+)(')/g;
+const DANG_PHIEN_BAN = /^\d+\.\d+\.\d+$/;
+
+// Mẫu file dữ liệu cá nhân không được có trong repo công khai (cùng mẫu với Task 30).
+const MAU_RIENG_TU = /\.(csv|webp|apkg)$|flashcard-backup-|(^|\/)ban-th(at|u)\//i;
+
+// Đọc số phiên bản. Phải có đúng một khai báo, nếu không thì báo lỗi.
+export function readAppVersion(source) {
+  const found = [...source.matchAll(KHAI_BAO)];
+  if (found.length !== 1) {
+    throw new Error(`Tìm thấy ${found.length} chỗ khai báo APP_VERSION, cần đúng 1 chỗ.`);
+  }
+  return found[0][2];
+}
+
+// Đổi số phiên bản, giữ nguyên mọi thứ khác (kể cả kiểu xuống dòng CRLF/LF).
+export function setAppVersion(source, version) {
+  if (!DANG_PHIEN_BAN.test(version)) {
+    throw new Error(`Số phiên bản "${version}" sai dạng, cần dạng X.Y.Z.`);
+  }
+  readAppVersion(source); // báo lỗi nếu không đúng một khai báo
+  return source.replace(KHAI_BAO, (_m, a, _v, c) => `APP_VERSION${a}${version}${c}`);
+}
+
+// '1.0.9' -> '1.0.10'. Chỉ nhận ba số nguyên không âm.
+export function bumpPatch(version) {
+  if (!DANG_PHIEN_BAN.test(version)) {
+    throw new Error(`Số phiên bản "${version}" sai dạng, cần dạng X.Y.Z.`);
+  }
+  const [major, minor, patch] = version.split('.');
+  return `${major}.${minor}.${Number(patch) + 1}`;
+}
+
+// Trả về các đường dẫn trông như dữ liệu cá nhân (thẻ, ảnh, backup).
+export function findPrivateFiles(paths) {
+  return paths.filter((p) => MAU_RIENG_TU.test(p));
+}
