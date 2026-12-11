@@ -139,7 +139,8 @@ export async function mount(root, { deckId = null } = {}) {
     const r = session?.remaining ?? { learning: 0, review: 0, new: 0 };
     const counts = `Đang học ${r.learning} · Ôn lại ${r.review} · Mới ${r.new}`;
     const onCard = showing === 'card';
-    undoBtn = onCard ? navButton('arrow-counter-clockwise', 'Hoàn tác', 'Hoàn tác (Ctrl+Z)', undo) : null;
+    // Hoàn tác có cả ở màn tóm tắt: chấm nhầm thẻ cuối phiên vẫn sửa được
+    undoBtn = navButton('arrow-counter-clockwise', 'Hoàn tác', 'Hoàn tác (Ctrl+Z)', undo);
     editBtn = onCard ? navButton('pencil-simple', 'Sửa thẻ', 'Sửa thẻ (E)', openEdit) : null;
     setNavBar({
       title: onCard ? (deck ? `${deck.name}: ${counts}` : counts) : (deck ? `Ôn ${deck.name}` : 'Ôn tập'),
@@ -185,6 +186,7 @@ export async function mount(root, { deckId = null } = {}) {
     try { await preloadMediaUrls(noteMediaIds(currentNote)); } catch { /* vẫn vẽ */ }
     if (!alive || seq !== renderSeq) return;
     showing = 'card';
+    appState.isReviewing = true; // hoàn tác từ màn tóm tắt đưa thẻ về: lại đang ôn (review-ended không phát lại, cờ `ended`)
     phase = 'question';
     summary.hidden = true;
     card.hidden = false;
@@ -217,7 +219,9 @@ export async function mount(root, { deckId = null } = {}) {
     home.type = 'button';
     home.append('Về trang chính ', el('kbd', '', 'Enter'));
     home.addEventListener('click', () => navigate('home'));
-    summary.append(ico, ...lines, home);
+    const hint = el('p', 'review__summary-hint');
+    hint.append('Chấm nhầm thẻ cuối? ', el('kbd', '', 'Ctrl+Z'), ' để hoàn tác');
+    summary.append(ico, ...lines, home, hint);
     summary.hidden = false;
     restartSummaryEnter();
     updateNav();
@@ -307,7 +311,7 @@ export async function mount(root, { deckId = null } = {}) {
   }
 
   async function undo() {
-    if (busy || editing || showing !== 'card') return;
+    if (busy || editing) return;
     setBusy(true);
     try {
       const res = session.undo();

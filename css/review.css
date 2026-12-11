@@ -138,3 +138,5 @@
 @media (max-width: 520px) {
   .nav--review .nav-btn--back span:not(.icon) { display: none; }
 }
+.review__summary-hint { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--text-sub); }
+.review__summary-hint kbd { background: var(--color-fill); color: var(--color-text-secondary); }
