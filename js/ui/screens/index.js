@@ -5,7 +5,7 @@ const placeholder = () => import('./placeholder.js');
 export const SCREENS = {
   home: placeholder,
   review: placeholder,
-  editor: placeholder,
+  editor: () => import('./editor.js'),
   browse: placeholder,
   import: placeholder,
   settings: placeholder,

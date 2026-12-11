@@ -1,0 +1,185 @@
+/* Màn hình soạn thẻ (mẫu A "iOS cổ điển"): nhóm ô nhập kiểu iOS bên trái, xem trước bên phải.
+   Chỉ dùng biến từ tokens.css. Khung xem trước luôn trên nền đặc (css/card.css), không có kính. */
+.editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding-top: var(--space-4); }
+@media (min-width: 960px) {
+  .editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .editor__preview { position: sticky; top: calc(var(--header-h) + var(--space-5)); }
+}
+.editor__form { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+/* Thứ tự Tab là: Mặt trước, Mặt sau, Chú thích, Tag, Thư mục, Kiểu. Riêng nhóm Thư mục/Kiểu hiện lên đầu form. */
+.form-group--meta { order: -1; }
+
+.form-group { background: var(--color-surface-grouped); border-radius: var(--radius-m); overflow: hidden; }
+.form-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+}
+.form-row + .form-row::before,
+.field + .field::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--space-4);
+  height: 1px;
+  background: var(--color-separator);
+}
+.form-row__label { flex: none; }
+.form-row .segmented { margin-left: auto; }
+
+.deck-picker {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  text-align: right;
+  text-align-last: right;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  appearance: none;
+}
+.deck-picker:hover { color: var(--color-text); }
+.form-row__chev { width: 16px; height: 16px; color: var(--color-text-secondary); pointer-events: none; }
+
+.field { position: relative; display: block; padding: var(--space-3) var(--space-4); }
+.field:focus-within { box-shadow: inset 3px 0 0 var(--color-accent); }
+.field__label { display: block; margin-bottom: var(--space-1); color: var(--color-text-secondary); font-size: var(--text-small); font-weight: 600; }
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  max-height: 40vh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: 400 16px / 1.6 var(--font-code);
+  letter-spacing: 0;
+  resize: vertical;
+  field-sizing: content;
+}
+.field textarea:focus { outline: none; }
+.field__error { margin-top: var(--space-1); color: var(--color-danger); font-size: var(--text-sub); font-weight: 600; }
+.field--extra { padding: 0; }
+.field--extra .field--bare { padding: 0 var(--space-4) var(--space-3); }
+.field--extra .field--bare::before { content: none; }
+.field__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: left;
+}
+.field__toggle:hover { background: var(--color-fill); opacity: 1; }
+.field__toggle:active { transform: none; }
+.field__toggle .icon { width: 14px; height: 14px; transition: transform var(--dur-in) var(--ease-out); }
+.field__toggle.is-collapsed .icon { transform: rotate(-90deg); }
+
+/* Tag */
+.form-row--tags { align-items: flex-start; padding-top: var(--space-3); padding-bottom: var(--space-3); }
+.form-row--tags .form-row__label { padding-top: var(--space-2); }
+.tag-input { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); min-width: 0; }
+.tag-input__list { display: contents; }
+.tag-input__field {
+  flex: 1 1 8em;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  text-align: right;
+}
+.tag-input__field:focus { outline: none; }
+.tag-input__field::placeholder { color: var(--color-text-secondary); opacity: 1; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border-radius: 999px;
+  background: var(--color-accent-tint);
+  color: var(--color-accent-text);
+  font-size: var(--text-sub);
+  font-weight: 500;
+}
+.tag__remove {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+.tag__remove:hover { background: var(--color-fill); opacity: 1; }
+.tag__remove .icon { width: 14px; height: 14px; }
+
+/* Thanh công cụ chèn và nút lưu */
+.insert-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.btn-tinted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-accent-tint);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+.btn-tinted .icon { width: 20px; height: 20px; }
+.btn-tinted kbd { margin-left: var(--space-1); }
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 var(--space-1);
+  border-radius: 6px;
+  background: var(--color-fill);
+  color: var(--color-text-secondary);
+  font: 500 var(--text-small) / 20px var(--font-ui);
+  text-align: center;
+}
+.editor__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.editor__save { display: inline-flex; align-items: center; gap: var(--space-3); }
+.editor__save kbd { background: transparent; color: var(--color-on-accent); box-shadow: inset 0 0 0 1px var(--color-on-accent); }
+.insert-bar__hint { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--text-sub); }
+
+/* Xem trước */
+.preview-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: 0 var(--space-1) var(--space-2); }
+.preview-head h2 { color: var(--color-text-secondary); font-size: var(--text-sub); font-weight: 600; }
+.editor__empty { padding: var(--space-5); border-radius: var(--radius-l); background: var(--color-surface); color: var(--color-text-secondary); }
+.editor-unknown { display: grid; gap: var(--space-4); padding-top: var(--space-4); }
+.editor-unknown__note { color: var(--color-warning); font-weight: 600; }
+
+/* Thanh chọn (segmented control) */
+.segmented { display: inline-grid; grid-auto-columns: 1fr; grid-auto-flow: column; padding: 2px; border-radius: 9px; background: var(--color-fill); }
+.segmented button {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sub);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.segmented button[aria-checked='true'] {
+  background: var(--color-segment-on);
+  box-shadow: 0 1px 3px var(--shadow-color);
+  font-weight: 600;
+}
+.segmented button:not([aria-checked='true']):hover { background: var(--color-fill); opacity: 1; }

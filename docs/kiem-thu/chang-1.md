@@ -34,3 +34,18 @@ Chạy `npm start`, mở `http://localhost:8080` (bản thử), rồi:
 4. Thử tab thứ hai (mở cùng địa chỉ): vẫn báo "App đang mở ở cửa sổ khác" như Task 5. Bấm "Dùng ở đây" rồi quay lại tab đầu: tab đầu báo cửa sổ khác, không báo lỗi gì khác.
 5. Trong Application, bấm chuột phải `flashcard-app` → Delete database, rồi nhìn lại trang đang mở: hiện "Dữ liệu vừa bị thay đổi ở nơi khác. Hãy tải lại trang." kèm nút "Tải lại". Bấm nút: app tạo lại DB trống (đây là bản thử, không mất dữ liệu thật).
 6. Chạy `npm run test:browser` (Edge không cửa sổ, cổng 8081, hồ sơ tạm): mọi dòng đều có dấu ✔, dòng cuối "Đạt: 21, hỏng: 0". Không được mở trang test ở cổng khác: nó từ chối chạy để khỏi xóa dữ liệu thật.
+
+## Task 12: màn hình soạn thẻ
+
+Chạy `npm start`, mở `http://localhost:8080/#/the/moi` (hoặc ở trang chính bấm "Soạn thẻ").
+
+1. Vào `#/the/moi`: con trỏ nằm ở "Mặt trước". Nếu chưa có thư mục nào, hộp "Thư mục mới" tự mở: gõ `Kỳ 20261 > Mạch điện tử` rồi Enter. (Đã có thư mục thì chọn mục "＋ Thư mục mới…" ở cuối danh sách "Thư mục" và gõ như trên.) Ô "Thư mục" hiện đường dẫn đầy đủ.
+2. Gõ mặt trước `Tần số cắt của mạch lọc RC`, Tab, gõ mặt sau `$f_c = \frac{1}{2\pi RC}$`: khoảng 0,15 giây sau khi ngừng gõ, khung "Xem trước" hiện công thức.
+3. Thêm vào mặt sau `$\frac{1$`: chỗ lỗi hiện chữ đỏ, phần còn lại vẫn hiện. Gõ `<b>x</b>`: hiện nguyên chữ, không in đậm.
+4. Chọn "2 chiều" ở dòng "Kiểu" (dùng được phím mũi tên trái/phải), rồi bấm "Chiều ngược" ở khung xem trước: mặt hỏi là công thức.
+5. Ctrl+Enter: hiện "Đã lưu thẻ"; ba ô nội dung trống; thư mục, kiểu và tag giữ nguyên; con trỏ về "Mặt trước". Bấm giờ: tạo một thẻ có công thức mất dưới 30 giây. Bấm Ctrl+Enter khi ô trống: dưới ô hiện "Cần nhập mặt trước.".
+6. Gõ dở vài chữ rồi bấm Esc (con trỏ đang ở trong ô): app hỏi "Bỏ thay đổi chưa lưu?" đúng một lần. "Ở lại" thì giữ nguyên chữ; "Bỏ thay đổi" thì về trang chính. Khi form trống, Esc về trang chính ngay, không hỏi.
+7. Ctrl+M chèn `$ $` và bôi đen khoảng trắng ở giữa: gõ tiếp là ra `$x$` (công thức cần dính liền hai dấu `$`). Nút "Code" chèn khối ```` ```c ```` và đặt con trỏ ở dòng trống bên trong. Nút "Ảnh" còn mờ, sẽ làm ở Task 13.
+8. Ô Tag: gõ `công thức` rồi dấu phẩy hoặc Enter thì thành thẻ tag; Backspace ở ô trống bỏ tag cuối; bấm dấu × trên tag cũng bỏ được. Lưu thẻ nhớ tag.
+9. Sửa thẻ cũ: mở `#/the/<id>` (id lấy từ F12 → Application → IndexedDB → `notes`). Ô điền sẵn nội dung; sửa rồi Ctrl+Enter thì lưu và quay lại. Đổi "2 chiều" thành "Cơ bản" rồi lưu: app hỏi "Bỏ thẻ chiều ngược?"; Hủy thì không lưu gì.
+10. Thu hẹp cửa sổ dưới khoảng 960 px: xem trước xuống dưới form, không tràn ngang. Thử cả chế độ sáng và tối.
