@@ -7,7 +7,7 @@ export const SCREENS = {
   review: () => import('./review.js'),
   editor: () => import('./editor.js'),
   browse: () => import('./browse.js'),
-  import: placeholder,
+  import: () => import('./import.js'),
   settings: placeholder,
   restore: placeholder,
 };

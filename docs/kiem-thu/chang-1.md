@@ -98,3 +98,13 @@ Chạy `npm start`, mở `http://localhost:8080/`. (Chạy thêm `npm test`: 166
 4. Thử các phím trên trang chính: Enter (bắt đầu ôn, chỉ khi còn thẻ), N (tạo thẻ), I (nhập CSV), D (danh sách thẻ), C (cài đặt). Mỗi phím có chữ gợi ý ngay cạnh nút. Đang gõ trong một ô chữ (ví dụ ô tìm ở danh sách thẻ) thì các phím chữ cái không có tác dụng. Tab tới một dòng thư mục rồi bấm Enter: hộp hỏi mở ra đúng một lần.
 5. Để app mở qua 4 giờ sáng (hoặc đổi giờ Windows sang sau 4 giờ sáng hôm sau): số thẻ tự làm mới. Chuyển sang cửa sổ khác rồi quay lại cũng làm mới số ngay.
 6. Thu hẹp cửa sổ dưới 960 px: các khối xếp thành một cột, không bị tràn ngang. Thử cả chế độ sáng và tối.
+
+## Task 22: màn hình nhập CSV
+
+Chạy `npm start` rồi mở `http://localhost:8080/#/nhap-csv`. (Chạy thêm `npm test` và `npm run test:browser`.)
+
+1. Bấm "Chép mẫu lệnh cho AI", dán vào ChatGPT hoặc Claude cùng vài trang bài giảng. AI trả CSV: bấm nút chép của AI, dán vào app. Xem trước hiện công thức đúng.
+2. Bấm giờ: từ lúc dán tới lúc bấm "Nhập" khoảng 50 thẻ mất dưới 1 phút.
+3. Trong Excel, lưu một file kiểu "CSV (phân cách bằng dấu phẩy)" (không phải UTF-8), chọn file đó: app báo đúng câu về UTF-8. Lưu lại kiểu "CSV UTF-8": đọc đúng, kể cả khi Excel dùng dấu `;`.
+4. Dán lại đúng CSV vừa nhập: mọi dòng hiện "Trùng" và được bỏ qua.
+5. Nhập xong bấm "Hoàn tác lần nhập này": thẻ và thư mục mới tạo biến mất.
