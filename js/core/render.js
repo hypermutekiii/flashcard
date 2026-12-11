@@ -130,10 +130,25 @@ export function extractMath(src) {
   return { text: out, math };
 }
 
+/**
+ * Như extractMath, thêm một quy tắc cho cả ô (mặt trước, mặt sau, chú thích):
+ * ô chỉ có đúng một công thức `$...$` (không tính khoảng trắng) thì hiện như
+ * `$$...$$`. Công thức đứng một mình mà hiện kiểu trong dòng thì phân số bị
+ * thu nhỏ, khó đọc (design.md mục 9.3). Hiển thị và kiểm tra lỗi cùng dùng hàm
+ * này, để công thức nào hiện được thì cũng không bị báo lỗi, và ngược lại.
+ */
+function extractCellMath(src) {
+  const { text, math } = extractMath(src);
+  if (math.length === 1 && text.replace(PLACEHOLDER, '').trim() === '') {
+    return { text, math: [{ ...math[0], display: true }] };
+  }
+  return { text, math };
+}
+
 /** Các công thức KaTeX không hiểu (để báo khi lưu ghi chú). */
 export function findMathErrors(src) {
   const errors = [];
-  for (const { tex, display } of extractMath(src).math) {
+  for (const { tex, display } of extractCellMath(src).math) {
     try {
       katex.renderToString(tex, { displayMode: display, throwOnError: true });
     } catch (e) {
@@ -183,7 +198,7 @@ function makeMarked(mediaUrl) {
 }
 
 export function renderMarkdown(src, { mediaUrl = () => null } = {}) {
-  const { text, math } = extractMath(src);
+  const { text, math } = extractCellMath(src);
   const html = makeMarked(mediaUrl).parse(text);
   return html.replace(PLACEHOLDER, (whole, n) => {
     const item = math[Number(n)];

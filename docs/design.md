@@ -438,6 +438,8 @@ Thư mục                                            đến hạn
 
 - Cú pháp là Markdown, thêm vài quy ước:
   - `$...$` là công thức trong dòng, `$$...$$` là công thức đứng riêng một dòng;
+  - **một ô chỉ có đúng một công thức `$...$`** (không tính khoảng trắng; ô là mặt trước, mặt sau hoặc chú thích) thì hiện như `$$...$$`: chế độ display, căn giữa, cỡ to. Lý do: công thức đứng một mình mà hiện kiểu trong dòng thì phân số bị thu nhỏ, khó đọc. Ô có chữ khác, có hai công thức trở lên, hoặc công thức nằm trong danh sách hay chữ đậm thì giữ nguyên kiểu trong dòng. Kiểm tra lỗi công thức (`findMathErrors`) dùng đúng quy tắc này. *(người dùng chọn, sau Mốc 2)*
+  - công thức trong dòng giữ cỡ mặc định của KaTeX: 1,21 lần chữ xung quanh (chữ thân thẻ 17 px thì công thức 20,6 px). Không phóng thêm, để dòng có phân số không cao hơn các dòng khác. *(người dùng muốn khoảng 1,15–1,2 lần; đo thật thì KaTeX đã ở mức này)*
   - khối code viết trong ```` ```c ... ``` ````;
   - ảnh `![](media:<id>)` do app tự chèn;
   - `\$` là dấu đô la bình thường.
@@ -777,7 +779,7 @@ Skill này được viết để làm trang web giới thiệu công ty, nên ap
 - `queue`: thứ tự hàng đợi; giới hạn thẻ mới; xoay vòng giữa các thư mục; thẻ anh em; ôn sớm 20 phút; ôn theo thư mục.
 - Hoàn tác: chấm rồi hoàn tác thì trạng thái thẻ và số lần ôn y như trước.
 - `csv` và `csv-import`: dấu `,`, `;` và Tab; BOM; ngoặc kép, `""` và xuống dòng trong ô; LaTeX có dấu `\` và dấu phẩy; NFC; thiếu cột; dòng trùng; thư mục mới; cột kiểu.
-- `render`: công thức trong dòng và riêng dòng; `$` trong code; `\$`; dấu `_` trong công thức không biến thành chữ nghiêng; HTML thô bị vô hiệu; công thức lỗi.
+- `render`: công thức trong dòng và riêng dòng; ô chỉ có một công thức `$...$` thì hiện như `$$...$$`; `$` trong code; `\$`; dấu `_` trong công thức không biến thành chữ nghiêng; HTML thô bị vô hiệu; công thức lỗi.
 - `migrations`: chạy chuỗi nâng cấp từ mọi `tests/fixtures/backup-v*.json` mà không mất bản ghi nào.
 - `backup-format`: tạo ra rồi đọc lại phải giống hệt; từ chối file hỏng, sai `format`, `schemaVersion` quá mới, tham chiếu gãy; tóm tắt đếm đúng.
 - `backup-policy`: bản thử không bao giờ ghi được vào `ban-that/`; quy tắc `collectionId`/`deviceId`; chọn đúng file lịch sử cần giữ và cần xóa.
@@ -891,8 +893,9 @@ Quy tắc:
 - Dòng đầu tiên viết đúng như sau: mat_truoc,mat_sau,chu_thich,tag
 - Mọi ô đều đặt trong dấu ngoặc kép. Nếu trong ô có dấu ngoặc kép thì viết thành hai dấu ("").
 - Mỗi thẻ hỏi đúng MỘT ý. Mặt trước là câu hỏi ngắn, mặt sau là câu trả lời ngắn gọn.
-- Công thức viết bằng LaTeX đặt trong $...$, ví dụ $f_c = \frac{1}{2\pi RC}$.
-  Công thức dài, đứng riêng một dòng thì dùng $$...$$.
+- Công thức viết bằng LaTeX:
+  + công thức đứng riêng (một mình cả ô, hoặc nằm riêng một dòng) thì đặt trong $$...$$, ví dụ $$f_c = \frac{1}{2\pi RC}$$;
+  + công thức nằm giữa câu chữ thì đặt trong $...$, ví dụ: Biên độ giảm 3 dB tại $f = f_c$.
 - Code đặt trong khối ```c ... ``` (được xuống dòng bên trong ô).
 - Không dùng HTML.
 - chu_thich: một câu giải thích ngắn, hoặc để trống.

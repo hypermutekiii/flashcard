@@ -9,6 +9,23 @@ test('công thức trong dòng và riêng dòng', () => {
   assert.doesNotMatch(inline, /katex-display/);
   assert.match(renderMarkdown('$$\\int_0^1 x\\,dx$$'), /katex-display/);
 });
+test('ô chỉ có đúng một công thức $...$ thì hiện như $$...$$ (design.md mục 9.3)', () => {
+  assert.match(renderMarkdown('$f_c = \\frac{1}{2\\pi RC}$'), /katex-display/);
+  assert.match(renderMarkdown('  \n $x^2$ \n\n'), /katex-display/, 'bỏ qua khoảng trắng và xuống dòng');
+  // Giữ kiểu trong dòng: có chữ khác, có hai công thức, nằm trong danh sách hay chữ đậm.
+  assert.doesNotMatch(renderMarkdown('Tần số $f_c$'), /katex-display/);
+  assert.doesNotMatch(renderMarkdown('$a$ $b$'), /katex-display/);
+  assert.doesNotMatch(renderMarkdown('- $x$'), /katex-display/);
+  assert.doesNotMatch(renderMarkdown('**$x$**'), /katex-display/);
+  // Chỉ có code chứa $ thì không phải công thức.
+  assert.doesNotMatch(renderMarkdown('`$x$`'), /katex/);
+});
+test('kiểm tra lỗi công thức theo cùng quy tắc ô chỉ có một công thức', () => {
+  // \tag chỉ hợp lệ ở chế độ display.
+  assert.equal(findMathErrors('$x \\tag{1}$').length, 0);
+  assert.equal(findMathErrors('Ta có $x \\tag{1}$').length, 1);
+  assert.doesNotMatch(renderMarkdown('$x \\tag{1}$'), /katex-error/);
+});
 test('dấu _ trong công thức không thành chữ nghiêng', () => {
   assert.doesNotMatch(renderMarkdown('$a_1 + b_1$ và $c_2$'), /<em>/);
 });
