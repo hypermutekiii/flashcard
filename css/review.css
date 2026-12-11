@@ -16,7 +16,8 @@
 @keyframes review-card-in { from { opacity: 0; transform: translateY(var(--space-3)) scale(0.98); } }
 .review__summary.is-entering { animation: review-card-in var(--dur-spring) var(--ease-spring); }
 
-/* Thanh nút dưới: nền đặc */
+/* Thanh nút dưới: nền đặc. Chiều cao = đệm trên + nút chấm + đệm dưới + viền trên (thông báo nhỏ dùng để nổi lên trên thanh). */
+:root { --grade-h: 68px; --review-bar-h: calc(var(--space-3) + var(--grade-h) + var(--space-4) + 1px); }
 .review__bar {
   position: fixed;
   right: 0;
@@ -64,7 +65,7 @@
   justify-items: center;
   align-content: center;
   gap: 2px;
-  min-height: 68px;
+  min-height: var(--grade-h);
   padding: var(--space-2);
   background: var(--g-bg);
   color: var(--g-fg);
@@ -126,6 +127,9 @@
   color: var(--color-on-accent);
   font-weight: 600;
 }
+
+/* Thông báo nhỏ nổi lên trên thanh nút chấm: nằm đè thì bấm chuột trúng thông báo thay vì nút chấm */
+:root:has(.review__bar:not([hidden])) .toast-region { bottom: calc(var(--review-bar-h) + var(--space-3)); }
 
 /* Bảng sửa thẻ: thân bảng không có lề, nội dung tự mang lề */
 .review__edit { padding: 0 var(--space-5) var(--space-5); }
