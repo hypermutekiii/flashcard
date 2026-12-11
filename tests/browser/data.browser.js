@@ -218,6 +218,69 @@ test('recordReview rồi undoReview: thẻ và số lần ôn y như trước', 
   equal((await listReviewLogs()).length, logsAtStart);
 });
 
+test('recordReview sau khi thẻ bị chuyển thư mục: giữ deckId mới, ghi fsrs mới và lần ôn', async () => {
+  await openDatabase();
+  const a = await createDeck({ name: 'A', parentId: null });
+  const b = await createDeck({ name: 'B', parentId: null });
+  const { note, created } = await saveNote(noteIn(a.id));
+  const stale = await getCard(created[0].id); // bản chụp của phiên ôn, deckId cũ
+  await saveNote({ ...note, deckId: b.id });
+  const after = { ...stale, fsrs: { ...stale.fsrs, state: 1, reps: 1, last_review: NOW } };
+  const log = logFor(stale);
+  const logs0 = (await listReviewLogs()).length;
+  await recordReview(after, log);
+  const stored = await getCard(stale.id);
+  equal(stored.deckId, b.id);
+  deepEqual(stored.fsrs, after.fsrs);
+  equal((await listReviewLogs()).length, logs0 + 1);
+});
+
+test('recordReview cho thẻ không còn lưu: báo lỗi, không ghi lần ôn, không tạo thẻ', async () => {
+  await openDatabase();
+  const deck = await createDeck({ name: 'A', parentId: null });
+  const { note, created } = await saveNote(noteIn(deck.id));
+  const card = await getCard(created[0].id);
+  await deleteNote(note.id);
+  const logs0 = (await listReviewLogs()).length;
+  const cards0 = (await listCards()).length;
+  await rejects(recordReview({ ...card, fsrs: { ...card.fsrs, reps: 1 } }, logFor(card)), /Không tìm thấy thẻ này/);
+  equal((await listReviewLogs()).length, logs0);
+  equal((await listCards()).length, cards0);
+});
+
+test('undoReview sau khi chuyển thư mục: giữ deckId mới, trả fsrs cũ, xóa lần ôn', async () => {
+  await openDatabase();
+  const a = await createDeck({ name: 'A', parentId: null });
+  const b = await createDeck({ name: 'B', parentId: null });
+  const { note, created } = await saveNote(noteIn(a.id));
+  const before = await getCard(created[0].id);
+  const after = { ...before, fsrs: { ...before.fsrs, state: 1, reps: 1, last_review: NOW } };
+  const log = logFor(before);
+  const logs0 = (await listReviewLogs()).length;
+  await recordReview(after, log);
+  await saveNote({ ...note, deckId: b.id });
+  await undoReview(before, log.id);
+  const stored = await getCard(before.id);
+  equal(stored.deckId, b.id);
+  deepEqual(stored.fsrs, before.fsrs);
+  equal((await listReviewLogs()).length, logs0);
+});
+
+test('undoReview cho thẻ đã bị xóa: xóa lần ôn, không tạo lại thẻ', async () => {
+  await openDatabase();
+  const deck = await createDeck({ name: 'A', parentId: null });
+  const { note, created } = await saveNote(noteIn(deck.id));
+  const before = await getCard(created[0].id);
+  const log = logFor(before);
+  const logs0 = (await listReviewLogs()).length;
+  await recordReview({ ...before, fsrs: { ...before.fsrs, reps: 1 } }, log);
+  await deleteNote(note.id);
+  await undoReview(before, log.id);
+  equal(await getCard(before.id), undefined);
+  equal((await listCards()).length, 0);
+  equal((await listReviewLogs()).length, logs0);
+});
+
 test('listReviewLogsSince lấy các lần ôn từ mốc đó trở đi', async () => {
   await openDatabase();
   const deck = await createDeck({ name: 'A', parentId: null });

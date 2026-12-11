@@ -303,3 +303,54 @@ test('hoàn tác khi chính cardAfter đang hiện (lấy lại nhờ ôn sớm)
   flipRate(s, 4);
   assert.equal(s.next(T0).done, true);
 });
+
+test('rời hàng đợi khi due ≥ dayEnd: chấm Nhớ thẻ mới lúc dayEnd − 5 phút', () => {
+  const s = make({ newCards: [newCard('N1')] });
+  s.next(T0);
+  s.flip();
+  const r = s.rate(3, new Date(dayEnd.getTime() - 5 * MIN), 1000);
+  assert.equal(r.cardAfter.fsrs.state, 1);
+  assert.equal(r.cardAfter.fsrs.due, '2026-12-10T21:05:00.000Z');
+  assert.deepEqual(s.next(T0), { done: true, laterCount: 0, nextDue: null });
+  assert.deepEqual(s.remaining, { learning: 0, review: 0, new: 0 });
+});
+
+test('thẻ quay lại đang học được chèn đúng thứ tự due, không dồn cuối', () => {
+  const s = make({ learning: [learningCard('L1', 5 * MIN)], newCards: [newCard('N1')] });
+  s.next(T0); // L1 chưa tới giờ, nên lấy N1
+  assert.equal(s.current.card.id, 'N1');
+  flipRate(s, 1, T0); // N1 due T0 + 1 phút
+  assert.equal(s.next(at(6 * MIN)).card.id, 'N1');
+});
+
+test('hoàn tác đưa thẻ về đúng danh sách gốc: ôn lại và đang học', () => {
+  const s = make({ review: [reviewCard('R1')], learning: [learningCard('L1', -MIN)], newCards: [newCard('N1')] });
+  s.next(T0); // L1
+  flipRate(s, 4);
+  s.next(T0); // R1
+  flipRate(s, 4);
+  s.next(T0); // N1 đang hiện
+  s.undo(); // R1 hiện lại, N1 về danh sách mới
+  assert.deepEqual(s.remaining, { learning: 0, review: 1, new: 1 });
+  s.undo(); // L1 hiện lại; R1 (đang hiện) về danh sách ôn lại
+  assert.deepEqual(s.remaining, { learning: 1, review: 1, new: 1 });
+  assert.equal(s.current.card.id, 'L1');
+  // R1 phải về danh sách ôn lại, không phải danh sách mới
+  flipRate(s, 4);
+  assert.equal(s.next(T0).card.id, 'R1');
+});
+
+test('hoàn tác thẻ ôn lại một mình: remaining về lại danh sách ôn lại', () => {
+  const s = make({ review: [reviewCard('R1')] });
+  s.next(T0);
+  flipRate(s, 4);
+  s.undo();
+  assert.deepEqual(s.remaining, { learning: 0, review: 1, new: 0 });
+});
+
+test('dropCards bỏ thẻ trong danh sách ôn lại', () => {
+  const s = make({ review: [reviewCard('R1'), reviewCard('R2')], newCards: [newCard('N1')] });
+  s.dropCards(new Set(['R1']));
+  assert.deepEqual(s.remaining, { learning: 0, review: 1, new: 1 });
+  assert.equal(s.next(T0).card.id, 'R2');
+});
