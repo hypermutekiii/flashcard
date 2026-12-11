@@ -1,35 +1,18 @@
 # Tiến độ chặng 1
 
-Cập nhật: 11/12/2026, sau Task 19 (commit `77665a1`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 11/12/2026, sau khi thử Mốc 2 (commit `6f0c87e`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
-- Task 1–19 của `docs/plan-chang-1.md` đã xong, qua review. Đã tới **Mốc 2 (tạo thẻ và ôn được)**, nhưng **chưa thử Mốc 2**.
-- Test: `npm test` 166 đạt; `npm run test:browser` 33 đạt (lần chạy cuối ở `77665a1`).
-- Máy chủ ở cổng 8080: lúc 9:39 sáng 11/12 có một `node tools/serve.mjs` do chủ dự án mở (PID 11596). Claude không tắt nó. Nếu nó còn chạy thì dùng luôn; nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
+- Task 1–19 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
+- Test: `npm test` 166 đạt; `npm run test:browser` 36 đạt (lần chạy cuối ở `6744796`).
+- Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
 
-1. **Thử Mốc 2 bằng Playwright.** Chủ dự án cho phép làm như Mốc 1: chỉ `localhost`, dữ liệu thử.
-   - Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`). Nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
-   - Script mẫu của Mốc 1 (có thể đã bị dọn): (thư mục tạm). Kết quả Mốc 1 ở `docs/kiem-thu/moc-1/ket-qua.md`. Làm Mốc 2 theo cùng mẫu đó: ảnh chụp sáng và tối lưu vào `docs/kiem-thu/moc-2/`, bảng kết quả viết ở `docs/kiem-thu/moc-2/ket-qua.md`.
-   - Danh sách thử (12 mục, đã gửi chủ dự án):
-     1. Trang chính lúc chưa có thẻ hiện "Tạo thẻ đầu tiên" và "Nhập CSV".
-     2. Bấm N. Thư mục `Kỳ 20261 > Mạch điện tử`. Mặt sau `$f_c = \frac{1}{2\pi RC}$`: xem trước hiện công thức. Ctrl+Enter lưu. Tạo một thẻ có công thức phải mất dưới 30 giây.
-     3. Dán ảnh vào Mặt sau: xem trước hiện ảnh. Playwright không có Win+Shift+S, nên giả lập bằng sự kiện `paste` có file ảnh.
-     4. Thẻ "2 chiều"; Ctrl+M chèn `$ $`.
-     5. Trang chính: số thẻ tổng và số của từng thư mục đúng. Thẻ 2 chiều hôm nay chỉ tính 1.
-     6. Bấm D, gõ `mach dien` (không dấu) thì ra thẻ. Bấm `/` thì con trỏ vào ô tìm.
-     7. Bấm Enter để ôn. Space lật thẻ, 1–4 chấm. Thẻ 2 chiều chỉ hiện chiều xuôi.
-     8. Bấm Ctrl+Z hai lần: hai thẻ cuối hiện lại theo thứ tự ngược.
-     9. Bấm E khi đang ôn. Sửa mặt sau, Ctrl+Enter: thẻ hiện nội dung mới. Gõ dở rồi Esc: app hỏi trước khi bỏ.
-     10. Chấm 4 tới hết: hiện tóm tắt. Ở đó Ctrl+Z vẫn hoàn tác được.
-     11. Trang chính hiện "Hôm nay xong rồi".
-     12. Sáng/tối, cửa sổ hẹp (390 px), "giảm chuyển động".
-   - Danh sách chi tiết theo từng task nằm ở `docs/kiem-thu/chang-1.md`.
-   - Gặp lỗi thì sửa, mỗi lỗi một commit, rồi thử lại. Xong thì chỉ tắt máy chủ do mình mở (theo PID), báo chủ dự án mục nào đạt, mục nào lỗi. Phần "trông có đẹp không" để chủ dự án tự xem ảnh.
-2. **Task 20 (Bước 6: Nhập CSV)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5 (ghi chú cho từng task sau).
+1. **Task 20 (Bước 6: Nhập CSV)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
+   - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs`. Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
 
 ## 3. Đã xong
 
@@ -57,6 +40,7 @@ Cập nhật: 11/12/2026, sau Task 19 (commit `77665a1`). File này dành cho ch
 | 17 | Phiên ôn có hoàn tác (+ sửa lớp dữ liệu F42) | `01c59b9`, `6e83f80` |
 | 18 | Màn hình ôn | `70ecaaa`, `2353d0e` |
 | 19 | Màn hình chính | `e2e5921`, `77665a1` |
+| Mốc 2 | Tự thử bằng Playwright 15/15 đạt sau khi sửa 3 lỗi; chủ dự án tự thử dán ảnh Win+Shift+S và kéo ảnh từ File Explorer: được. Ảnh ở `docs/kiem-thu/moc-2/` | `6744796`, `5522d90`, `6f0c87e` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -90,7 +74,9 @@ Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào th
   - Test có thứ tự phải dùng id cố định, không dùng UUID ngẫu nhiên. Ở Task 16, reviewer cố tình làm hỏng code (đột biến) mà 4 test vẫn qua khoảng 50% số lần chạy.
   - Router không gọi `unmount` nếu `mount` ném lỗi. Vì vậy màn hình không được để `mount` ném lỗi: bắt lỗi, hiện thông báo, nút "Thử lại".
   - Subagent dùng hết lượt (lỗi 429) thì chờ hết hạn rồi gửi SendMessage để nó làm tiếp; không giao lại từ đầu.
-- **Điểm dừng cho chủ dự án thử:** Mốc 2 (bây giờ) và Mốc 3 (sau Task 30). Giữa hai mốc thì cứ làm tiếp, không hỏi, trừ khi gặp quyết định quan trọng về dữ liệu.
+  - Thử giao diện bằng Playwright: luôn so nội dung đã lưu với chữ đã gõ. Lỗi mất chữ ở Mốc 2 chỉ lộ ra nhờ đọc lại IndexedDB, các bước khác đều "đạt".
+  - Script gõ ngay sau khi đóng hộp "Thư mục mới" phải chờ ô Thư mục có giá trị (thư mục ghi vào IndexedDB sau khi hộp đóng).
+- **Điểm dừng cho chủ dự án thử:** Mốc 2 (đã xong) và Mốc 3 (sau Task 30). Giữa hai mốc thì cứ làm tiếp, không hỏi, trừ khi gặp quyết định quan trọng về dữ liệu.
 - **Mốc 3:**
   - Kiểm tra repo không có thẻ, ảnh, file backup hay CSV nào.
   - Đưa `main` lên bằng `chang-1` (chỉ fast-forward), rồi push `main`. Không bao giờ force-push. Chủ dự án tự đăng nhập GitHub.
@@ -164,6 +150,9 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
   - Tự làm mới lúc 04:00 (theo `dayStartHour`) và khi cửa sổ hiện lại.
   - Các lần tải không chồng nhau.
   - Lần tải đầu lỗi thì hiện "Không đọc được dữ liệu: …" kèm nút "Thử lại", không để phím tắt dính lại.
+- **F47. Đóng hộp thoại trả con trỏ gõ về đúng chỗ cũ** (đã làm, `dialog.js`): đọc vị trí con trỏ của ô trước `dialog.close()`, đặt lại bằng `setSelectionRange` sau khi đóng. Lý do: Chromium trả focus nhưng không trả con trỏ gõ, phím chữ không vào ô. Có test trong `tests/browser/dialog.browser.js`.
+- **F48. Thông báo nhỏ nổi lên trên thanh nút chấm** khi thanh đang hiện (`css/review.css`, biến `--grade-h`, `--review-bar-h`).
+- **F49. Xem trước trong bảng trượt dính sát mép trên** (`.sheet .editor__preview { top: 0 }`).
 - **F7.** Cần biểu tượng mới thì chép `regular/<tên>.svg` và `fill/<tên>-fill.svg` của Phosphor 2.1.1 vào `lib/phosphor/{regular,fill}/<tên>.svg` (bỏ đuôi `-fill`), rồi thêm vào `lib/README.md`.
 - **F13.** Kính chỉ dùng ở thanh điều hướng và bảng nổi (gồm thanh nút chấm); không bao giờ ở sau nội dung thẻ.
 - **F15.** Test tương phản:

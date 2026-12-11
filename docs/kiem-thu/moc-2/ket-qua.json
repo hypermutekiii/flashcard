@@ -1,0 +1,98 @@
+{
+ "results": [
+  {
+   "id": "M2-1",
+   "name": "trang chính lúc chưa có thẻ hiện \"Tạo thẻ đầu tiên\" và \"Nhập CSV\"; Enter không đi đâu",
+   "ok": true,
+   "detail": "có hai nút=true, sau Enter địa chỉ=\"(trống)\""
+  },
+  {
+   "id": "M2-2",
+   "name": "N → thư mục \"Kỳ 20261 > Mạch điện tử\", mặt sau có công thức, xem trước hiện công thức, Ctrl+Enter lưu",
+   "ok": true,
+   "detail": "N → \"#/the/moi\", hộp \"Thư mục mới\" tự mở=true | ô Thư mục=\"Kỳ 20261 > Mạch điện tử\" | focus sau khi đóng hộp: editor-field-front | Tab sang \"editor-field-back\", xem trước hiện công thức sau ~213 ms, lỗi KaTeX=0 | Ctrl+Enter: \"Đã lưu thẻ\", ô trống=true, focus về \"editor-field-front\", DB: 1 ghi chú/1 thẻ | từ lúc bấm N tới \"Đã lưu thẻ\": 1.7 giây (máy gõ)"
+  },
+  {
+   "id": "M2-3",
+   "name": "dán ảnh (giả lập paste có file PNG) vào Mặt sau: chèn ![](media:…) và xem trước hiện ảnh",
+   "ok": true,
+   "detail": "sự kiện paste: chặn mặc định=true, kiểu=Files | ô Mặt sau=\"![](media:3b67edef032e416c4d9b9c6d15d004a30d5de84383ad4fc597ccd0c4ed588fc7)\", xem trước có ảnh=true | lưu xong: 2 ghi chú/2 thẻ"
+  },
+  {
+   "id": "M2-4",
+   "name": "thẻ \"2 chiều\"; Ctrl+M chèn $ $ và bôi đen khoảng giữa",
+   "ok": true,
+   "detail": "mũi tên phải → kiểu \"2 chiều\" | Ctrl+M → \"$ $\", bôi đen [1,2] | gõ tiếp → \"$U = IR$\" | xem trước \"Chiều ngược\": mặt hỏi là công thức=true | lưu xong: 3 ghi chú/4 thẻ (thẻ 2 chiều sinh 2 thẻ)"
+  },
+  {
+   "id": "M2-5",
+   "name": "trang chính: tổng và số từng thư mục đúng; thẻ 2 chiều hôm nay chỉ tính 1",
+   "ok": true,
+   "detail": "Esc ở form trống về \"#/\" không hỏi | số lớn=4 (4 mới) | thư mục: Kỳ 20261=4, Mạch điện tử=3, Trường điện từ=1 | DB có 5 thẻ (4 ghi chú, 1 thẻ 2 chiều)"
+  },
+  {
+   "id": "M2-5b",
+   "name": "nội dung đã lưu đúng từng chữ đã gõ",
+   "ok": true,
+   "detail": "thiếu/sai: không; thẻ ảnh đúng=true; đã lưu: \"Đơn vị của cường độ điện trường\", \"Tần số cắt của mạch lọc RC\", \"Định luật Ohm cho một đoạn mạch điện\", \"Sơ đồ mạch lọc RC thông thấp\""
+  },
+  {
+   "id": "M2-6",
+   "name": "D vào danh sách, gõ \"mach dien\" (không dấu) ra thẻ; / đưa con trỏ vào ô tìm",
+   "ok": true,
+   "detail": "D → \"#/danh-sach\", / → focus \"browse__search\" | gõ \"mach dien\" → 1 dòng: Định luật Ohm cho một đoạn mạch điện (\"1 ghi chú · 2 thẻ\") | Esc xóa chữ=true, Esc nữa rời ô=true, / lần nữa vào ô=true | Esc lần ba về \"#/\""
+  },
+  {
+   "id": "M2-7",
+   "name": "Enter để ôn; Space lật; 1–4 chấm",
+   "ok": true,
+   "detail": "Enter → \"#/on-tap\", thanh trên \"Đang học 0 · Ôn lại 0 · Mới 4\" | bấm 3 khi chưa lật: không chấm, không báo=true | Space lật: 4 nút=true: Quên 1 phút, Khó 6 phút, Nhớ 10 phút, Dễ 6 ngày (rê chuột: Again/Hard/Good/Easy) | chấm 4 hai thẻ: reviewLogs=2"
+  },
+  {
+   "id": "M2-8",
+   "name": "Ctrl+Z hai lần: hai thẻ cuối hiện lại theo thứ tự ngược",
+   "ok": true,
+   "detail": "thẻ đang hiện trước khi hoàn tác: \"Sơ đồ mạch lọc RC thông thấp\" | Ctrl+Z → \"Đơn vị của cường độ điện trường\" (thẻ thứ 2=\"Đơn vị của cường độ điện trường\"), ở mặt hỏi=true | Ctrl+Z → \"Tần số cắt của mạch lọc RC\" (thẻ thứ 1=\"Tần số cắt của mạch lọc RC\") | reviewLogs 2 → 0"
+  },
+  {
+   "id": "M2-13",
+   "name": "giao diện: thông báo nhỏ không đè thanh nút chấm; xem trước trong bảng Sửa thẻ thẳng hàng với form",
+   "ok": true,
+   "detail": "có 1 thông báo, đáy 691 px, đỉnh thanh nút 703 px | bảng Sửa thẻ: đỉnh form 125 px, đỉnh xem trước 125 px"
+  },
+  {
+   "id": "M2-9",
+   "name": "E khi đang ôn: sửa mặt sau, Ctrl+Enter thì thẻ hiện nội dung mới; gõ dở rồi Esc thì hỏi trước khi bỏ",
+   "ok": true,
+   "detail": "E mở \"Sửa thẻ\"; mặt sau cũ=\"$f_c = \\frac{1}{2\\pi RC}$\"; Ctrl+Enter → bảng đóng, thẻ \"Tần số cắt của mạch lọc RC\" ở mặt hỏi=true; lật ra có \"(đã sửa khi ôn)\"=true; reviewLogs=0 | gõ dở + Esc → hộp đang mở: Sửa thẻ + Bỏ thay đổi chưa lưu? (hỏi 1 lần); \"Ở lại\" → còn \"Sửa thẻ\", chữ còn=true; Esc + \"Bỏ thay đổi\" → đóng hết, không lưu=true"
+  },
+  {
+   "id": "M2-10",
+   "name": "chấm 4 tới hết: hiện tóm tắt; ở đó Ctrl+Z vẫn hoàn tác được",
+   "ok": true,
+   "detail": "tóm tắt: \"Đã ôn 4 thẻ trong 1 phút Về trang chính Enter Chấm nhầm thẻ cuối? Ctrl+Z để hoàn tác\", reviewLogs=4 | Ctrl+Z ở tóm tắt → thẻ \"Định luật Ohm cho một đoạn mạch điện\" hiện lại ở mặt hỏi=true, reviewLogs=3 | chấm lại → tóm tắt hiện lại=true, reviewLogs=4"
+  },
+  {
+   "id": "M2-7b",
+   "name": "thẻ 2 chiều chỉ hiện chiều xuôi hôm nay",
+   "ok": true,
+   "detail": "các mặt hỏi đã gặp (4): \"Tần số cắt của mạch lọc RC\", \"Đơn vị của cường độ điện trường\", \"Sơ đồ mạch lọc RC thông thấp\", \"Định luật Ohm cho một đoạn mạch điện\""
+  },
+  {
+   "id": "M2-11",
+   "name": "trang chính hiện \"Hôm nay xong rồi\"",
+   "ok": true,
+   "detail": "Enter ở tóm tắt → \"#/\"; số ở các thư mục: (trống), (trống), (trống)"
+  },
+  {
+   "id": "M2-12",
+   "name": "cửa sổ hẹp 390 px (không tràn ngang) và \"giảm chuyển động\"; ảnh sáng/tối",
+   "ok": true,
+   "detail": "trang chính tràn ngang 0 px | soạn thẻ tràn ngang 0 px | ôn: tràn ngang 0 px, tiêu đề \"Đang học 0 · Ôn lại 0 · Mới 1\" một dòng=true, nút quay lại chỉ còn mũi tên=true | hiệu ứng thẻ vào: thường=\"review-card-in 0.38s\", giảm chuyển động=\"none 0s\" | bảng sửa thẻ khi giảm chuyển động: 1e-05s"
+  }
+ ],
+ "issues": [
+  "[app] console.error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "asked": []
+}
