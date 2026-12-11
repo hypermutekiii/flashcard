@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assertCanWrite, canRead, checkInfo, decideFolderAction, dailyFileName, beforeRestoreFileName,
   beforeOverwriteFileName, exportFileName, planHistoryPrune, needsBackupOnOpen, backupStatus, formatAgo,
-  isEnvSubfolderName, uniqueFileName, dirtyAfterBackup } from '../js/core/backup-policy.js';
+  isEnvSubfolderName, uniqueFileName, dirtyAfterBackup, sortHistoryNames } from '../js/core/backup-policy.js';
 import { detectEnvironment } from '../js/env.js';
 
 process.env.TZ = 'Asia/Ho_Chi_Minh';
@@ -129,4 +129,30 @@ test('dirtyAfterBackup: số đếm không đổi thì tắt cờ, đổi thì g
   assert.equal(dirtyAfterBackup({ seqAtStart: 5, seqNow: 5 }), false);
   assert.equal(dirtyAfterBackup({ seqAtStart: 5, seqNow: 6 }), true);
   assert.equal(dirtyAfterBackup({ seqAtStart: 0, seqNow: 3 }), true);
+});
+
+test('sortHistoryNames: mới nhất trước, trộn file ngày và file truoc-…', () => {
+  const input = [
+    '2026-12-08.json', 'truoc-ghi-de-2026-12-09-0900.json', '2026-12-10.json',
+    'truoc-khoi-phuc-2026-12-08-2130.json', '2026-12-09.json', 'truoc-khoi-phuc-2026-12-10-1000.json',
+  ];
+  assert.deepEqual(sortHistoryNames(input), [
+    'truoc-khoi-phuc-2026-12-10-1000.json', '2026-12-10.json',
+    'truoc-ghi-de-2026-12-09-0900.json', '2026-12-09.json',
+    'truoc-khoi-phuc-2026-12-08-2130.json', '2026-12-08.json',
+  ]);
+});
+
+test('sortHistoryNames: hậu tố -2 mới hơn bản không hậu tố cùng phút', () => {
+  assert.deepEqual(
+    sortHistoryNames(['truoc-khoi-phuc-2026-12-10-1300.json', 'truoc-khoi-phuc-2026-12-10-1300-3.json', 'truoc-khoi-phuc-2026-12-10-1300-2.json']),
+    ['truoc-khoi-phuc-2026-12-10-1300-3.json', 'truoc-khoi-phuc-2026-12-10-1300-2.json', 'truoc-khoi-phuc-2026-12-10-1300.json'],
+  );
+});
+
+test('sortHistoryNames: tên lạ (kể cả truoc-nang-cap-v1-…) nằm cuối, theo tên tăng dần; không sửa mảng vào', () => {
+  const input = ['ghi-chu.txt', '2026-12-01.json', 'truoc-nang-cap-v1-2027-02-01.json', 'a.json'];
+  const copy = [...input];
+  assert.deepEqual(sortHistoryNames(input), ['2026-12-01.json', 'a.json', 'ghi-chu.txt', 'truoc-nang-cap-v1-2027-02-01.json']);
+  assert.deepEqual(input, copy);
 });

@@ -15,7 +15,7 @@ import { downloadFile } from '../components/download.js';
 import { applyTheme } from '../theme.js';
 import { icon } from '../icons.js';
 import { appState } from '../../app-state.js';
-import { beforeRestoreFileName, exportFileName, uniqueFileName } from '../../core/backup-policy.js';
+import { beforeRestoreFileName, exportFileName, uniqueFileName, sortHistoryNames } from '../../core/backup-policy.js';
 import { getSavedFolder, folderPermission, requestFolderPermission, listNames } from '../../data/backup-folder.js';
 import { writeSnapshot } from '../../data/backup.js';
 import { readDump, isAppEmpty } from '../../data/dump.js';
@@ -111,11 +111,9 @@ export async function mount(root) {
     try {
       await ensureReadPermission();
       const names = (await listNames(folder, env, `${subfolder}/lich-su`)).filter((n) => n.endsWith('.json'));
-      const dated = names.filter((n) => /^\d{4}-/.test(n)).sort().reverse();
-      const others = names.filter((n) => !/^\d{4}-/.test(n)).sort().reverse();
       busy = false;
       if (!alive) return;
-      const rows = [...dated, ...others].map((n) => sourceRow(n.replace(/\.json$/, ''), null, () => checkFolder(`${subfolder}/lich-su/${n}`)));
+      const rows = sortHistoryNames(names).map((n) => sourceRow(n.replace(/\.json$/, ''), null, () => checkFolder(`${subfolder}/lich-su/${n}`)));
       const section = rows.length
         ? group('Một bản trong lịch sử', rows)
         : el('p', 'restore__empty', 'Chưa có bản nào trong lịch sử.');

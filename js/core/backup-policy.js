@@ -163,3 +163,36 @@ export function backupStatus({ env, hasFolder, permission, lastSuccessAt, lastEr
   const level = (!hasFolder || !lastSuccessAt || tooOld) ? 'danger' : (problem ? 'warning' : 'ok');
   return { level, text };
 }
+
+// ---- Sắp xếp danh sách lịch sử để chọn khôi phục ----
+const HISTORY_DAY = /^(\d{4}-\d{2}-\d{2})\.json$/;
+const HISTORY_BEFORE = /^truoc-[a-z]+(?:-[a-z]+)*-(\d{4}-\d{2}-\d{2})-(\d{4})(?:-(\d+))?\.json$/;
+
+function historyKey(name) {
+  let m = HISTORY_DAY.exec(name);
+  if (m) return { date: m[1], time: '0000', n: 1 };
+  m = HISTORY_BEFORE.exec(name);
+  if (m) return { date: m[1], time: m[2], n: m[3] ? Number(m[3]) : 1 };
+  return null;
+}
+
+/**
+ * Mới nhất trước: theo ngày, rồi giờ phút (file ngày tính 0000), rồi hậu tố -N (không có = 1); hòa thì tên giảm dần.
+ * Tên không nhận ra (kể cả truoc-nang-cap-v1-… không có giờ phút) đứng sau cùng, theo tên tăng dần.
+ * Trả về mảng mới, không sửa mảng vào.
+ */
+export function sortHistoryNames(names) {
+  const known = [];
+  const unknown = [];
+  for (const name of names) {
+    const key = historyKey(name);
+    if (key) known.push({ name, key }); else unknown.push(name);
+  }
+  known.sort((a, b) => (
+    (a.key.date < b.key.date ? 1 : a.key.date > b.key.date ? -1 : 0)
+    || (a.key.time < b.key.time ? 1 : a.key.time > b.key.time ? -1 : 0)
+    || b.key.n - a.key.n
+    || (a.name < b.name ? 1 : a.name > b.name ? -1 : 0)
+  ));
+  return [...known.map((k) => k.name), ...unknown.sort()];
+}
