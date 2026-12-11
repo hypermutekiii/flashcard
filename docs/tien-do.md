@@ -1,17 +1,17 @@
 # Tiến độ chặng 1
 
-Cập nhật: 11/12/2026, sau khi thử Mốc 2 (commit `6f0c87e`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 11/12/2026, sau Task 20 (commit `385e1ec`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
-- Task 1–19 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 166 đạt; `npm run test:browser` 36 đạt (lần chạy cuối ở `6744796`).
+- Task 1–20 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
+- Test: `npm test` 175 đạt (ở `385e1ec`); `npm run test:browser` 36 đạt (lần chạy cuối ở `6744796`).
 - Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
 
-1. **Task 20 (Bước 6: Nhập CSV)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
+1. **Task 21 (Từ CSV thành ghi chú; mẫu lệnh cho AI)**, rồi lần lượt tới Task 30 và Mốc 3. Xem mục 5.4 (ghi chú cho từng task sau).
    - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs`. Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
 
 ## 3. Đã xong
@@ -41,6 +41,7 @@ Cập nhật: 11/12/2026, sau khi thử Mốc 2 (commit `6f0c87e`). File này d�
 | 18 | Màn hình ôn | `70ecaaa`, `2353d0e` |
 | 19 | Màn hình chính | `e2e5921`, `77665a1` |
 | Mốc 2 | Tự thử bằng Playwright 15/15 đạt sau khi sửa 3 lỗi; chủ dự án tự thử dán ảnh Win+Shift+S và kéo ảnh từ File Explorer: được. Ảnh ở `docs/kiem-thu/moc-2/` | `6744796`, `5522d90`, `6f0c87e` |
+| 20 | Đọc và ghi CSV (`js/core/csv.js`) | `8dcf8c7`, `385e1ec` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -75,6 +76,7 @@ Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào th
   - Router không gọi `unmount` nếu `mount` ném lỗi. Vì vậy màn hình không được để `mount` ném lỗi: bắt lỗi, hiện thông báo, nút "Thử lại".
   - Subagent dùng hết lượt (lỗi 429) thì chờ hết hạn rồi gửi SendMessage để nó làm tiếp; không giao lại từ đầu.
   - Thử giao diện bằng Playwright: luôn so nội dung đã lưu với chữ đã gõ. Lỗi mất chữ ở Mốc 2 chỉ lộ ra nhờ đọc lại IndexedDB, các bước khác đều "đạt".
+  - Công cụ ghi file của subagent đổi chuỗi `\uXXXX` thành ký tự thật (Task 20: BOM thành ký tự ẩn). Cần ký tự đặc biệt thì viết `String.fromCharCode(0x…)` và kiểm byte sau khi ghi.
   - Script gõ ngay sau khi đóng hộp "Thư mục mới" phải chờ ô Thư mục có giá trị (thư mục ghi vào IndexedDB sau khi hộp đóng).
 - **Điểm dừng cho chủ dự án thử:** Mốc 2 (đã xong) và Mốc 3 (sau Task 30). Giữa hai mốc thì cứ làm tiếp, không hỏi, trừ khi gặp quyết định quan trọng về dữ liệu.
 - **Mốc 3:**
@@ -87,6 +89,8 @@ Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào th
 Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đổi thì sửa design.md trước (theo CLAUDE.md).
 
 ### 5.1. Dữ liệu (quan trọng nhất)
+
+- **F25. BOM viết bằng `String.fromCharCode(0xfeff)`** trong `js/core/csv.js` và test (đã làm, Task 20), không dán ký tự ẩn.
 
 - **F34. Cờ "chưa backup" bật trong cùng giao dịch với dữ liệu** (đã làm, `db.js`). `writeTransaction` luôn gồm kho `local` và bật `backupState.dirty = true` trước khi ghi. Lỗi thì hủy cả hai. `markChanged()` chỉ tăng số đếm trong bộ nhớ và phát `data-changed`.
 - **F4. Giao dịch ghi nhiều bản ghi: lỗi giữa chừng thì hủy toàn bộ** (đã làm: `writeTransaction` là hàm chung). Task 22 và 26 phải dùng nó.
@@ -162,7 +166,6 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 ### 5.4. Ghi chú cho các task sắp làm
 
-- **Task 20:** viết ký tự BOM rõ ràng là `'\uFEFF'` trong test (F25).
 - **Task 21:**
   - F1: đổi dữ liệu test thành `'Tần số cắt,$f_c$,R tính bằng Ω,tag1'`, extra mong đợi là `'R tính bằng Ω'`.
   - F18: thêm test "thiếu cột": tiêu đề không có `mat_sau`, và dòng ít ô hơn tiêu đề (ô thiếu coi là rỗng).
@@ -226,6 +229,7 @@ Không có lỗi nào làm mất dữ liệu đang được biết. Đây đều
   - Hẹn giờ thử lại ghi đè mà không `clearTimeout`.
   - Lần tải sau mà lỗi thì vẫn giữ số cũ.
 - **Logic thuần:**
+  - CSV (Task 20): `detectDelimiter` đảo trạng thái ngoặc kép ở mọi dấu `"` (đúng với `""` chỉ do trùng hợp); `parseCsv` nhận `"a"b` thành `ab`, không báo lỗi.
   - `formatInterval(NaN)` ra "NaN năm".
   - `durationMs` âm hoặc NaN lọt qua phiên (màn ôn đã tự chặn).
   - Thiếu một số test biên: `dayStartHour ≠ 4`, biên ≤ hoặc <, DST, nhóm thư mục lạ.
