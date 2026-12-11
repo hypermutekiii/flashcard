@@ -5,3 +5,4 @@ import './dialog.browser.js';
 import './import.browser.js';
 import './backup.browser.js';
 import './restore.browser.js';
+import './settings.browser.js';

@@ -20,7 +20,7 @@ import { toggle } from '../components/toggle.js';
 import { settingsField, checkSetting } from '../components/settings-field.js';
 import { applyTheme } from '../theme.js';
 import { getSettings, saveSettings, getCollection } from '../../data/meta.js';
-import { parseSteps, STEPS_ERROR, SCHEMA_VERSION } from '../../core/schema.js';
+import { parseSteps, STEPS_ERROR, SCHEMA_VERSION, normalizeSettings } from '../../core/schema.js';
 import { APP_VERSION } from '../../version.js';
 
 function el(tag, className, text) {
@@ -40,6 +40,7 @@ function toNumber(text) {
   const t = text.trim().replace(',', '.');
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
 }
+const LOCKED_TEXT = 'Không đọc được cài đặt. Các mục ôn tập và giao diện tạm khóa; hãy tải lại trang.';
 const stepsToText = (steps) => steps.join(', ');
 
 // Nhóm có tiêu đề + khung các dòng
@@ -96,10 +97,19 @@ export async function mount(root) {
   }
 
   // ---------- Dữ liệu cho các nhóm khác ----------
-  let settings = await getSettings();
+  // Đọc cài đặt hỏng thì màn hình vẫn mở (Backup, Xuất, Khôi phục vẫn dùng được), nhưng các nhóm cài đặt bị ẩn:
+  // lưu dựa trên giá trị mặc định tạm sẽ ghi đè cài đặt thật của người dùng.
+  let settingsOk = true;
+  let settings;
+  try { settings = await getSettings(); } catch (e) {
+    console.error(e);
+    settingsOk = false;
+    settings = normalizeSettings();
+  }
   const collection = await getCollection().catch(() => null);
   if (!alive) return { unmount() {} };
   const saveOne = async (partial) => {
+    if (!settingsOk) throw new Error('Cài đặt chưa đọc được.');
     settings = await saveSettings(partial);
   };
   const onSaveError = (e) => showToast(`Không lưu được cài đặt: ${e?.message || 'lỗi không rõ'}`, { kind: 'danger', timeoutMs: 6000 });
@@ -210,7 +220,14 @@ export async function mount(root) {
   );
   infoGroup.append(infoList);
 
-  page.append(studyGroup, themeGroup, group, storageGroup, advGroup, infoGroup);
+  if (settingsOk) {
+    page.append(studyGroup, themeGroup, group, storageGroup, advGroup, infoGroup);
+  } else {
+    const notice = makeGroup('locked', 'Cài đặt');
+    notice.append(el('p', 'settings__hint settings__hint--warn', LOCKED_TEXT));
+    page.append(notice, group, storageGroup, infoGroup);
+    showToast(LOCKED_TEXT, { kind: 'danger', timeoutMs: 8000 });
+  }
   root.append(page);
 
   async function refreshFolder() {
