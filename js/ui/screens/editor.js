@@ -5,6 +5,7 @@
 // Quy tắc đang giữ:
 //  - Không bao giờ làm mất chữ đã gõ: lưu lỗi thì giữ nguyên form, chỉ báo lỗi.
 //  - Hỏi "Bỏ thay đổi chưa lưu?" ở MỘT chỗ duy nhất là beforeLeave (router gọi khi rời màn hình).
+//  - Ảnh dán/thả/chọn xử lý lần lượt từng ảnh; ảnh lỗi chỉ báo lỗi, không bao giờ đụng tới chữ đã gõ.
 //  - mountEditor không gắn phím Esc (để bảng trượt của màn hình ôn tự lo); chỉ Ctrl+Enter và Ctrl+M.
 import { setNavBar, routeHref, navigate } from '../router.js';
 import { bindKeys } from '../keys.js';
@@ -19,11 +20,12 @@ import { CARD_TYPES, getCardType, missingRequiredFields } from '../../card-types
 import { newNote } from '../../core/notes.js';
 import { parseTags, collectTags } from '../../core/text.js';
 import { buildDeckTree, flattenTree } from '../../core/deck-tree.js';
-import { findMediaIds } from '../../core/media.js';
+import { findMediaIds, mediaMarkdown, pickPasteAction } from '../../core/media.js';
 import { getNote, saveNote, listNotes } from '../../data/notes.js';
 import { getCardsByNote } from '../../data/cards.js';
 import { listDecks } from '../../data/decks.js';
-import { preloadMediaUrls } from '../../data/media.js';
+import { preloadMediaUrls, saveMedia } from '../../data/media.js';
+import { prepareImage } from '../../data/images.js';
 
 const LAST_DECK_KEY = 'flashcard-last-deck'; // thư mục dùng lần trước, nhớ trong sessionStorage
 const PREVIEW_DELAY_MS = 150;
@@ -59,7 +61,7 @@ function insertAround(textarea, before, after, { inner = '', select = 'between' 
 
 export async function mountEditor(root, { noteId = null, onDone } = {}) {
   const [decks, notes] = await Promise.all([listDecks(), listNotes()]);
-  const oldNote = noteId ? await getNote(noteId) : null;
+  let oldNote = noteId ? await getNote(noteId) : null;
   root.replaceChildren();
 
   if (noteId && !oldNote) {
@@ -129,6 +131,19 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
       schedulePreview();
     });
     ta.addEventListener('focus', () => { lastTextarea = ta; });
+    // Chỉ ba ô nội dung nhận ảnh (ô tag và thư mục thì không).
+    ta.addEventListener('paste', (e) => {
+      const files = imageFiles(e.clipboardData?.files);
+      const action = pickPasteAction({ types: [...(e.clipboardData?.types ?? [])], hasImageFile: files.length > 0 });
+      if (action !== 'image') return; // dán chữ: để trình duyệt tự dán
+      e.preventDefault();
+      addImages(files, ta);
+    });
+    ta.addEventListener('dragover', (e) => { e.preventDefault(); });
+    ta.addEventListener('drop', (e) => {
+      e.preventDefault(); // không để trang chuyển sang file vừa thả
+      addImages(imageFiles(e.dataTransfer?.files), ta); // file không phải ảnh: bỏ qua, không báo lỗi
+    });
     wrap.append(lab, ta, err);
     textareas[key] = ta;
     errors[key] = err;
@@ -222,9 +237,16 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
   const mathBtn = toolButton('function', 'Công thức', 'Ctrl+M');
   const codeBtn = toolButton('code', 'Code');
   const imageBtn = toolButton('image', 'Ảnh');
-  imageBtn.disabled = true; // Task 13 làm nút này
-  imageBtn.title = 'Chèn ảnh sẽ có ở bước sau';
-  toolbar.append(mathBtn, codeBtn, imageBtn);
+  const imageInput = el('input');
+  imageInput.type = 'file';
+  imageInput.accept = 'image/*';
+  imageInput.multiple = true;
+  imageInput.hidden = true;
+  imageInput.tabIndex = -1;
+  const imageStatus = el('p', 'insert-bar__hint', 'Đang xử lý ảnh…');
+  imageStatus.setAttribute('role', 'status');
+  imageStatus.hidden = true;
+  toolbar.append(mathBtn, codeBtn, imageBtn, imageInput, imageStatus);
 
   const saveBtn = el('button', 'primary editor__save');
   saveBtn.type = 'button';
@@ -270,7 +292,8 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
     previewEmpty.hidden = !empty;
     previewCard.hidden = empty;
     if (empty) return;
-    await preloadMediaUrls(findMediaIds(`${front}\n${back}\n${extra}`));
+    // Nạp ảnh lỗi thì vẫn hiện xem trước: ảnh thiếu chỉ hiện là ảnh thiếu.
+    try { await preloadMediaUrls(findMediaIds(`${front}\n${back}\n${extra}`)); } catch { /* bỏ qua */ }
     if (seq !== previewSeq || !previewCard.isConnected) return; // có lần gõ mới hơn, bỏ lần này
     renderCardView(previewCard, {
       note: { type: state.type, fields: { ...state.fields } },
@@ -323,6 +346,8 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
       const draft = isNew
         ? newNote({ type: state.type, deckId: state.deckId, tags: state.tags, fields: state.fields }, now)
         : { ...oldNote, type: state.type, deckId: state.deckId, tags: parseTags(state.tags), fields: { ...state.fields } };
+      // Chụp lại nội dung đang lưu: chữ gõ thêm trong lúc lưu không được xóa nhầm.
+      const snapshot = { ...state.fields };
       let result;
       try {
         result = await saveNote(draft);
@@ -334,12 +359,16 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
       rememberDeck(result.note.deckId);
       showToast('Đã lưu thẻ', { kind: 'success' });
       if (isNew) {
-        for (const key of ['front', 'back', 'extra']) { state.fields[key] = ''; textareas[key].value = ''; clearError(key); }
-        setExtraOpen(false);
+        for (const key of ['front', 'back', 'extra']) {
+          if (state.fields[key] !== snapshot[key]) continue; // đã gõ thêm: giữ nguyên
+          state.fields[key] = ''; textareas[key].value = ''; clearError(key);
+        }
+        setExtraOpen(state.fields.extra.trim() !== '');
         updatePreview();
         textareas.front.focus();
         cleanSignature = signature();
       } else {
+        oldNote = result.note; // lần lưu sau dựa trên bản vừa lưu
         cleanSignature = signature();
       }
       onDone?.(result.note);
@@ -364,9 +393,65 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
   mathBtn.addEventListener('click', insertMath);
   codeBtn.addEventListener('click', insertCode);
 
+  // ---------- Ảnh: dán, thả, chọn file ----------
+  const imageFiles = (list) => [...(list ?? [])].filter((f) => f.type.startsWith('image/'));
+  let pendingImages = 0;
+  const imageQueue = [];
+  let imageWorker = null;
+
+  // Chèn tại con trỏ HIỆN TẠI (lúc chèn, không phải lúc bắt đầu xử lý): người dùng có thể đã gõ tiếp.
+  function insertImageMarkdown(ta, id) {
+    const { selectionStart: a, selectionEnd: b, value } = ta;
+    const before = a === 0 || value[a - 1] === '\n' ? '' : '\n';
+    const after = b >= value.length || value[b] === '\n' ? '' : '\n';
+    ta.setRangeText(before + mediaMarkdown(id) + after, a, b, 'end');
+    ta.dispatchEvent(new Event('input', { bubbles: true })); // cập nhật state, xem trước và cờ "chưa lưu"
+  }
+
+  async function processOne({ file, ta }) {
+    try {
+      const image = await prepareImage(file);
+      await saveMedia({ ...image, createdAt: new Date().toISOString() });
+      try { await preloadMediaUrls([image.id]); } catch { /* xem trước tự thử lại */ }
+      if (ta.isConnected) insertImageMarkdown(ta, image.id);
+    } catch (err) {
+      showToast(err?.message ?? 'Không chèn được ảnh này.', { kind: 'danger' });
+    }
+  }
+
+  // Xử lý lần lượt từng ảnh theo thứ tự; "Đang xử lý ảnh…" hiện một lần cho tới khi hết hàng đợi.
+  function addImages(files, ta) {
+    if (!files.length) return;
+    for (const file of files) imageQueue.push({ file, ta });
+    pendingImages += files.length;
+    imageStatus.hidden = false;
+    imageWorker ??= (async () => {
+      while (imageQueue.length) {
+        await processOne(imageQueue.shift());
+        pendingImages--;
+      }
+      imageStatus.hidden = true;
+      imageWorker = null;
+    })();
+  }
+
+  imageBtn.addEventListener('click', () => imageInput.click());
+  imageInput.addEventListener('change', () => {
+    addImages(imageFiles(imageInput.files), target());
+    imageInput.value = '';
+  });
+
+  // Thả nhầm file ra ngoài ô nội dung không được làm trang chuyển sang file đó.
+  const stopStrayDrop = (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); };
+  window.addEventListener('dragover', stopStrayDrop);
+  window.addEventListener('drop', stopStrayDrop);
+
+  // Chỉ nhận phím khi sự kiện xảy ra trong chính màn hình soạn thẻ: phím trong hộp thoại khác
+  // (ví dụ hộp "Thư mục mới…") không được lưu thẻ. Không dùng "có dialog đang mở" vì màn hình ôn
+  // gắn trình soạn thẻ trong một <dialog>.
   const unbind = bindKeys([
-    { key: 'Enter', ctrl: true, allowInInput: true, allowOnControls: true, handler(e) { e.preventDefault(); save(); } },
-    { key: 'm', ctrl: true, allowInInput: true, handler(e) { e.preventDefault(); insertMath(); } },
+    { key: 'Enter', ctrl: true, allowInInput: true, allowOnControls: true, handler(e) { if (!root.contains(e.target)) return; e.preventDefault(); save(); } },
+    { key: 'm', ctrl: true, allowInInput: true, handler(e) { if (!root.contains(e.target)) return; e.preventDefault(); insertMath(); } },
   ]);
 
   root.append(layout);
@@ -391,6 +476,8 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
     },
     unmount() {
       unbind();
+      window.removeEventListener('dragover', stopStrayDrop);
+      window.removeEventListener('drop', stopStrayDrop);
       clearTimeout(previewTimer);
       previewSeq++;
     },

@@ -1,2 +1,3 @@
 // Mỗi file test trình duyệt (*.browser.js) được nạp bằng một dòng import ở đây.
 import './data.browser.js';
+import './images.browser.js';

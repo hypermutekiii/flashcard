@@ -49,3 +49,15 @@ Chạy `npm start`, mở `http://localhost:8080/#/the/moi` (hoặc ở trang ch�
 8. Ô Tag: gõ `công thức` rồi dấu phẩy hoặc Enter thì thành thẻ tag; Backspace ở ô trống bỏ tag cuối; bấm dấu × trên tag cũng bỏ được. Lưu thẻ nhớ tag.
 9. Sửa thẻ cũ: mở `#/the/<id>` (id lấy từ F12 → Application → IndexedDB → `notes`). Ô điền sẵn nội dung; sửa rồi Ctrl+Enter thì lưu và quay lại. Đổi "2 chiều" thành "Cơ bản" rồi lưu: app hỏi "Bỏ thẻ chiều ngược?"; Hủy thì không lưu gì.
 10. Thu hẹp cửa sổ dưới khoảng 960 px: xem trước xuống dưới form, không tràn ngang. Thử cả chế độ sáng và tối.
+
+## Task 13: dán, kéo-thả và chọn ảnh
+
+Chạy `npm start`, mở `http://localhost:8080/#/the/moi`. (Chạy thêm `npm run test:browser`: dòng cuối "Đạt: 29, hỏng: 0".)
+
+1. Win+Shift+S chụp một vùng bài giảng, bấm vào ô Mặt sau, Ctrl+V: trong ô hiện `![](media:...)` và khung xem trước hiện ảnh. Ảnh lớn được thu về cạnh dài tối đa 1600 px.
+2. Copy vài ô trong Excel rồi dán vào Mặt trước: ra chữ, không ra ảnh.
+3. Kéo một file `.png` từ File Explorer thả vào Mặt sau: ảnh được chèn. Ctrl+Enter để lưu, mở lại để sửa (`#/the/<id>`): ảnh vẫn hiện. Kéo một file `.txt` thả vào: không có gì xảy ra, trang không chuyển sang file đó; thả ra ngoài ô cũng vậy.
+4. Bấm nút "Ảnh", chọn cùng lúc 2-3 file: ảnh chèn lần lượt theo thứ tự, mỗi ảnh ở chỗ con trỏ; trong lúc xử lý có dòng "Đang xử lý ảnh…". Chọn một file không phải ảnh (đổi đuôi `.txt` thành `.png`): báo lỗi đỏ "Không đọc được ảnh này." và các ảnh khác vẫn chèn.
+5. Dán ảnh rồi bấm Esc: app hỏi "Bỏ thay đổi chưa lưu?" (chèn ảnh cũng tính là đã sửa). Ô Tag và ô Thư mục không nhận ảnh dán.
+6. Mở hộp "＋ Thư mục mới…", gõ gì đó rồi Ctrl+Enter trong hộp: thẻ không bị lưu.
+7. Mở F12 → Application → IndexedDB → `media`: mỗi ảnh một dòng, `mime` là `image/webp`; dán lại đúng ảnh cũ không tạo dòng mới.
