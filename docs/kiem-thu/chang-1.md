@@ -73,3 +73,16 @@ Chạy `npm start`, mở `http://localhost:8080/#/danh-sach` (hoặc ở trang c
 5. Bấm một dòng thẻ để sửa, đổi vài chữ, Ctrl+Enter lưu, quay lại danh sách (nút "Quay lại" của Edge hoặc Esc về trang chính rồi vào lại): chữ đang tìm và tag đang chọn vẫn còn. Dòng thẻ có nút "Chuyển thư mục" (chọn thư mục khác) và "Xóa" (thẻ 2 chiều hỏi "Xóa thẻ này (cả 2 chiều)?").
 6. Sửa địa chỉ thành `#/danh-sach/abc` (id không có): hiện "Không tìm thấy thư mục này." và về "Tất cả thư mục"; nút Back của Edge không bị kẹt ở địa chỉ sai.
 7. Thu hẹp cửa sổ dưới khoảng 800 px: cột thư mục biến mất, thay bằng nút hiện tên thư mục đang chọn; bấm nút đó mở bảng có cây thư mục và các nút quản lý. Thử cả chế độ sáng và tối.
+
+## Task 18: màn hình ôn
+
+Chạy `npm start`, mở `http://localhost:8080/#/the/moi`, tạo 3 thẻ (một thẻ "2 chiều"), rồi mở `http://localhost:8080/#/on-tap`. (Chạy thêm `npm test`: 166 đạt.)
+
+1. Thanh trên cùng ghi "Đang học 0 · Ôn lại 0 · Mới 3": thẻ 2 chiều chỉ hiện chiều xuôi hôm nay (chiều ngược để hôm sau). Bấm Esc về trang chính; ôn một thư mục thì tên thư mục đứng đầu thanh.
+2. Space (hoặc Enter) lật thẻ; dưới bốn nút ghi "1 phút", "6 phút", "10 phút" và khoảng 8 ngày (do bật xáo trộn nên có thể ra 6 đến 8 ngày). Rê chuột vào nút thì hiện chữ Again, Hard, Good, Easy.
+3. Bấm 3 khi chưa lật: không có gì xảy ra, không có thông báo lỗi. Lật rồi giữ phím 3 thật lâu: chỉ một thẻ được chấm (mở F12 → Application → IndexedDB → `reviewLogs`: thêm đúng một dòng).
+4. Chấm vài thẻ bằng phím 1-4 (hoặc bấm nút), rồi Ctrl+Z hai lần: hai thẻ cuối hiện lại theo thứ tự ngược, ở mặt hỏi; `reviewLogs` giảm đúng hai dòng. Ctrl+Z thêm lần nữa khi hết gì để hoàn tác: hiện "Không còn gì để hoàn tác".
+5. Bấm E: bảng "Sửa thẻ" mở, trong lúc đó phím 1-4 và Space không chấm gì. Sửa mặt sau rồi Ctrl+Enter: bảng đóng, thẻ hiện lại ở mặt hỏi, lật ra thấy nội dung mới. Gõ dở rồi bấm Esc trong bảng: app hỏi "Bỏ thay đổi chưa lưu?"; "Ở lại" giữ bảng và chữ đã gõ. Trong bảng, đổi thư mục của thẻ rồi Ctrl+Enter, chấm thẻ đó: ở màn hình danh sách thẻ nó vẫn nằm trong thư mục mới. Đổi "2 chiều" thành "Cơ bản" khi đang ôn chiều xuôi rồi lưu: không bị lỗi, thẻ ngược biến khỏi phiên.
+6. Chấm "Quên" một thẻ: khoảng 1 phút sau thẻ đó quay lại (nếu hết thẻ khác thì quay lại ngay, vì app cho ôn sớm trong 20 phút). Hết thẻ: hiện "Đã ôn N thẻ trong M phút" và nút "Về trang chính" (Enter). Nếu còn thẻ đang học chưa tới giờ: thêm dòng "Còn K thẻ đang học, tới giờ lúc HH:mm".
+7. Mở lại `#/on-tap` khi hết thẻ: hiện "Không có thẻ nào cần ôn lúc này." Mở `#/on-tap/abc` (id không có): hiện "Không tìm thấy thư mục này." và địa chỉ đổi thành `#/on-tap`, nút Back của Edge không kẹt.
+8. Thu hẹp cửa sổ dưới 520 px: nút quay lại chỉ còn mũi tên, tiêu đề không bị xuống dòng. Thử cả chế độ sáng và tối; bật "giảm chuyển động" của Windows thì thẻ đổi ngay, không trượt.

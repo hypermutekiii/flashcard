@@ -1,0 +1,140 @@
+/* Màn hình ôn (mẫu A "iOS cổ điển"). Chỉ dùng biến từ tokens.css.
+   Mặt hỏi, mặt đáp, công thức, code luôn nằm trên nền đặc; thanh nút dưới cũng dùng nền đặc
+   (kính chỉ ở thanh điều hướng và bảng nổi, không bao giờ nằm sau nội dung thẻ). */
+.review { max-width: 760px; margin: 0 auto; padding: var(--space-5) 0 160px; }
+
+.review__card {
+  min-height: 220px;
+  padding: var(--space-3);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  outline: none;
+}
+.review__card .card-view { padding: var(--space-4); }
+.review__card[hidden] { display: none; }
+.review__card.is-entering { animation: review-card-in var(--dur-spring) var(--ease-spring); }
+@keyframes review-card-in { from { opacity: 0; transform: translateY(var(--space-3)) scale(0.98); } }
+.review__summary.is-entering { animation: review-card-in var(--dur-spring) var(--ease-spring); }
+
+/* Thanh nút dưới: nền đặc */
+.review__bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 15;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--glass-solid);
+  border-top: 1px solid var(--color-separator);
+}
+.review__bar[hidden] { display: none; }
+.review__bar-inner { display: flex; justify-content: center; max-width: 760px; margin: 0 auto; }
+
+.review__flip {
+  min-width: min(320px, 100%);
+  min-height: 52px;
+  gap: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.review__flip kbd, .review__home kbd { background: transparent; color: var(--color-on-accent); box-shadow: inset 0 0 0 1px currentColor; }
+.review kbd, .review__bar kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font: 600 var(--text-small) / 1 var(--font-ui);
+  white-space: nowrap;
+}
+
+.review__grades { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.review__grades[hidden] { display: none; }
+.review__grade {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 68px;
+  padding: var(--space-2);
+  background: var(--g-bg);
+  color: var(--g-fg);
+}
+.review__grade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--dur-out) var(--ease-out);
+}
+.review__grade:hover { opacity: 1; }
+.review__grade:hover::after { opacity: 0.08; transition-duration: var(--dur-in); }
+.review__grade.is-pressed { transform: scale(var(--press-scale)); transition-duration: var(--dur-press); }
+.review__grade.is-pressed::after { opacity: 0.14; }
+.review__grade--again { --g-fg: var(--grade-again); --g-bg: var(--grade-again-bg); }
+.review__grade--hard { --g-fg: var(--grade-hard); --g-bg: var(--grade-hard-bg); }
+.review__grade--good { --g-fg: var(--grade-good); --g-bg: var(--grade-good-bg); }
+.review__grade--easy { --g-fg: var(--grade-easy); --g-bg: var(--grade-easy-bg); }
+.review__grade-label { font-size: var(--text-body); font-weight: 650; }
+.review__grade-time { font-size: var(--text-sub); }
+.review__grade kbd {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+@media (max-width: 480px) {
+  .review__grade kbd { display: none; } /* màn hình hẹp (điện thoại không có phím 1-4) */
+}
+
+/* Tóm tắt khi hết thẻ */
+.review__summary {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  text-align: center;
+}
+.review__summary[hidden] { display: none; }
+.review__summary-icon { width: 56px; height: 56px; color: var(--color-success); }
+.review__summary-title { font-size: var(--text-title); font-weight: 700; letter-spacing: -0.017em; }
+.review__summary-note { color: var(--color-text-secondary); }
+.review__home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: min(320px, 100%);
+  margin-top: var(--space-3);
+  justify-content: center;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+/* Bảng sửa thẻ: thân bảng không có lề, nội dung tự mang lề */
+.review__edit { padding: 0 var(--space-5) var(--space-5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .review__card.is-entering, .review__summary.is-entering { animation: none; }
+}
+
+/* Thanh trên cùng khi ôn: màn hình hẹp bỏ chữ "Trang chính", chỉ còn mũi tên, để tiêu đề đếm thẻ không bị bẻ dòng */
+@media (max-width: 520px) {
+  .nav--review .nav-btn--back span:not(.icon) { display: none; }
+}

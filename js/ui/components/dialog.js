@@ -10,9 +10,11 @@ const prefersReducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-mot
  * Mở một bảng trượt.
  *  - title: tiêu đề; content: phần thân (HTMLElement); size: 'medium' | 'large'
  *  - onCancel: gọi khi người dùng hủy bằng Esc hoặc bấm nền
+ *  - beforeCancel: (tùy chọn) () => boolean | Promise<boolean>, hỏi trước khi hủy. Trả false thì bảng ở lại, không gọi onCancel.
+ *    Trong lúc câu hỏi chưa có đáp, Esc hay bấm nền thêm lần nữa bị bỏ qua. Không truyền thì hủy ngay như cũ.
  * Trả về { close(result), closed } — `closed` hoàn tất với `result` (hủy thì null).
  */
-export function openSheet({ title, content, size = 'medium', onCancel } = {}) {
+export function openSheet({ title, content, size = 'medium', onCancel, beforeCancel } = {}) {
   const previous = document.activeElement;
   const dialog = document.createElement('dialog');
   dialog.className = `sheet sheet--${size}`;
@@ -58,8 +60,15 @@ export function openSheet({ title, content, size = 'medium', onCancel } = {}) {
     setTimeout(end, 500); // phòng khi animationend không bắn
   }
 
-  function cancel() {
-    if (finished) return;
+  let asking = false; // đang chờ beforeCancel trả lời: không cho hỏi lồng nhau
+  async function cancel() {
+    if (finished || asking) return;
+    if (beforeCancel) {
+      asking = true;
+      let ok = false;
+      try { ok = (await beforeCancel()) !== false; } catch { ok = false; } finally { asking = false; }
+      if (!ok || finished) return;
+    }
     onCancel?.();
     close(null);
   }
