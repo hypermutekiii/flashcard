@@ -5,7 +5,9 @@
 //  - Mọi lệnh GHI gọi assertCanWrite(env, relPath) ở dòng đầu tiên, trước khi đụng tới bất kỳ handle nào:
 //    bản thử không bao giờ ghi vào ban-that/ (CLAUDE.md).
 //  - App chỉ xóa file trong <thư mục môi trường>/lich-su/; không bao giờ xóa hay ghi đè trong anh/ (design 9.7 quy tắc 3).
-//  - createWritable() ghi ra file tạm rồi mới thay file cũ khi close(), nên không có file ghi dở.
+//  - createWritable() ghi ra file tạm rồi mới thay file cũ khi close(): chỉ NGUYÊN TỬ khi thay một file đã có.
+//    File MỚI thì được tạo rỗng ngay từ đầu, nên ghi hỏng hay trang bị tắt giữa chừng có thể để lại file 0 byte.
+//    Vì vậy file 0 byte được coi là CHƯA CÓ (ảnh trong anh/, file lịch sử của ngày, thong-tin.json): xem backup.js.
 import { assertCanWrite, canRead } from '../core/backup-policy.js';
 import { getLocal, setLocal } from './local.js';
 
@@ -142,11 +144,15 @@ export async function readBlob(root, env, relPath) {
   return lookupFile(root, assertReadable(env, relPath));
 }
 
-/** Tên các file (không tính thư mục con) trong `relDir`; thư mục chưa có thì []. */
-export async function listNames(root, env, relDir) {
+/** Tên các file (không tính thư mục con) trong `relDir`; thư mục chưa có thì []. `skipEmpty`: bỏ qua file 0 byte (coi như chưa có). */
+export async function listNames(root, env, relDir, { skipEmpty = false } = {}) {
   const dir = await lookupDir(root, assertReadable(env, relDir));
   if (dir === null) return [];
   const names = [];
-  for await (const [name, handle] of dir.entries()) if (handle.kind === 'file') names.push(name);
+  for await (const [name, handle] of dir.entries()) {
+    if (handle.kind !== 'file') continue;
+    if (skipEmpty && (await handle.getFile()).size === 0) continue;
+    names.push(name);
+  }
   return names.sort();
 }

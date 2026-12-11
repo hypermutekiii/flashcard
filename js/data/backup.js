@@ -10,7 +10,7 @@
 import { appState, appEvents } from '../app-state.js';
 import { detectEnvironment } from '../env.js';
 import { APP_VERSION } from '../version.js';
-import { buildBackup, serializeBackup, buildInfo, parseInfo, mediaFilePath } from '../core/backup-format.js';
+import { buildBackup, serializeBackup, buildInfo, parseInfo, parseBackupText, mediaFilePath } from '../core/backup-format.js';
 import { checkInfo, dailyFileName, beforeOverwriteFileName, uniqueFileName, planHistoryPrune,
   needsBackupOnOpen, dirtyAfterBackup } from '../core/backup-policy.js';
 import { getDb } from './db.js';
@@ -45,9 +45,10 @@ export function setBackupFlags(partial) {
 
 // ---------- Ghi ảnh và bản backup ----------
 // Ảnh chỉ ghi khi chưa có file cùng tên; không bao giờ ghi đè hay xóa trong anh/ (quy tắc 3).
+// Ngoại lệ duy nhất: file 0 byte là lần ghi trước bị ngắt (ảnh thật không bao giờ 0 byte), coi như chưa có.
 async function writeMissingImages(root, env, dump) {
   const sub = env.backupSubfolder;
-  const existing = new Set(await listNames(root, env, `${sub}/anh`));
+  const existing = new Set(await listNames(root, env, `${sub}/anh`, { skipEmpty: true }));
   for (const media of dump.media) {
     const path = mediaFilePath(media); // 'anh/<id>.webp'
     if (existing.has(path.slice('anh/'.length))) continue;
@@ -95,15 +96,24 @@ async function attempt({ root, env, afterDump }) {
   if (await folderPermission(root) !== 'granted') return failure('permission', FAIL_TEXT.permission);
 
   // Bước 2: đối chiếu thong-tin.json; khác 'write' thì dừng, chưa ghi gì
-  const infoText = await readText(root, env, `${sub}/thong-tin.json`);
-  const info = infoText === null ? null : parseInfo(infoText);
-  if (infoText !== null && info === null) {
-    // Có file nhưng không đọc được: không đoán là "thư mục mới", vì có thể ghi đè bản backup của dữ liệu khác.
-    return failure('error', 'File thong-tin.json trong thư mục backup bị hỏng. Hãy chọn thư mục khác hoặc xóa file đó.');
-  }
   const state = await getBackupState();
   const collectionId = (await getCollection()).collectionId;
   const deviceId = await getLocal('deviceId');
+  const infoText = await readText(root, env, `${sub}/thong-tin.json`);
+  let info = infoText === null ? null : parseInfo(infoText);
+  if (infoText !== null && info === null) {
+    // thong-tin.json rỗng hay hỏng. Thứ tự ghi là ảnh → moi-nhat → ngày → thong-tin, nên file rỗng gần như chắc chắn là
+    // lần backup đầu của máy này bị ngắt. Nhưng không đoán bừa: hỏi moi-nhat.json xem thư mục thuộc bộ dữ liệu nào.
+    const latestText = await readText(root, env, `${sub}/moi-nhat.json`);
+    if (latestText !== null && latestText.trim() !== '') {
+      const parsed = parseBackupText(latestText);
+      const other = parsed.ok ? parsed.backup?.collectionId : null;
+      if (typeof other !== 'string' || other === '') {
+        return failure('error', 'File thong-tin.json trong thư mục backup bị hỏng. Hãy xóa file đó rồi bấm “Backup ngay”.');
+      }
+      info = { collectionId: other, deviceId }; // cùng máy này; chỉ để đối chiếu bộ dữ liệu
+    } // không có hoặc rỗng: thư mục mới (info = null)
+  }
   const verdict = checkInfo({ info, collectionId, deviceId, claimPending: state.claimPending, overwriteOnce: state.overwriteOnce });
   if (verdict !== 'write') return failure(verdict, FAIL_TEXT[verdict]);
 
@@ -131,9 +141,10 @@ async function attempt({ root, env, afterDump }) {
   await writeText(root, env, `${sub}/moi-nhat.json`, text);
   const historyNames = await listNames(root, env, `${sub}/lich-su`);
   const dayName = dailyFileName(now).slice('lich-su/'.length);
-  if (!historyNames.includes(dayName)) {
+  // File ngày 0 byte (lần ghi trước bị ngắt) coi như chưa có
+  if (!(await listNames(root, env, `${sub}/lich-su`, { skipEmpty: true })).includes(dayName)) {
     await writeText(root, env, `${sub}/${dailyFileName(now)}`, text);
-    historyNames.push(dayName);
+    if (!historyNames.includes(dayName)) historyNames.push(dayName);
   }
   for (const name of planHistoryPrune(historyNames)) await removeFile(root, env, `${sub}/lich-su/${name}`);
 

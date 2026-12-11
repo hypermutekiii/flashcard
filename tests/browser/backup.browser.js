@@ -367,3 +367,59 @@ test('setBackupFlags chỉ đổi phần được nêu', async () => {
   await setBackupFlags({ claimPending: true });
   deepEqual(await getBackupState(), { dirty: false, lastSuccessAt: null, lastError: null, claimPending: true, overwriteOnce: false });
 });
+
+// ---------- File 0 byte: lần ghi trước bị ngắt, coi như chưa có (design 9.7 quy tắc 2, 3, 4) ----------
+test('ảnh 0 byte trong anh/ được ghi lại bằng ảnh thật', async () => {
+  const { root } = await seed();
+  await rawWrite(root, `ban-thu/anh/${IMAGE_ID}.webp`, '');
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  deepEqual(await rawBytes(root, `ban-thu/anh/${IMAGE_ID}.webp`), IMAGE_BYTES);
+});
+
+test('file lịch sử của ngày 0 byte được ghi lại', async () => {
+  const { root } = await seed();
+  const daily = 'ban-thu/' + dailyFileName(new Date());
+  await rawWrite(root, daily, '');
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  const parsed = parseBackupText(await rawRead(root, daily));
+  ok(parsed.ok && validateBackup(parsed.backup).ok, 'file ngày là một backup hợp lệ');
+});
+
+test('thong-tin.json rỗng và chưa có moi-nhat.json: coi là thư mục mới, ghi bình thường', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', '');
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  ok(parseInfo(await rawRead(root, 'ban-thu/thong-tin.json')), 'thong-tin.json giờ hợp lệ');
+});
+
+test('thong-tin.json rỗng, moi-nhat.json cùng bộ dữ liệu: ghi được', async () => {
+  const { root } = await seed();
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  await rawWrite(root, 'ban-thu/thong-tin.json', '   \n');
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  ok(parseInfo(await rawRead(root, 'ban-thu/thong-tin.json')));
+});
+
+test('thong-tin.json rỗng, moi-nhat.json của bộ dữ liệu khác: dừng, không ghi gì', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', '');
+  await rawWrite(root, 'ban-thu/moi-nhat.json', JSON.stringify({ format: 'flashcard-backup', collectionId: 'bo-du-lieu-khac' }));
+  const before = await snapshot(root);
+  const result = await runBackup({ reason: 'manual', root, env: TEST });
+  equal(result.ok, false);
+  equal(result.kind, 'collection-mismatch');
+  deepEqual(await snapshot(root), before);
+});
+
+test('thong-tin.json hỏng và moi-nhat.json hỏng: dừng với kind error, không ghi gì', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', 'khong phai json');
+  await rawWrite(root, 'ban-thu/moi-nhat.json', '{ cắt dở');
+  const before = await snapshot(root);
+  const result = await runBackup({ reason: 'manual', root, env: TEST });
+  equal(result.ok, false);
+  equal(result.kind, 'error');
+  equal(result.message, 'File thong-tin.json trong thư mục backup bị hỏng. Hãy xóa file đó rồi bấm “Backup ngay”.');
+  deepEqual(await snapshot(root), before);
+  equal((await getBackupState()).dirty, true);
+});
