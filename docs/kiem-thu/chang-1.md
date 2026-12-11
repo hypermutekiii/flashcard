@@ -23,3 +23,14 @@ Trang tạm, chỉ để xem Edge có ghi được vào Google Drive không. M�
 3. Tải lại trang, bấm "Kiểm tra quyền", rồi "Xin quyền" nếu có nút. Edge có hiện lựa chọn "Cho phép mỗi lần truy cập" không? Đóng hẳn Edge, mở lại, kiểm tra quyền lần nữa và ghi lại kết quả (granted hay prompt).
 4. Nếu bước 1 lỗi: chuyển Google Drive sang chế độ "Phản chiếu tệp" rồi thử lại.
 5. Thử xong thì xóa thư mục `thu-ghi/` trong Drive.
+
+## Task 10: lớp dữ liệu IndexedDB
+
+Chạy `npm start`, mở `http://localhost:8080` (bản thử), rồi:
+
+1. Bấm F12 → tab Application → IndexedDB → `flashcard-app`. Phải thấy version 1 và đủ 7 kho: `meta`, `decks`, `notes`, `cards`, `reviewLogs`, `media`, `local`.
+2. Kho `meta` có hai dòng: `collection` (có `collectionId` dạng mã UUID và `createdAt`) và `settings` (có `theme: "auto"`, `newCardsPerDay: 20`...). Kho `local` có `deviceId` (mã UUID) và `backupState` (`dirty: false`).
+3. Tải lại trang vài lần: `collectionId` và `deviceId` không đổi. Trang chính vẫn hiện bình thường.
+4. Thử tab thứ hai (mở cùng địa chỉ): vẫn báo "App đang mở ở cửa sổ khác" như Task 5. Bấm "Dùng ở đây" rồi quay lại tab đầu: tab đầu báo cửa sổ khác, không báo lỗi gì khác.
+5. Trong Application, bấm chuột phải `flashcard-app` → Delete database, rồi nhìn lại trang đang mở: hiện "Dữ liệu vừa bị thay đổi ở nơi khác. Hãy tải lại trang." kèm nút "Tải lại". Bấm nút: app tạo lại DB trống (đây là bản thử, không mất dữ liệu thật).
+6. Chạy `npm run test:browser` (Edge không cửa sổ, cổng 8081, hồ sơ tạm): mọi dòng đều có dấu ✔, dòng cuối "Đạt: 21, hỏng: 0". Không được mở trang test ở cổng khác: nó từ chối chạy để khỏi xóa dữ liệu thật.

@@ -2,6 +2,9 @@ import { detectEnvironment } from './env.js';
 import { appState } from './app-state.js';
 import { startRouter, stopRouter } from './ui/router.js';
 import { acquireWindowLock, takeOverWindowLock } from './ui/single-window.js';
+import { openDatabase, closeDatabase, DatabaseNewerError } from './data/db.js';
+import { getSettings } from './data/meta.js';
+import { applyTheme } from './ui/theme.js';
 
 // Hiện nhãn môi trường: bản thử luôn có thanh cam, môi trường lạ có thanh đỏ, bản thật không có thanh.
 const env = detectEnvironment(location);
@@ -18,8 +21,11 @@ const app = document.getElementById('app');
 const navBar = document.getElementById('nav-bar');
 
 // Màn hình "đang mở ở cửa sổ khác": dùng cả khi mở sau (không lấy được khóa) lẫn khi đang chạy mà bị giành khóa.
+let lockLost = false;
 function showElsewhere() {
+  lockLost = true;
   stopRouter();
+  closeDatabase(); // cửa sổ cũ không giữ kết nối DB nữa
   // Bảng trượt còn mở thì hủy chúng (để lời hứa của người gọi được giải phóng) rồi mới hiện thông báo
   for (const d of document.querySelectorAll('dialog[open]')) d.dispatchEvent(new Event('cancel', { cancelable: true }));
   navBar.className = 'nav-bar';
@@ -44,7 +50,48 @@ function showElsewhere() {
   btn.focus();
 }
 
-app.textContent = 'Đang khởi động…';
-const gotLock = await acquireWindowLock({ onLost: showElsewhere });
-if (gotLock) startRouter(app);
-else showElsewhere();
+// Màn hình thông báo một câu (dữ liệu bị đổi ở nơi khác, DB của bản mới hơn...). `reload` thêm nút Tải lại.
+function showNotice(title, text, { reload = false } = {}) {
+  stopRouter();
+  navBar.className = 'nav-bar';
+  navBar.replaceChildren();
+  const box = document.createElement('div');
+  box.className = 'notice';
+  const h = document.createElement('h1');
+  h.textContent = title;
+  const p = document.createElement('p');
+  p.textContent = text;
+  box.append(h, p);
+  if (reload) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'primary';
+    btn.textContent = 'Tải lại';
+    btn.addEventListener('click', () => location.reload());
+    box.append(btn);
+  }
+  app.replaceChildren(box);
+}
+
+// Nơi khác (tab khác, hay xóa dữ liệu trình duyệt) vừa đổi hay xóa DB: kết nối đã được nhả, không dùng tiếp được.
+function onVersionChange() {
+  showNotice('Cần tải lại trang', 'Dữ liệu vừa bị thay đổi ở nơi khác. Hãy tải lại trang.', { reload: true });
+}
+
+async function start() {
+  app.textContent = 'Đang khởi động…';
+  const gotLock = await acquireWindowLock({ onLost: showElsewhere });
+  if (!gotLock) { showElsewhere(); return; }
+  try {
+    await openDatabase({ onVersionChange });
+  } catch (e) {
+    if (e instanceof DatabaseNewerError) showNotice('Không mở được dữ liệu', e.message);
+    else showNotice('Không mở được dữ liệu', 'Có lỗi khi mở dữ liệu: ' + (e?.message ?? e));
+    return;
+  }
+  if (lockLost) { closeDatabase(); return; } // mất khóa trong lúc mở DB: giữ màn hình "đang mở ở cửa sổ khác"
+  applyTheme((await getSettings()).theme);
+  startRouter(app);
+}
+
+await start();

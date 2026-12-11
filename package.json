@@ -5,6 +5,7 @@
   "description": "App flashcard ôn tập lặp lại ngắt quãng (FSRS), chạy offline",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:browser": "node tools/browser-test.mjs"
   }
 }

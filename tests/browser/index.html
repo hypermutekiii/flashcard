@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Test trình duyệt</title>
+</head>
+<body>
+  <h1>Test trình duyệt</h1>
+  <pre id="out">Đang chạy…</pre>
+  <script type="module">
+    try {
+      const { runAll } = await import('./runner.js');
+      await import('./all.js');
+      await runAll();
+    } catch (e) {
+      // Nạp file lỗi (ví dụ thiếu module): báo thành một test hỏng để bộ chạy ở Node không phải chờ hết giờ.
+      const message = String(e?.message ?? e);
+      document.getElementById('out').textContent = 'Không nạp được test: ' + message;
+      window.__testResult = { passed: 0, failed: [{ name: 'nạp test', message }], log: [] };
+    }
+  </script>
+</body>
+</html>
