@@ -6,6 +6,8 @@
 //  - Không bao giờ làm mất chữ đã gõ: lưu lỗi thì giữ nguyên form, chỉ báo lỗi.
 //  - Hỏi "Bỏ thay đổi chưa lưu?" ở MỘT chỗ duy nhất là beforeLeave (router gọi khi rời màn hình).
 //  - Ảnh dán/thả/chọn xử lý lần lượt từng ảnh; ảnh lỗi chỉ báo lỗi, không bao giờ đụng tới chữ đã gõ.
+//  - Ảnh còn đang xử lý là "chưa lưu": rời đi thì hỏi, lưu thì chờ ảnh chèn xong. Không bao giờ báo "Đã lưu" mà thiếu ảnh.
+//  - Đóng cửa sổ hay tải lại trang khi chưa lưu thì Edge hỏi trước (beforeunload); unmount() gỡ ra để không chặn nơi khác.
 //  - mountEditor không gắn phím Esc (để bảng trượt của màn hình ôn tự lo); chỉ Ctrl+Enter và Ctrl+M.
 import { setNavBar, routeHref, navigate } from '../router.js';
 import { bindKeys } from '../keys.js';
@@ -47,6 +49,7 @@ function recallDeck() { try { return sessionStorage.getItem(LAST_DECK_KEY); } ca
 // Chèn chữ vào ô đang soạn: bọc phần đang chọn bằng before/after. `select`: 'between' đặt con trỏ giữa,
 // 'inner' bôi đen phần giữa để gõ đè lên.
 function insertAround(textarea, before, after, { inner = '', select = 'between' } = {}) {
+  if (textarea.readOnly) return; // đang chờ ảnh để lưu
   const { selectionStart: a, selectionEnd: b, value } = textarea;
   const chosen = value.slice(a, b);
   const middle = chosen || inner;
@@ -310,14 +313,35 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
     return JSON.stringify([content, state.type, state.deckId, parseTags([...state.tags, ...tags.pending().split(',')]).sort()]);
   }
   let cleanSignature = signature();
-  const isDirty = () => signature() !== cleanSignature;
+  const isDirty = () => imageWorker !== null || signature() !== cleanSignature;
 
   // ---------- Lưu ----------
   let saving = false;
+  let closed = false; // đã unmount
+
+  // Chờ hàng đợi ảnh trống; ảnh thêm vào trong lúc chờ cũng được chờ. Ba ô nhập bị khóa để chữ gõ cho thẻ kế không
+  // lọt vào thẻ đang lưu. Trả về false nếu có ảnh không chèn được (processOne đã báo lỗi).
+  async function waitForImages() {
+    if (!imageWorker) return true;
+    let allInserted = true;
+    const boxes = Object.values(textareas);
+    for (const box of boxes) box.readOnly = true;
+    try {
+      while (imageWorker) if (!await imageWorker) allInserted = false;
+    } finally {
+      for (const box of boxes) box.readOnly = false;
+    }
+    return allInserted;
+  }
+
   async function save() {
     if (saving) return null;
     saving = true;
+    // Lỗi lúc lưu: giữ nguyên mọi thứ đã gõ, chỉ báo
+    const showSaveError = (err) => showToast(err?.message ?? 'Không lưu được thẻ.', { kind: 'danger', timeoutMs: 8000 });
     try {
+      // Ảnh lỗi thì không lưu thẻ thiếu ảnh; người dùng đã rời màn hình ("Bỏ thay đổi") trong lúc chờ thì cũng không lưu.
+      if (!await waitForImages() || closed) return null;
       tags.commit();
       const type = getCardType(state.type);
       const missing = missingRequiredFields(type, state.fields);
@@ -335,7 +359,13 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
       // Đổi sang kiểu ít chiều hơn: hỏi trước khi bỏ thẻ (lịch sử ôn của thẻ đó vẫn được giữ)
       // Đọc thẻ hiện có NGAY LÚC LƯU (không dùng danh sách lúc mở): trình soạn thẻ có thể còn mở sau một lần lưu,
       // và lần lưu trước có thể đã tạo thêm thẻ chiều ngược.
-      const existingCards = oldNote ? await getCardsByNote(oldNote.id) : [];
+      let existingCards = [];
+      try {
+        if (oldNote) existingCards = await getCardsByNote(oldNote.id);
+      } catch (err) {
+        showSaveError(err);
+        return null;
+      }
       if (existingCards.some((c) => !type.templates.includes(c.template))) {
         const ok = await confirmDialog({
           title: 'Bỏ thẻ chiều ngược?',
@@ -354,8 +384,7 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
       try {
         result = await saveNote(draft);
       } catch (err) {
-        // Giữ nguyên mọi thứ đã gõ
-        showToast(err?.message ?? 'Không lưu được thẻ.', { kind: 'danger', timeoutMs: 8000 });
+        showSaveError(err);
         return null;
       }
       rememberDeck(result.note.deckId);
@@ -397,9 +426,8 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
 
   // ---------- Ảnh: dán, thả, chọn file ----------
   const imageFiles = (list) => [...(list ?? [])].filter((f) => f.type.startsWith('image/'));
-  let pendingImages = 0;
   const imageQueue = [];
-  let imageWorker = null;
+  let imageWorker = null; // lời hứa của lần xử lý đang chạy: xong thì cho biết mọi ảnh có chèn được không. Không chạy: null.
 
   // Chèn tại con trỏ HIỆN TẠI (lúc chèn, không phải lúc bắt đầu xử lý): người dùng có thể đã gõ tiếp.
   function insertImageMarkdown(ta, id) {
@@ -410,14 +438,17 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
     ta.dispatchEvent(new Event('input', { bubbles: true })); // cập nhật state, xem trước và cờ "chưa lưu"
   }
 
+  // Trả về false nếu ảnh không đọc hay không lưu được (đã báo lỗi).
   async function processOne({ file, ta }) {
     try {
       const image = await prepareImage(file);
       await saveMedia({ ...image, createdAt: new Date().toISOString() });
       try { await preloadMediaUrls([image.id]); } catch { /* xem trước tự thử lại */ }
       if (ta.isConnected) insertImageMarkdown(ta, image.id);
+      return true;
     } catch (err) {
       showToast(err?.message ?? 'Không chèn được ảnh này.', { kind: 'danger' });
+      return false;
     }
   }
 
@@ -425,15 +456,13 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
   function addImages(files, ta) {
     if (!files.length) return;
     for (const file of files) imageQueue.push({ file, ta });
-    pendingImages += files.length;
     imageStatus.hidden = false;
     imageWorker ??= (async () => {
-      while (imageQueue.length) {
-        await processOne(imageQueue.shift());
-        pendingImages--;
-      }
+      let allInserted = true;
+      while (imageQueue.length) if (!await processOne(imageQueue.shift())) allInserted = false;
       imageStatus.hidden = true;
       imageWorker = null;
+      return allInserted;
     })();
   }
 
@@ -447,6 +476,10 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
   const stopStrayDrop = (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); };
   window.addEventListener('dragover', stopStrayDrop);
   window.addEventListener('drop', stopStrayDrop);
+
+  // Đóng cửa sổ, Ctrl+R, Ctrl+W khi chưa lưu: để Edge hỏi trước (câu hỏi do Edge viết, trang không đổi được).
+  const askBeforeUnload = (e) => { if (isDirty()) e.preventDefault(); };
+  window.addEventListener('beforeunload', askBeforeUnload);
 
   // Chỉ nhận phím khi sự kiện xảy ra trong chính màn hình soạn thẻ: phím trong hộp thoại khác
   // (ví dụ hộp "Thư mục mới…") không được lưu thẻ. Không dùng "có dialog đang mở" vì màn hình ôn
@@ -477,7 +510,9 @@ export async function mountEditor(root, { noteId = null, onDone } = {}) {
       });
     },
     unmount() {
+      closed = true;
       unbind();
+      window.removeEventListener('beforeunload', askBeforeUnload);
       window.removeEventListener('dragover', stopStrayDrop);
       window.removeEventListener('drop', stopStrayDrop);
       clearTimeout(previewTimer);
