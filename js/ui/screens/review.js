@@ -196,6 +196,7 @@ export async function mount(root, { deckId = null } = {}) {
     drawFace();
     restartEnter();
     updateNav();
+    window.scrollTo(0, 0); // thẻ trước dài, đang cuộn xuống dưới: thẻ mới phải hiện từ đầu
     questionShownAt = Date.now();
     card.focus({ preventScroll: true });
   }
@@ -359,6 +360,7 @@ export async function mount(root, { deckId = null } = {}) {
     if (!alive) return;
     unbindKeys = bindKeys(keyBindings());
     if (saved) await afterEdit(noteId);
+    else card.focus({ preventScroll: true }); // đóng bảng thì focus về nút "Sửa": để vậy là Space mở lại bảng thay vì lật thẻ
   }
 
   // Sau khi lưu: đọc lại ghi chú và thẻ của nó, bỏ thẻ không còn, vẽ lại thẻ đang hiện ở mặt hỏi
@@ -406,22 +408,36 @@ export async function mount(root, { deckId = null } = {}) {
   }
 
   // ---------- Bắt đầu ----------
-  try {
-    await load();
-  } catch (err) {
-    showToast(err.message || 'Không đọc được dữ liệu.', { kind: 'danger' });
+  // Không bắt đầu được phiên: coi như CHƯA ôn (isReviewing = false, gỡ phím), không thì nút "Cập nhật" bị chặn tới lúc
+  // tải lại trang. Mount không ném lỗi ra ngoài, vì khi đó router không gọi unmount.
+  function failToStart(err, text) {
+    console.error(err);
+    alive = false;
+    unbindKeys?.(); unbindKeys = null;
+    appState.isReviewing = false;
+    showToast(err?.message || 'Không đọc được dữ liệu.', { kind: 'danger' });
     setNavBar({ title: 'Ôn tập', back: { label: 'Trang chính', href: routeHref('home') }, largeTitle: false });
-    summary.replaceChildren(el('p', 'review__summary-note', 'Không đọc được dữ liệu để ôn.'));
+    summary.replaceChildren(el('p', 'review__summary-note', text));
     summary.hidden = false;
     card.hidden = true;
     bar.hidden = true;
-    return { unmount() { alive = false; } };
+    return { unmount() {} };
+  }
+
+  try {
+    await load();
+  } catch (err) {
+    return failToStart(err, 'Không đọc được dữ liệu để ôn.');
   }
   appState.isReviewing = true;
   startedAt = Date.now();
   unbindKeys = bindKeys(keyBindings());
   setNavBar({ title: 'Ôn tập', back: { label: 'Trang chính', href: routeHref('home') }, largeTitle: false });
-  await advance();
+  try {
+    await advance();
+  } catch (err) {
+    return failToStart(err, 'Không hiện được thẻ để ôn. Hãy về trang chính rồi thử lại.');
+  }
   setBusy(false);
 
   return {

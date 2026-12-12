@@ -11,10 +11,22 @@ function block(className) {
   return div;
 }
 
-// renderMarkdown đã chặn HTML thô, nên an toàn để gắn bằng innerHTML.
+// Vẽ nội dung một ô vào `host`. renderMarkdown đã chặn HTML thô, nên an toàn để gắn bằng innerHTML.
+// KHÔNG BAO GIỜ ném lỗi: một công thức dị thường (ví dụ hàng nghìn ngoặc lồng nhau làm KaTeX tràn ngăn xếp) không được
+// làm dừng cả phiên ôn; ô đó hiện nguyên văn chữ đã gõ để còn đọc và sửa được.
+export function renderCell(host, src) {
+  try {
+    host.innerHTML = renderMarkdown(src, { mediaUrl });
+  } catch (e) {
+    console.error('Không hiển thị được một ô, hiện nguyên văn:', e);
+    host.classList.add('card-view__plain');
+    host.textContent = String(src ?? '');
+  }
+}
+
 function markdownBlock(className, src) {
   const div = block(className);
-  div.innerHTML = renderMarkdown(src, { mediaUrl });
+  renderCell(div, src);
   return div;
 }
 

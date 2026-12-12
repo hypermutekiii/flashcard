@@ -23,4 +23,6 @@
 
 /* Kiểu thẻ lạ: chữ thô */
 .card-view__raw pre { margin: 0; font: 400 var(--text-body) / 1.6 var(--font-code); white-space: pre-wrap; }
+/* Ô không hiển thị được: nguyên văn chữ đã gõ, giữ xuống dòng */
+.card-view__plain { white-space: pre-wrap; }
 .card-view__unknown { margin-top: var(--space-3); color: var(--color-warning); font-size: var(--text-sub); font-weight: 600; }

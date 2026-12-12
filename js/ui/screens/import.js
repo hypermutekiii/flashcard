@@ -4,13 +4,14 @@
 //  - Nhập và hoàn tác mỗi lần là MỘT giao dịch (data/import.js); màn hình này không ghi gì ở chỗ khác.
 //  - Ngay trước khi nhập, đọc lại thư mục và ghi chú rồi phân tích lại: bản xem trước có thể đã cũ.
 //  - Chống bấm nhập hai lần: cờ `busy`, cả nút lẫn Ctrl+Enter đều kiểm tra.
-//  - Chữ người dùng vào DOM qua textContent; chỉ renderMarkdown (đã chặn HTML thô) mới gắn bằng innerHTML.
+//  - Chữ người dùng vào DOM qua textContent; nội dung thẻ vẽ bằng renderCell, đúng như lúc ôn (đã chặn HTML thô).
 //  - Không hỏi "bỏ thay đổi?" khi rời: chữ đã dán có thể dán lại từ AI.
 //  - Mount không bao giờ ném lỗi (router không gọi unmount nếu mount hỏng): lỗi thì hiện "Thử lại".
 import { setNavBar, routeHref, navigate } from '../router.js';
 import { bindKeys } from '../keys.js';
 import { confirmDialog } from '../components/dialog.js';
 import { showToast } from '../components/toast.js';
+import { renderCell } from '../components/card-view.js';
 import { segmentedControl } from '../components/segmented.js';
 import { deckPicker } from '../components/deck-picker.js';
 import { downloadFile } from '../components/download.js';
@@ -18,7 +19,6 @@ import { icon } from '../icons.js';
 import { decodeUtf8, toCsv } from '../../core/csv.js';
 import { analyzeCsv, buildImportPlan, formatImportSummary } from '../../core/csv-import.js';
 import { AI_PROMPT, SAMPLE_CSV_ROWS } from '../../core/ai-prompt.js';
-import { renderMarkdown } from '../../core/render.js';
 import { buildDeckTree, flattenTree, deckPath } from '../../core/deck-tree.js';
 import { listDecks } from '../../data/decks.js';
 import { listNotes } from '../../data/notes.js';
@@ -51,10 +51,6 @@ function pickDefaultDeck(decks) {
   const remembered = recallDeck();
   if (usable.some((d) => d.id === remembered)) return remembered;
   return flattenTree(buildDeckTree(usable))[0]?.deck.id ?? null;
-}
-
-function renderMd(host, text) {
-  host.innerHTML = renderMarkdown(text); // an toàn: renderMarkdown thoát HTML thô
 }
 
 export async function mount(root) {
@@ -113,12 +109,12 @@ export async function mount(root) {
     const cards = el('div', 'prow__cards');
     const front = el('div', 'card-view prow__side');
     const back = el('div', 'card-view prow__side');
-    renderMd(front, row.front);
+    renderCell(front, row.front);
     // Chú thích vẽ riêng như lúc ôn: gộp vào mặt sau thì công thức đứng một mình trong ô không còn hiện to nữa
-    renderMd(back, row.back);
+    renderCell(back, row.back);
     if (row.extra) {
       const extra = el('div', 'card-view__extra');
-      renderMd(extra, row.extra);
+      renderCell(extra, row.extra);
       back.append(extra);
     }
     cards.append(front, back);
