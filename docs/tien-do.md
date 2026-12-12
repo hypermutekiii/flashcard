@@ -1,13 +1,14 @@
 # Tiến độ chặng 1
 
-Cập nhật: 12/12/2026, code chặng 1 đã xong, đã review lại và diễn tập; đang dừng ở Mốc 3. File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 12/12/2026, code chặng 1 đã xong; đã gỡ thông tin riêng khỏi toàn bộ lịch sử git; đang dừng ở Mốc 3. File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
-- Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
+- Nhánh `chang-1` (tách từ `main` ở `0f61545`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
 - Task 1–30 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 264 đạt, `npm run test:browser` 118 đạt (cả hai ở `4a5fa9d`).
-- **Sửa cỡ công thức (yêu cầu sau Mốc 2): đã làm xong** ở `6b446df`. Ô chỉ có một công thức `$...$` hiện như `$$...$$` (`render.js`, có test). Mẫu lệnh AI đã đổi: `$$` cho công thức đứng riêng, `$` cho công thức giữa câu. Ảnh 08 đã chụp lại, có thêm 08b (`27100f2`). Công thức trong dòng giữ cỡ của KaTeX (F51). Chủ dự án xem ảnh 08b để quyết có cần phóng thêm không.
+- Test: `npm test` 269 đạt, `npm run test:browser` 118 đạt (cả hai ở `7656674`).
+- **Lịch sử git đã viết lại ngày 12/12/2026** theo yêu cầu của chủ dự án, trước lần push đầu tiên, để không commit nào chứa thông tin riêng. Mọi mã commit trong file này là mã mới. Thông tin riêng, chỗ để bản sao lưu `.git` cũ và bảng mã cũ → mới nằm ở `CLAUDE.local.md` (git bỏ qua).
+- **Sửa cỡ công thức (yêu cầu sau Mốc 2): đã làm xong** ở `e4fe874`. Ô chỉ có một công thức `$...$` hiện như `$$...$$` (`render.js`, có test). Mẫu lệnh AI đã đổi: `$$` cho công thức đứng riêng, `$` cho công thức giữa câu. Ảnh 08 đã chụp lại, có thêm 08b (`cae936e`). Công thức trong dòng giữ cỡ của KaTeX (F51). Chủ dự án xem ảnh 08b để quyết có cần phóng thêm không.
 - Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 và chụp lại ảnh 08, rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
@@ -18,14 +19,14 @@ Review toàn nhánh, đợt sửa cuối, review lại và diễn tập đều �
 
 | Việc | Kết quả |
 |---|---|
-| 4 lỗi quan trọng (C1 backup ghi đè bản của máy khác; I1 mất ảnh vừa dán; I2 trộn hai phiên bản; I3 đóng cửa sổ mất chữ) | đã sửa: `76d23d3`, `262580b`, `7b7684a` |
-| Khoảng 20 lỗi nhỏ của đợt này | đã sửa hết: `1a62a5d` khởi động, `d6aa1f5` nhập CSV, `db1fe0f` ôn tập, `bfb9742` khôi phục, `4a5fa9d` phần còn lại |
-| Review lại (opus, `0c5946f..4a5fa9d`, gồm cả lệnh `phat-hanh`) | mọi mục đã hết lỗi; không có lỗi mới mức nghiêm trọng hay quan trọng; 1 lỗi nhỏ để lại (mục 7, "Soạn thẻ") |
-| Diễn tập trên GitHub Pages giả, bản `4a5fa9d` | 24/24, 5/5 (lịch tự backup), 5/5 (đúng 4 lỗi trên; code cũ hỏng cả 5) |
+| 4 lỗi quan trọng (C1 backup ghi đè bản của máy khác; I1 mất ảnh vừa dán; I2 trộn hai phiên bản; I3 đóng cửa sổ mất chữ) | đã sửa: `0be455f`, `7cd1ea2`, `7c3071e` |
+| Khoảng 20 lỗi nhỏ của đợt này | đã sửa hết: `14201bb` khởi động, `185f8d1` nhập CSV, `59fe0ac` ôn tập, `e1208d7` khôi phục, `9871c7a` phần còn lại |
+| Review lại (opus, `e66eef4..9871c7a`, gồm cả lệnh `phat-hanh`) | mọi mục đã hết lỗi; không có lỗi mới mức nghiêm trọng hay quan trọng; 1 lỗi nhỏ để lại (mục 7, "Soạn thẻ") |
+| Diễn tập trên GitHub Pages giả, bản `9871c7a` | 24/24, 5/5 (lịch tự backup), 5/5 (đúng 4 lỗi trên; code cũ hỏng cả 5) |
 
 **Các bước của Mốc 3** (chi tiết: cuối `docs/plan-chang-1.md`):
 
-1. Chủ dự án tạo repo `flashcard` (Public, không đánh dấu thêm gì) ở https://github.com/new. Đã báo họ: trường, ngành, năm học trong CLAUDE.md và design.md sẽ công khai; các commit cũ của file này có một đường dẫn trên máy chứa mã tài khoản (không phải mật khẩu).
+1. Chủ dự án tạo repo `flashcard` (Public, không đánh dấu thêm gì) ở https://github.com/new. Thông tin riêng đã gỡ xong, repo sẵn sàng công khai.
 2. Claude: `git remote add origin https://github.com/hypermutekiii/flashcard.git`, `git checkout main`, `git merge --ff-only chang-1`, `npm run phat-hanh` (ra `1.0.1`). Không bao giờ `--force`.
 3. Chủ dự án bật Pages, cài app, thử theo danh sách không quá 12 dòng.
 4. Sửa lỗi họ báo, `npm run phat-hanh` (ra `1.0.2`), họ thử nút "Cập nhật". Chờ tới 10 phút; không bao giờ khuyên xóa dữ liệu trang.
@@ -39,44 +40,45 @@ Ghi chú cho Mốc 3:
 
 | Task | Nội dung | Commit |
 |---|---|---|
-| 1 | Máy chủ localhost 8080, npm, .gitignore | `e3ecb12` |
-| 2 | 3 mẫu giao diện; chủ dự án chọn **mẫu A "iOS cổ điển"** | `63f98b3`, `55c4864` |
-| — | Không ghi chồng file `truoc-…` (sửa design 9.7 trước) | `5f38738` |
-| 3 | Thư viện vào `lib/` | `3986ac5` |
-| 4 | Trang app, nhãn môi trường, sáng/tối, token | `5e44bd1` |
-| 5 | Router, phím tắt, biểu tượng, bảng trượt, khóa một cửa sổ | `2347d2f`, `443c9d5` |
-| 6 | Trang thử ghi Google Drive | `8588d18` |
-| Mốc 1 | Tự thử bằng Playwright 13/13 đạt; ảnh ở `docs/kiem-thu/moc-1/` | `71a297c` |
-| 7 | Schema v1, bước nâng cấp, backup mẫu v1 | `b3c3dc0` |
-| 8 | Chữ tiếng Việt, cây thư mục | `0adb6bd` |
-| 9 | Hai kiểu thẻ, sinh thẻ từ ghi chú | `4076d98` |
-| 10 | Lớp dữ liệu IndexedDB, test trong Edge | `a2646a7`, `04db2a9` |
-| — | Kết quả thử Google Drive ghi vào design.md mục 16 | `2a0bc3f`, `46b6fac` |
-| 11 | Markdown, KaTeX, code C, quy tắc ảnh | `d0781ca` |
-| 12 | Màn hình soạn thẻ có xem trước | `d510781` |
-| 13 | Dán, kéo-thả, chọn ảnh | `98bb81b`, `6a6d774` |
-| 14 | Danh sách thẻ, quản lý thư mục | `4a78a9a` |
-| 15 | Bộ xếp lịch FSRS, ngày học bắt đầu 04:00 | `ef8a125` |
-| 16 | Hàng đợi hôm nay | `923e52e`, `22867fb` |
-| 17 | Phiên ôn có hoàn tác (+ sửa lớp dữ liệu F42) | `01c59b9`, `6e83f80` |
-| 18 | Màn hình ôn | `70ecaaa`, `2353d0e` |
-| 19 | Màn hình chính | `e2e5921`, `77665a1` |
-| Mốc 2 | Tự thử bằng Playwright 15/15 đạt sau khi sửa 3 lỗi; chủ dự án tự thử dán ảnh Win+Shift+S và kéo ảnh từ File Explorer: được. Ảnh ở `docs/kiem-thu/moc-2/` | `6744796`, `5522d90`, `6f0c87e` |
-| 20 | Đọc và ghi CSV (`js/core/csv.js`) | `8dcf8c7`, `385e1ec` |
-| 21 | CSV thành ghi chú, tìm trùng, mẫu lệnh cho AI (`csv-import.js`, `ai-prompt.js`, `docs/mau-lenh-ai.md`) | `63bf5d1` |
-| — | Chủ dự án xem ảnh 08, quyết: ô chỉ có một công thức `$...$` thì hiện như `$$...$$`; mẫu lệnh AI dùng `$$` cho công thức đứng riêng (design.md 9.3, Phụ lục A). Chụp lại ảnh 08, thêm 08b | `6b446df` |
-| 22 | Màn hình nhập CSV: xem trước, nhập trong một giao dịch, hoàn tác (`js/data/import.js`, `js/ui/screens/import.js`) | `ab7941a` |
-| 23 | Định dạng file backup: tạo, kiểm tra, tóm tắt (`js/core/backup-format.js`). Sửa 1 vòng: giá trị `null` bị từ chối rõ ràng; ảnh không có dữ liệu chỉ cảnh báo (design 9.7 sửa trước) | `6f5fa1b`, `34a9aa6`, `609d04f` |
-| 24 | Quy tắc backup (`js/core/backup-policy.js`): chặn ghi sai môi trường, máy chính, tên file, dọn lịch sử, trạng thái; thêm `uniqueFileName` (F11). Review opus đạt ngay, không lỗi nặng | `acc2c63` |
-| 25 | Backup tự động vào thư mục Google Drive (`js/data/backup.js`, `backup-folder.js`, `dump.js`, dòng trạng thái, phần Backup của Cài đặt). Sửa 1 vòng: file 0 byte do lần ghi bị ngắt coi như chưa có; `thong-tin.json` rỗng hoặc hỏng thì xem `moi-nhat.json` (design 9.7 sửa trước) | `80dabbf`, `5367439`, `3777376`, `3e78928` |
-| 26 | Xuất file backup (.json) và màn hình khôi phục có kiểm tra trước (`js/data/restore.js`, `js/ui/screens/restore.js`): một giao dịch, lưu dữ liệu hiện tại trước khi khôi phục. Sửa 1 vòng: danh sách lịch sử xếp mới nhất trước (`sortHistoryNames`) | `f751b5e`, `27c8db8`, `9bfefb5` |
-| 27 | Máy chính, thư mục của bộ dữ liệu khác (3 lựa chọn, "Ghi đè" phải gõ `GHI ĐÈ`), bảng lần đầu mở bản thật (`js/ui/components/first-run.js`). Sửa 1 vòng: quyền ghi đè gắn với đúng mã bộ dữ liệu đã đồng ý, đổi thư mục thì mất (design quyết định 20 sửa trước) | `bd933a3`, `d74bbee`, `1dd5a3d` |
-| 28 | Màn hình Cài đặt đầy đủ: Ôn tập, Giao diện, Backup, Lưu trữ bền vững, Nâng cao (thu gọn), Thông tin; kiểm tra cài đặt trước khi lưu (`validateSettings`, `parseSteps` trong `js/core/schema.js`); nút nào lỗi cũng báo bằng thông báo nhỏ. Sửa 1 vòng: không đọc được cài đặt thì màn vẫn mở, ẩn các mục cài đặt và không cho lưu | `015b244`, `329ea76` |
-| 29 | Cài thành app và chạy offline: `sw.js` (lưu sẵn từng file, lấy từ bộ nhớ đệm trước), `manifest.webmanifest`, 3 icon tự vẽ bằng `tools/make-icons.mjs`, `js/ui/sw-register.js`, thông báo "Có bản mới · Cập nhật" ở trang chính. Review opus đạt ngay, không lỗi nặng | `bdb8523` |
-| — | Chủ dự án yêu cầu: không phải tự nhớ tăng số phiên bản. Sửa design.md 6.6 và CLAUDE.md: đưa lên GitHub chỉ bằng `npm run phat-hanh` | `bba6e9a` |
-| 30 | `README.md`, `.nojekyll`, gộp `docs/kiem-thu/chang-1.md` theo 3 mốc; lệnh `npm run phat-hanh` (`tools/phat-hanh.mjs`, hàm thuần ở `tools/phat-hanh-core.mjs`): kiểm nhánh `main`, cây sạch, remote, dữ liệu cá nhân; tăng số vá ở cả hai file; `npm test`; commit; push; push lỗi thì gỡ commit. Sửa 1 vòng: đọc đúng tên file có dấu tiếng Việt, kiểm cả các commit sắp đẩy lên (design 6.6 sửa trước) | `0ea7821`, `b21004d`, `4113231`, `397451c` |
-| — | Chủ dự án yêu cầu: `npm run phat-hanh` chạy **cả** `npm test` và `npm run test:browser`; một bộ hỏng là dừng hẳn (không commit, không push, hai file phiên bản về số cũ) và kể rõ tên test hỏng (`tools/test-output.mjs`, có test). Tính là hỏng cả khi bộ test không chạy được hoặc chạy 0 test. Ctrl+C hay đóng cửa sổ giữa chừng cũng trả hai file về. Claude thêm: chặn file mới của app quên `git add`. Đã thử 19 tình huống trong repo vứt đi; phần này nằm trong lượt review lại cuối cùng | `3f73700`, `fcb7943` |
-| — | Đợt sửa cuối sau review toàn nhánh: 4 lỗi quan trọng và khoảng 20 lỗi nhỏ (design 6.6, 9.3, 9.7 sửa trước) | `04401c9`, `76d23d3`, `262580b`, `7b7684a`, `1a62a5d`, `d6aa1f5`, `db1fe0f`, `bfb9742`, `4a5fa9d` |
+| 1 | Máy chủ localhost 8080, npm, .gitignore | `b671698` |
+| 2 | 3 mẫu giao diện; chủ dự án chọn **mẫu A "iOS cổ điển"** | `d7c4370`, `0f61545` |
+| — | Không ghi chồng file `truoc-…` (sửa design 9.7 trước) | `ec3a922` |
+| 3 | Thư viện vào `lib/` | `ea36c13` |
+| 4 | Trang app, nhãn môi trường, sáng/tối, token | `4cfc961` |
+| 5 | Router, phím tắt, biểu tượng, bảng trượt, khóa một cửa sổ | `edc3aaa`, `932616f` |
+| 6 | Trang thử ghi Google Drive | `2d35893` |
+| Mốc 1 | Tự thử bằng Playwright 13/13 đạt; ảnh ở `docs/kiem-thu/moc-1/` | `4127610` |
+| 7 | Schema v1, bước nâng cấp, backup mẫu v1 | `ae07374` |
+| 8 | Chữ tiếng Việt, cây thư mục | `34ef8bf` |
+| 9 | Hai kiểu thẻ, sinh thẻ từ ghi chú | `a684fd7` |
+| 10 | Lớp dữ liệu IndexedDB, test trong Edge | `f6c214e`, `8cff4c9` |
+| — | Kết quả thử Google Drive ghi vào design.md mục 16 | `037f888`, `90aa1e2` |
+| 11 | Markdown, KaTeX, code C, quy tắc ảnh | `10522c8` |
+| 12 | Màn hình soạn thẻ có xem trước | `9f725c1` |
+| 13 | Dán, kéo-thả, chọn ảnh | `dc29c5a`, `6ccc4d4` |
+| 14 | Danh sách thẻ, quản lý thư mục | `db1be65` |
+| 15 | Bộ xếp lịch FSRS, ngày học bắt đầu 04:00 | `2ad9393` |
+| 16 | Hàng đợi hôm nay | `675100a`, `4cbb5f2` |
+| 17 | Phiên ôn có hoàn tác (+ sửa lớp dữ liệu F42) | `339f6a7`, `a18781b` |
+| 18 | Màn hình ôn | `f0f66ec`, `d2bed34` |
+| 19 | Màn hình chính | `dfcd62c`, `391a2d5` |
+| Mốc 2 | Tự thử bằng Playwright 15/15 đạt sau khi sửa 3 lỗi; chủ dự án tự thử dán ảnh Win+Shift+S và kéo ảnh từ File Explorer: được. Ảnh ở `docs/kiem-thu/moc-2/` | `ce9f080`, `427e19b`, `78807d6` |
+| 20 | Đọc và ghi CSV (`js/core/csv.js`) | `9223da7`, `669f275` |
+| 21 | CSV thành ghi chú, tìm trùng, mẫu lệnh cho AI (`csv-import.js`, `ai-prompt.js`, `docs/mau-lenh-ai.md`) | `84fa170` |
+| — | Chủ dự án xem ảnh 08, quyết: ô chỉ có một công thức `$...$` thì hiện như `$$...$$`; mẫu lệnh AI dùng `$$` cho công thức đứng riêng (design.md 9.3, Phụ lục A). Chụp lại ảnh 08, thêm 08b | `e4fe874` |
+| 22 | Màn hình nhập CSV: xem trước, nhập trong một giao dịch, hoàn tác (`js/data/import.js`, `js/ui/screens/import.js`) | `c04e86e` |
+| 23 | Định dạng file backup: tạo, kiểm tra, tóm tắt (`js/core/backup-format.js`). Sửa 1 vòng: giá trị `null` bị từ chối rõ ràng; ảnh không có dữ liệu chỉ cảnh báo (design 9.7 sửa trước) | `a373c33`, `f5a7ea7`, `4c45790` |
+| 24 | Quy tắc backup (`js/core/backup-policy.js`): chặn ghi sai môi trường, máy chính, tên file, dọn lịch sử, trạng thái; thêm `uniqueFileName` (F11). Review opus đạt ngay, không lỗi nặng | `75ebb2c` |
+| 25 | Backup tự động vào thư mục Google Drive (`js/data/backup.js`, `backup-folder.js`, `dump.js`, dòng trạng thái, phần Backup của Cài đặt). Sửa 1 vòng: file 0 byte do lần ghi bị ngắt coi như chưa có; `thong-tin.json` rỗng hoặc hỏng thì xem `moi-nhat.json` (design 9.7 sửa trước) | `a87c487`, `0885456`, `a7c686b`, `caca249` |
+| 26 | Xuất file backup (.json) và màn hình khôi phục có kiểm tra trước (`js/data/restore.js`, `js/ui/screens/restore.js`): một giao dịch, lưu dữ liệu hiện tại trước khi khôi phục. Sửa 1 vòng: danh sách lịch sử xếp mới nhất trước (`sortHistoryNames`) | `25fb76c`, `3a29307`, `ce4c489` |
+| 27 | Máy chính, thư mục của bộ dữ liệu khác (3 lựa chọn, "Ghi đè" phải gõ `GHI ĐÈ`), bảng lần đầu mở bản thật (`js/ui/components/first-run.js`). Sửa 1 vòng: quyền ghi đè gắn với đúng mã bộ dữ liệu đã đồng ý, đổi thư mục thì mất (design quyết định 20 sửa trước) | `bfe2068`, `df83be3`, `2c30772` |
+| 28 | Màn hình Cài đặt đầy đủ: Ôn tập, Giao diện, Backup, Lưu trữ bền vững, Nâng cao (thu gọn), Thông tin; kiểm tra cài đặt trước khi lưu (`validateSettings`, `parseSteps` trong `js/core/schema.js`); nút nào lỗi cũng báo bằng thông báo nhỏ. Sửa 1 vòng: không đọc được cài đặt thì màn vẫn mở, ẩn các mục cài đặt và không cho lưu | `fc9c6f6`, `e096f67` |
+| 29 | Cài thành app và chạy offline: `sw.js` (lưu sẵn từng file, lấy từ bộ nhớ đệm trước), `manifest.webmanifest`, 3 icon tự vẽ bằng `tools/make-icons.mjs`, `js/ui/sw-register.js`, thông báo "Có bản mới · Cập nhật" ở trang chính. Review opus đạt ngay, không lỗi nặng | `fb20f01` |
+| — | Chủ dự án yêu cầu: không phải tự nhớ tăng số phiên bản. Sửa design.md 6.6 và CLAUDE.md: đưa lên GitHub chỉ bằng `npm run phat-hanh` | `a4d3f64` |
+| 30 | `README.md`, `.nojekyll`, gộp `docs/kiem-thu/chang-1.md` theo 3 mốc; lệnh `npm run phat-hanh` (`tools/phat-hanh.mjs`, hàm thuần ở `tools/phat-hanh-core.mjs`): kiểm nhánh `main`, cây sạch, remote, dữ liệu cá nhân; tăng số vá ở cả hai file; `npm test`; commit; push; push lỗi thì gỡ commit. Sửa 1 vòng: đọc đúng tên file có dấu tiếng Việt, kiểm cả các commit sắp đẩy lên (design 6.6 sửa trước) | `eb593f0`, `fa3e890`, `dbc65d1`, `1b8102e` |
+| — | Chủ dự án yêu cầu: `npm run phat-hanh` chạy **cả** `npm test` và `npm run test:browser`; một bộ hỏng là dừng hẳn (không commit, không push, hai file phiên bản về số cũ) và kể rõ tên test hỏng (`tools/test-output.mjs`, có test). Tính là hỏng cả khi bộ test không chạy được hoặc chạy 0 test. Ctrl+C hay đóng cửa sổ giữa chừng cũng trả hai file về. Claude thêm: chặn file mới của app quên `git add`. Đã thử 19 tình huống trong repo vứt đi; phần này nằm trong lượt review lại cuối cùng | `d659586`, `f24af2b` |
+| — | Đợt sửa cuối sau review toàn nhánh: 4 lỗi quan trọng và khoảng 20 lỗi nhỏ (design 6.6, 9.3, 9.7 sửa trước) | `686c9ef`, `0be455f`, `7cd1ea2`, `7c3071e`, `14201bb`, `185f8d1`, `59fe0ac`, `e1208d7`, `9871c7a` |
+| — | Chủ dự án yêu cầu ẩn thông tin riêng: viết lại lịch sử, chuyển sang `CLAUDE.local.md`; `phat-hanh` chặn các chữ trong `tu-rieng-tu.local.txt` ở nội dung file, tên file, message, tác giả (design 6.6 sửa trước). Đã thử 8 tình huống trong repo vứt đi. Chưa qua reviewer riêng | `896bc0f`, `7656674` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -98,7 +100,7 @@ Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào th
   5. Giao một reviewer mới kiểm hai phần: **đúng yêu cầu (spec)** và **chất lượng (quality)**. Reviewer thường dùng sonnet. Dùng opus cho phần rủi ro: dữ liệu, hàng đợi, phiên ôn, màn hình ôn. Reviewer ghi kết quả vào `task-N-review.md`.
   6. Nếu có lỗi Critical hoặc Important: đọc lại `references/fix-loop.md`. Gửi lỗi nguyên văn cho chính subagent đã làm (SendMessage). Nó sửa xong thì review lại phần sửa (haiku hoặc sonnet), tối đa 5 vòng. Lỗi Minor thì ghi vào sổ, để dành cho lần review cuối.
   7. Ghi vào sổ theo dõi, rồi chuyển task kế.
-- `$S` là thư mục của skill `superpowers:subagent-driven-development` trên máy này. Đường dẫn đầy đủ hiện ra khi gọi skill, và được ghi trong sổ `progress.md` (không ghi ở đây vì repo sẽ công khai).
+- `$S` là thư mục của skill `superpowers:subagent-driven-development` trên máy này. Đường dẫn đầy đủ hiện ra khi gọi skill, và được ghi trong `CLAUDE.local.md`.
 - **Ghi chú làm việc** nằm ở `.superpowers/sdd/plan-chang-1/`. Thư mục này git bỏ qua, nên không lên GitHub.
   - `progress.md` là sổ theo dõi: từng task, ruling, lỗi để sau.
   - `preflight-scan.md`: bảng soát xung đột giữa các task, với khuyến nghị F1–F31.
@@ -224,6 +226,7 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 ## 6. Ruling nhỏ khác
 
+- **Chữ riêng tư:** thiếu hoặc rỗng `tu-rieng-tu.local.txt` thì `phat-hanh` dừng, không bỏ qua (máy mới phải tạo lại file). Không đọc được chữ trong ảnh, nên ảnh chụp để vào repo chỉ dùng dữ liệu mẫu.
 - **Lệnh `phat-hanh`:** bộ test đầu hỏng thì không chạy bộ sau (phải sửa rồi chạy lại mới thấy lỗi của bộ sau). Chạy 0 test cũng tính là hỏng. File mới trong `js/`, `css/`, `lib/`, `icons/` chưa `git add` thì chặn phát hành.
 - **Hộp "Dữ liệu đã chuyển sang máy khác"** có 3 lối: khôi phục từ backup này, dùng dữ liệu của máy này, hoặc không làm gì.
 - **Cài đặt sai giới hạn trong file backup:** dùng mặc định cho riêng cài đặt đó và cảnh báo, không từ chối cả file.
