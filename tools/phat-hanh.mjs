@@ -2,16 +2,19 @@
 // Đây là CÁCH DUY NHẤT để push. Không bao giờ dùng --force.
 // Bước nào lỗi thì nói rõ lý do bằng tiếng Việt, thoát mã 1 và không làm tiếp.
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readAppVersion, setAppVersion, bumpPatch, findPrivateFiles, parseNulList } from './phat-hanh-core.mjs';
+import {
+  readAppVersion, setAppVersion, bumpPatch, findPrivateFiles, parseNulList, parseWordList, findPrivateWords, parseCatFile,
+} from './phat-hanh-core.mjs';
 import { suiteProblem } from './test-output.mjs';
 
 // Thư mục gốc của repo (thư mục cha của tools/); mọi lệnh chạy ở đây.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE_PHIEN_BAN = path.join(ROOT, 'js', 'version.js');
 const FILE_SW = path.join(ROOT, 'sw.js');
+const TEN_FILE_CHU = 'tu-rieng-tu.local.txt'; // các chữ không được lên GitHub; git bỏ qua file này
 const URL_PAGES = 'https://hypermutekiii.github.io/flashcard/';
 
 // Phải đạt HẾT mới được commit và push. Chạy lần lượt, bộ nào có vấn đề thì dừng ngay ở đó.
@@ -21,7 +24,7 @@ const BO_TEST = ['npm test', 'npm run test:browser'];
 function git(...args) {
   // Tham số cuối là { raw: true } thì giữ nguyên đầu ra (cần cho -z, không cắt khoảng trắng).
   const opt = typeof args[args.length - 1] === "object" ? args.pop() : {};
-  const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+  const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 2 ** 30 });
   return { ok: r.status === 0, out: opt.raw ? (r.stdout ?? '') : (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() };
 }
 
@@ -103,6 +106,45 @@ const rieng = findPrivateFiles([...new Set([...hienTai, ...parseNulList(dsLichSu
 if (rieng.length > 0) {
   dung('Repo có file có thể là dữ liệu cá nhân, không được đưa lên GitHub công khai:\n  '
     + rieng.map((p) => p + (hienTai.has(p) ? '  (đang có trong repo)' : '  (chỉ nằm trong commit cũ chưa đẩy lên)')).join('\n  ')
+    + '\nĐừng push. Xem README, mục "Đưa bản mới lên".');
+}
+
+//    Các chữ riêng tư: tìm trong nội dung mọi file, tên file, message và tác giả của các commit sắp đẩy lên.
+//    Thiếu danh sách thì DỪNG: bỏ qua lặng lẽ thì tới lúc biết là chữ đã lên GitHub rồi.
+const fileChu = path.join(ROOT, TEN_FILE_CHU);
+const chuRieng = existsSync(fileChu) ? parseWordList(docFile(fileChu)) : [];
+if (chuRieng.length === 0) {
+  dung(`Chưa có danh sách chữ riêng tư (file ${TEN_FILE_CHU} ở thư mục gốc), nên không kiểm được repo có lộ thông tin cá nhân không. Xem README, mục "Đưa bản mới lên".`);
+}
+const tenCua = new Map(); // mã object của git → đường dẫn; commit thì không có đường dẫn
+const dsObject = git('-c', 'core.quotepath=off', 'rev-list', '--objects', 'HEAD', '--not', '--remotes=origin', { raw: true });
+const dsBlob = git('ls-files', '-s', '-z', { raw: true });
+if (!dsObject.ok || !dsBlob.ok) dung('Không đọc được danh sách nội dung của git.');
+for (const d of dsObject.out.split('\n').filter(Boolean)) {
+  const cach = d.indexOf(' ');
+  if (cach < 0) tenCua.set(d, ''); else tenCua.set(d.slice(0, cach), d.slice(cach + 1));
+}
+const blobHienTai = new Set();
+for (const d of parseNulList(dsBlob.out)) { // "<quyền> <mã> <tầng>\t<đường dẫn>"
+  const [dau, ten] = [d.slice(0, d.indexOf('\t')), d.slice(d.indexOf('\t') + 1)];
+  const ma = dau.split(' ')[1];
+  tenCua.set(ma, ten);
+  blobHienTai.add(ma);
+}
+const noiDung = spawnSync('git', ['cat-file', '--batch'], { cwd: ROOT, input: [...tenCua.keys()].join('\n') + '\n', maxBuffer: 2 ** 31 - 1 });
+if (noiDung.status !== 0) dung('Không đọc được nội dung các commit để kiểm chữ riêng tư.');
+const lo = new Set();
+for (const p of new Set([...hienTai, ...parseNulList(dsLichSu.out)])) {
+  for (const chu of findPrivateWords(p, chuRieng)) lo.add(`tên file ${p}: "${chu}"`);
+}
+for (const { oid, type, content } of parseCatFile(noiDung.stdout)) {
+  if (type === 'tree' || content.includes(0)) continue; // tên file đã kiểm ở trên; file nhị phân (ảnh, font) không đọc được chữ
+  const noi = type === 'commit' ? `message hoặc tác giả của commit ${oid.slice(0, 7)}`
+    : `${tenCua.get(oid)}  (${blobHienTai.has(oid) ? 'đang có trong repo' : 'chỉ nằm trong commit cũ chưa đẩy lên'})`;
+  for (const chu of findPrivateWords(content.toString('utf8'), chuRieng)) lo.add(`${noi}: "${chu}"`);
+}
+if (lo.size > 0) {
+  dung('Repo có chữ riêng tư, không được đưa lên GitHub công khai:\n  ' + [...lo].join('\n  ')
     + '\nĐừng push. Xem README, mục "Đưa bản mới lên".');
 }
 

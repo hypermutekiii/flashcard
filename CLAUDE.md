@@ -6,7 +6,7 @@ App flashcard ôn tập lặp lại ngắt quãng (FSRS) cho riêng chủ dự �
 
 ## Về người dùng
 
-- Người dùng là sinh viên, mới học lập trình.
+- Người dùng là sinh viên, mới học lập trình. Thông tin riêng (và đường dẫn trên máy) nằm ở `CLAUDE.local.md`, git bỏ qua: **không bao giờ chép sang file khác trong repo, message commit hay ảnh chụp.**
 - Muốn học cách dùng Claude Code qua dự án này, nên: **giải thích bằng tiếng Việt, đơn giản**; nói rõ đang làm gì và vì sao.
 - Khi cần hỏi: hỏi **từng câu một**.
 - Thiết bị chính: Windows 11 + Edge. Điện thoại là phụ, để sau.
@@ -36,7 +36,7 @@ App flashcard ôn tập lặp lại ngắt quãng (FSRS) cho riêng chủ dự �
 - Không bao giờ sửa hay xóa bước nâng cấp đã phát hành, đổi `id` của kiểu thẻ, hay đổi tên kho.
 - Backup tự động vào thư mục Google Drive: bản thật ghi `ban-that/`, bản thử ghi `ban-thu/`. **Bản thử không bao giờ ghi vào `ban-that/`.**
 - Khôi phục: kiểm tra file trước, hiện tóm tắt để xác nhận. File hỏng hoặc sai định dạng thì từ chối và không đụng tới dữ liệu đang có.
-- Không bao giờ commit thẻ, ảnh hay file backup vào repo (repo công khai).
+- Không bao giờ commit thẻ, ảnh, file backup hay thông tin riêng về người dùng vào repo (repo công khai). `npm run phat-hanh` chặn các chữ trong `tu-rieng-tu.local.txt`.
 - App không bao giờ tự tải lại khi người dùng đang ôn.
 
 ## Cách viết code

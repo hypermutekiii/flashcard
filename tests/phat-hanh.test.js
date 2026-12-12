@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  readAppVersion, setAppVersion, bumpPatch, findPrivateFiles, parseNulList,
+  readAppVersion, setAppVersion, bumpPatch, findPrivateFiles, parseNulList, parseWordList, findPrivateWords, parseCatFile,
 } from '../tools/phat-hanh-core.mjs';
 
 test('bumpPatch: tăng số vá', () => {
@@ -99,4 +99,42 @@ test('parseNulList: tách theo NUL, bỏ NUL cuối và mục rỗng', () => {
   assert.deepEqual(parseNulList('a.js\0b/c.csv\0'), ['a.js', 'b/c.csv']);
   assert.deepEqual(parseNulList('a\0\0b'), ['a', 'b']);
   assert.deepEqual(parseNulList(''), []);
+});
+
+// Các chữ dưới đây là chữ bịa. Danh sách thật nằm ở tu-rieng-tu.local.txt, không bao giờ viết vào repo.
+test('parseWordList: mỗi dòng một chữ, bỏ dòng trống và dòng ghi chú #', () => {
+  assert.deepEqual(parseWordList('# ghi chú\r\n  Trường Thử \r\n\r\nMAYTHU\nX:/Nha\n'), ['Trường Thử', 'MAYTHU', 'X:/Nha']);
+  assert.deepEqual(parseWordList('# chỉ có ghi chú\n\n'), []);
+});
+
+test('findPrivateWords: so nguyên chữ, không phân biệt hoa thường, tính cả chữ tách dấu và xuống dòng giữa chữ', () => {
+  const words = ['Trường Thử', 'MAYTHU', 'X:/Nha'];
+  assert.deepEqual(findPrivateWords('học ở TRƯỜNG THỬ.', words), ['Trường Thử']);
+  assert.deepEqual(findPrivateWords('học ở trường thử.'.normalize('NFD'), words), ['Trường Thử']);
+  assert.deepEqual(findPrivateWords('học ở trường\n  thử', words), ['Trường Thử']);
+  assert.deepEqual(findPrivateWords('www.maythu.vn và ten_maythu_1', words), ['MAYTHU']);
+  assert.deepEqual(findPrivateWords('maythuat, amaythu, trường thửa', words), [], 'nằm trong chữ dài hơn thì không tính');
+  assert.deepEqual(findPrivateWords('', words), []);
+});
+
+test('findPrivateWords: đường dẫn viết bằng \\, \\\\ hay / đều bắt được', () => {
+  const g = String.fromCharCode(92);
+  for (const p of ['x:/nha/a', `X:${g}Nha${g}a`, `X:${g}${g}Nha${g}${g}a`]) assert.deepEqual(findPrivateWords(p, ['X:/Nha']), ['X:/Nha'], p);
+  assert.deepEqual(findPrivateWords('x:/nha', [`X:${g}Nha`]), [`X:${g}Nha`], 'danh sách viết bằng \\ cũng được');
+});
+
+test('parseCatFile: đọc đầu ra git cat-file --batch, nội dung có xuống dòng và chữ có dấu', () => {
+  const than = Buffer.from('dòng 1\ndòng 2\n', 'utf8');
+  const out = Buffer.concat([Buffer.from(`aa blob ${than.length}\n`), than, Buffer.from('\nbb commit 0\n\n')]);
+  assert.deepEqual(parseCatFile(out).map((o) => [o.oid, o.type, o.content.toString('utf8')]), [['aa', 'blob', 'dòng 1\ndòng 2\n'], ['bb', 'commit', '']]);
+  assert.throws(() => parseCatFile(Buffer.from('cc missing\n')), /cc/);
+});
+
+test('file thông tin riêng (.local.md, .local.txt) không được nằm trong repo', () => {
+  const rieng = ['CLAUDE.local.md', 'tu-rieng-tu.local.txt', 'docs/ghi-chu.local.md'];
+  assert.deepEqual(findPrivateFiles([...rieng, 'CLAUDE.md']), rieng);
+  const r = spawnSync('git', ['check-ignore', '--no-index', '--stdin'], {
+    cwd: fileURLToPath(new URL('..', import.meta.url)), input: [...rieng, 'CLAUDE.md'].join('\n'), encoding: 'utf8',
+  });
+  assert.deepEqual(r.stdout.trim().split('\n').filter(Boolean), rieng);
 });

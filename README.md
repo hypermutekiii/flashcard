@@ -28,7 +28,7 @@ npm run phat-hanh
 
 Lệnh chạy ở nhánh `main` và tự làm lần lượt:
 
-1. kiểm tra repo đã sẵn sàng: đúng nhánh, không còn gì chưa commit, không có dữ liệu cá nhân;
+1. kiểm tra repo đã sẵn sàng: đúng nhánh, không còn gì chưa commit, không có dữ liệu cá nhân hay chữ riêng tư;
 2. tăng số phiên bản ở cả `js/version.js` và `sw.js` (không cần tự sửa);
 3. chạy **cả hai bộ test**, `npm test` rồi `npm run test:browser`, mất khoảng 10 giây;
 4. đạt hết mới commit "Phát hành phiên bản X.Y.Z" rồi push.
@@ -56,6 +56,8 @@ Nếu lệnh dừng, nó nói rõ lý do và trả mọi thứ về như trướ
 - **"Repo có file có thể là dữ liệu cá nhân"**: có thẻ, ảnh, `.csv` hay file backup trong git. Lệnh ghi rõ từng file và nói nó "đang có trong repo" hay "chỉ nằm trong commit cũ chưa đẩy lên".
   - File chưa từng `git add` thì lệnh không báo gì; chỉ cần đừng thêm nó vào git.
   - File đã nằm trong một commit chưa đẩy lên (kể cả khi sau đó đã xóa, hoặc đã `git rm --cached`): **đừng tự sửa lịch sử git và đừng push**. Hãy nhờ Claude gỡ file khỏi các commit chưa đẩy.
+- **"Repo có chữ riêng tư"**: một file, tên file hoặc message của commit có chữ nằm trong danh sách `tu-rieng-tu.local.txt`. Chữ "đang có trong repo" thì sửa file rồi commit; nhưng commit cũ vẫn còn chữ đó, nên cũng **đừng push**, hãy nhờ Claude gỡ khỏi các commit chưa đẩy.
+- **"Chưa có danh sách chữ riêng tư"**: tạo file `tu-rieng-tu.local.txt` ở thư mục gốc, mỗi dòng một chữ không được lên GitHub (ví dụ tên trường, tên máy, đường dẫn thư mục cá nhân). Git bỏ qua file này nên máy mới phải tạo lại. Lệnh không đọc được chữ nằm trong ảnh.
 - **"js/version.js ghi ... nhưng sw.js ghi ..."** hoặc **"Tìm thấy ... chỗ khai báo APP_VERSION"**: số phiên bản đã bị sửa tay. Sửa cho mỗi file có đúng một số và hai số bằng nhau.
 - **"Có ... test hỏng trong ..."**: sửa lỗi ở các test được liệt kê.
 - **"Không chạy được ..."**: bộ test chưa chạy được, lý do ghi ngay sau đó. Hay gặp nhất: cổng 8081 đang bận vì cửa sổ khác cũng đang chạy test, hoặc không tìm thấy Edge.
