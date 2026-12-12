@@ -1,39 +1,35 @@
 # Tiến độ chặng 1
 
-Cập nhật: 12/12/2026, đang ở đợt sửa cuối sau review toàn nhánh (tạm dừng vì sắp hết lượt). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 12/12/2026, code chặng 1 đã xong, đã review lại và diễn tập; đang dừng ở Mốc 3. File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
 - Task 1–30 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 254 đạt, `npm run test:browser` 82 đạt (cả hai ở `fcb7943`).
+- Test: `npm test` 264 đạt, `npm run test:browser` 118 đạt (cả hai ở `4a5fa9d`).
 - **Sửa cỡ công thức (yêu cầu sau Mốc 2): đã làm xong** ở `6b446df`. Ô chỉ có một công thức `$...$` hiện như `$$...$$` (`render.js`, có test). Mẫu lệnh AI đã đổi: `$$` cho công thức đứng riêng, `$` cho công thức giữa câu. Ảnh 08 đã chụp lại, có thêm 08b (`27100f2`). Công thức trong dòng giữ cỡ của KaTeX (F51). Chủ dự án xem ảnh 08b để quyết có cần phóng thêm không.
 - Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 và chụp lại ảnh 08, rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
 ## 2. Bước tiếp theo
 
-Review toàn nhánh đã xong (kết luận: gộp được sau khi sửa). Đợt sửa cuối bắt đầu từ `04401c9` (design.md sửa trước).
+**Đang dừng ở Mốc 3, chờ chủ dự án tạo repo trên GitHub.** Chưa đẩy gì lên.
 
-**4 lỗi quan trọng: code đã sửa và commit cả 4, chưa review lại, chưa diễn tập lại.**
+Review toàn nhánh, đợt sửa cuối, review lại và diễn tập đều đã xong:
 
-| Lỗi | Trạng thái | Commit |
-|---|---|---|
-| C1. Backup ghi đè bản mới nhất của máy khác mà không giữ bản sao | đã sửa | `76d23d3` |
-| I1. Dán ảnh rồi Ctrl+Enter ngay thì thẻ mất ảnh | đã sửa | `262580b` |
-| I3. Đóng cửa sổ lúc đang gõ dở thì mất chữ, không hỏi | đã sửa | `262580b` |
-| I2. Service worker có thể lưu trộn hai phiên bản | đã sửa | `7b7684a` |
+| Việc | Kết quả |
+|---|---|
+| 4 lỗi quan trọng (C1 backup ghi đè bản của máy khác; I1 mất ảnh vừa dán; I2 trộn hai phiên bản; I3 đóng cửa sổ mất chữ) | đã sửa: `76d23d3`, `262580b`, `7b7684a` |
+| Khoảng 20 lỗi nhỏ của đợt này | đã sửa hết: `1a62a5d` khởi động, `d6aa1f5` nhập CSV, `db1fe0f` ôn tập, `bfb9742` khôi phục, `4a5fa9d` phần còn lại |
+| Review lại (opus, `0c5946f..4a5fa9d`, gồm cả lệnh `phat-hanh`) | mọi mục đã hết lỗi; không có lỗi mới mức nghiêm trọng hay quan trọng; 1 lỗi nhỏ để lại (mục 7, "Soạn thẻ") |
+| Diễn tập trên GitHub Pages giả, bản `4a5fa9d` | 24/24, 5/5 (lịch tự backup), 5/5 (đúng 4 lỗi trên; code cũ hỏng cả 5) |
 
-<!-- LOI-NHO -->
-**Khoảng 20 lỗi nhỏ (phần B của `final-fix-brief.md`): đang làm.** Nhóm nào xong thì có commit riêng sau `7b7684a` (xem `git log 7b7684a..HEAD`); nhóm chưa có commit là chưa xong.
-<!-- /LOI-NHO -->
+**Các bước của Mốc 3** (chi tiết: cuối `docs/plan-chang-1.md`):
 
-**Các bước còn lại, theo đúng thứ tự:**
-
-1. Làm nốt lỗi nhỏ còn dở (nếu có) theo phần B của `.superpowers/sdd/plan-chang-1/final-fix-brief.md`, rồi chạy cả `npm test` và `npm run test:browser`.
-2. **Review lại đúng một lượt**, phạm vi `0c5946f..HEAD` (gồm cả lệnh `phat-hanh` và đợt sửa này). Danh sách lỗi: `final-review.md` cùng thư mục. Không có đợt sửa thứ hai.
-3. **Diễn tập toàn bộ** trên GitHub Pages giả: dựng lại bằng `chuan-bi.sh`, rồi chạy `dien-tap.mjs` (24 mục), `dien-tap-2.mjs` (5 mục), `dien-tap-3.mjs` (5 mục, đúng 4 lỗi trên; trên code cũ cả 5 đều báo lỗi). Các file này nằm ở thư mục nháp `scratchpad/moc3`, có thể bị Windows dọn mất; khi đó phải viết lại.
-4. **Dừng ở Mốc 3** cho chủ dự án thử (bước 1–6 trong kế hoạch).
-5. **Đưa lên GitHub** bằng `npm run phat-hanh` (bản đầu là `1.0.1`), sau khi chủ dự án tạo repo. Trước khi đẩy, báo cho họ biết những gì thành công khai: trường, ngành, năm học trong CLAUDE.md và design.md; đường dẫn máy có mã tài khoản trong các commit cũ của file này.
+1. Chủ dự án tạo repo `flashcard` (Public, không đánh dấu thêm gì) ở https://github.com/new. Đã báo họ: trường, ngành, năm học trong CLAUDE.md và design.md sẽ công khai; các commit cũ của file này có một đường dẫn trên máy chứa mã tài khoản (không phải mật khẩu).
+2. Claude: `git remote add origin https://github.com/hypermutekiii/flashcard.git`, `git checkout main`, `git merge --ff-only chang-1`, `npm run phat-hanh` (ra `1.0.1`). Không bao giờ `--force`.
+3. Chủ dự án bật Pages, cài app, thử theo danh sách không quá 12 dòng.
+4. Sửa lỗi họ báo, `npm run phat-hanh` (ra `1.0.2`), họ thử nút "Cập nhật". Chờ tới 10 phút; không bao giờ khuyên xóa dữ liệu trang.
+5. Ghi file này, commit `Xong chặng 1`.
 
 Ghi chú cho Mốc 3:
    - Ở Mốc 3, chủ dự án thử tay Task 25 với thư mục Google Drive thật (5 bước ở `docs/kiem-thu/chang-1.md`). Lịch chạy backup (2 phút sau thay đổi, khi ẩn app, lúc mở app) chưa có test tự động, chỉ thử tay. Xem mục 5.4 (ghi chú cho từng task sau).
@@ -80,6 +76,7 @@ Ghi chú cho Mốc 3:
 | — | Chủ dự án yêu cầu: không phải tự nhớ tăng số phiên bản. Sửa design.md 6.6 và CLAUDE.md: đưa lên GitHub chỉ bằng `npm run phat-hanh` | `bba6e9a` |
 | 30 | `README.md`, `.nojekyll`, gộp `docs/kiem-thu/chang-1.md` theo 3 mốc; lệnh `npm run phat-hanh` (`tools/phat-hanh.mjs`, hàm thuần ở `tools/phat-hanh-core.mjs`): kiểm nhánh `main`, cây sạch, remote, dữ liệu cá nhân; tăng số vá ở cả hai file; `npm test`; commit; push; push lỗi thì gỡ commit. Sửa 1 vòng: đọc đúng tên file có dấu tiếng Việt, kiểm cả các commit sắp đẩy lên (design 6.6 sửa trước) | `0ea7821`, `b21004d`, `4113231`, `397451c` |
 | — | Chủ dự án yêu cầu: `npm run phat-hanh` chạy **cả** `npm test` và `npm run test:browser`; một bộ hỏng là dừng hẳn (không commit, không push, hai file phiên bản về số cũ) và kể rõ tên test hỏng (`tools/test-output.mjs`, có test). Tính là hỏng cả khi bộ test không chạy được hoặc chạy 0 test. Ctrl+C hay đóng cửa sổ giữa chừng cũng trả hai file về. Claude thêm: chặn file mới của app quên `git add`. Đã thử 19 tình huống trong repo vứt đi; phần này nằm trong lượt review lại cuối cùng | `3f73700`, `fcb7943` |
+| — | Đợt sửa cuối sau review toàn nhánh: 4 lỗi quan trọng và khoảng 20 lỗi nhỏ (design 6.6, 9.3, 9.7 sửa trước) | `04401c9`, `76d23d3`, `262580b`, `7b7684a`, `1a62a5d`, `d6aa1f5`, `db1fe0f`, `bfb9742`, `4a5fa9d` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -227,16 +224,20 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 ## 6. Ruling nhỏ khác
 
+- **Lệnh `phat-hanh`:** bộ test đầu hỏng thì không chạy bộ sau (phải sửa rồi chạy lại mới thấy lỗi của bộ sau). Chạy 0 test cũng tính là hỏng. File mới trong `js/`, `css/`, `lib/`, `icons/` chưa `git add` thì chặn phát hành.
+- **Hộp "Dữ liệu đã chuyển sang máy khác"** có 3 lối: khôi phục từ backup này, dùng dữ liệu của máy này, hoặc không làm gì.
+- **Cài đặt sai giới hạn trong file backup:** dùng mặc định cho riêng cài đặt đó và cảnh báo, không từ chối cả file.
+- **Service worker** chỉ đối chiếu `js/version.js`, không kiểm mã từng file. Không dùng `?v=` vì máy chủ của GitHub bỏ qua nó.
+- **Ảnh lỗi thì không lưu thẻ:** người dùng bỏ ảnh đi rồi lưu lại.
 - Làm thẳng trên nhánh `chang-1` trong thư mục dự án (không dùng worktree), để `npm start` luôn chạy đúng bản đang làm.
 - Không thêm `.gitattributes`. Test Task 23 đã đổi `\r\n` thành `\n` trước khi so.
 - Dòng `Co-Authored-By` của commit Task 15 ghi Haiku 5.5, đúng mô hình đã làm. Không sửa lịch sử.
 
-## 7. Lỗi nhỏ còn tồn đọng (để review cuối xử lý)
+## 7. Lỗi nhỏ còn tồn đọng
 
-Danh sách này ghi trước review toàn nhánh. Review đã phân loại: 1 mục phải sửa và 16 mục nên sửa nằm trong đợt sửa cuối (mục 2); các mục còn lại được phép để nguyên. Danh sách sẽ được dọn lại sau khi đợt sửa được review.
+Review toàn nhánh đã xem hết danh sách này và cho phép để nguyên. Những mục đã sửa trong đợt sửa cuối không còn ở đây.
 
 - **Router và màn hình:**
-  - Router không gọi `unmount` khi `mount` ném lỗi. Màn ôn còn đường lỗi ở lần vẽ đầu làm `isReviewing` kẹt `true`.
   - Điều hướng nhanh lúc đang tải có thể để lại thanh điều hướng của màn trước.
   - `beforeLeave` thừa một mục lịch sử.
   - Mount cũ có thể chèn DOM sau khi đã chuyển màn hình.
@@ -245,7 +246,6 @@ Danh sách này ghi trước review toàn nhánh. Review đã phân loại: 1 m�
   - Enter ở màn tóm tắt không bị khóa khi đang ghi hoàn tác.
   - `unmount` không đóng bảng sửa thẻ đang mở.
   - Focus có thể kẹt ở nút Sửa/Hoàn tác trên thanh điều hướng.
-  - Không cuộn về đầu giữa các thẻ.
   - Vài giá trị CSS lệch thang khoảng cách.
   - Chưa có test cho `beforeCancel`.
   - `review.js` dài 431 dòng.
@@ -256,14 +256,10 @@ Danh sách này ghi trước review toàn nhánh. Review đã phân loại: 1 m�
   - Selector `kbd` khai báo toàn cục trong `editor.css`.
   - Chữ gõ trong lúc lưu bị coi là "đã lưu", nên rời đi không bị hỏi.
   - Chặn mọi thao tác thả, kể cả kéo-thả chữ thường.
-  - Lỗi đọc thẻ lúc lưu không có thông báo.
-- **Nhập CSV (Task 22)**, bốn mục đầu nên sửa trước:
-  - `undoImport(undefined)` khớp mọi ghi chú tạo bằng tay (chúng không có `importId`), có thể xóa hết thẻ chưa ôn. Cần chặn mã rỗng và có test.
-  - Dán rồi bấm Ctrl+Enter trong vòng 300 ms thì dùng kết quả phân tích cũ (có thể không làm gì).
-  - Chọn file lỗi (không phải UTF-8) vẫn giữ tên file, xem trước và nút "Nhập N thẻ" của nội dung cũ; Ctrl+Enter nhập nội dung cũ.
-  - Ctrl+Enter khi màn hình đang báo lỗi tải ("Thử lại") gây lỗi JS.
+  - Bấm Ctrl+Enter lúc ảnh còn đang xử lý, rồi Esc và để nguyên hộp "Bỏ thay đổi chưa lưu?": thẻ vẫn lưu đúng ở phía sau, nhưng hộp vẫn nói chữ sẽ mất. Không mất dữ liệu.
+- **Nhập CSV (Task 22):**
   - Rời màn hình khi đang nhập thì không có thông báo đã nhập; hoàn tác xong mà tải lại lỗi thì nút hoàn tác bật lại sai; không kiểm lại thư mục mặc định còn tồn tại.
-  - Test còn thiếu: không ghi đè bản ghi đã có, lịch sử ôn còn nguyên sau hoàn tác, thư mục mới dưới cha có sẵn; có `ok(true)` vô nghĩa.
+  - Test còn thiếu: không ghi đè bản ghi đã có, lịch sử ôn còn nguyên sau hoàn tác, thư mục mới dưới cha có sẵn.
   - CSS: ô dán 15 px; khoảng đệm 2 px lệch thang; class `.chip`, `.prow` không có tiền tố; dòng trùng mờ 0,7 giảm tương phản. Lấy nhãn nút bằng `firstChild.nextSibling` dễ gãy. Xem trước vẽ lại mọi dòng mỗi lần dừng gõ. Sau hoàn tác ở chế độ "Chọn file" focus rơi mất; Esc không chạy khi focus ở ô chọn.
 - **Danh sách thẻ:**
   - Xóa thư mục lỗi vẫn rời màn hình.
@@ -273,13 +269,13 @@ Danh sách này ghi trước review toàn nhánh. Review đã phân loại: 1 m�
   - Hẹn giờ thử lại ghi đè mà không `clearTimeout`.
   - Lần tải sau mà lỗi thì vẫn giữ số cũ.
 - **Logic thuần:**
-  - Cài thành app (Task 29): vùng an toàn của icon maskable tính theo hình tròn 40% (góc thẻ bị cắt khi mặt nạ tròn), thẻ sau xanh nhạt thay vì trắng; nút "Cập nhật" chép lại style nút chính, cao 40 px (< 44 px), không có trạng thái "đang cập nhật"; `?sw=0` cũng được coi như `?sw=1`; câu báo "dữ liệu mới hơn app" nên bảo "đóng mọi cửa sổ app rồi mở lại" (quan trọng ở chặng 2); màu chép tay vào `index.html`, manifest, `make-icons.mjs`; chưa có test cho các hàm xử lý của service worker; `start()` lỗi thì không đăng ký service worker; `role="status"` đặt sai chỗ; mục thử bước 3 nên bảo tải lại thêm một lần; ghi chú "không bao giờ đổi" cho tin `SKIP_WAITING`.
+  - Cài thành app (Task 29): thẻ sau trong icon xanh nhạt thay vì trắng; nút "Cập nhật" chép lại style nút chính, cao 40 px (< 44 px), không có trạng thái "đang cập nhật"; `?sw=0` cũng được coi như `?sw=1`; màu chép tay vào `index.html`, manifest, `make-icons.mjs`; `role="status"` đặt sai chỗ.
   - Cài đặt (Task 28): `css/settings.css` viết cứng `#fff`, bóng, 150 ms, px thay vì biến trong `tokens.css`; bấm nhanh công tắc "Xáo trộn nhẹ" có thể chạy đua (khôi phục bằng `!on`); xin lưu trữ bền vững bị từ chối thì không báo gì; chưa có test cho `checkSetting`, `settingsField`, `toggle`; một dòng `if (!alive)` thừa; câu "Không đọc được cài đặt" hiện hai lần (khung và thông báo nhỏ).
-  - Máy chính và lần đầu (Task 27): **ưu tiên:** hộp gõ `GHI ĐÈ` so từng mã ký tự, bộ gõ Unikey kiểu "Unicode tổ hợp" sẽ không bao giờ bật được nút Xác nhận (nên so sau `normalize('NFC')`, `dialog.js`); bấm hai lần nút "Chọn thư mục backup" ở bảng lần đầu có thể mở hai hộp chọn; "Xử lý…" dựa vào loại lỗi cũ thay vì đọc lại thư mục; test chưa kiểm cổng đồng ý ở giao diện; `first-run.js` chép lại vài hàm nhỏ của `dialog.js`.
-  - Xuất và khôi phục (Task 26): khôi phục không chờ lần backup tự động đang chạy (cửa sổ hẹp, không mất dữ liệu); `applyTheme`/`showToast`/`navigate` nằm chung `try` với `replaceAllData` (nếu chúng lỗi sau khi đã ghi thì báo sai "không bị đụng tới"); không chặn điều hướng khi đang khôi phục; tải file dự phòng không xác nhận được người dùng đã lưu; xuất cực lớn (~350 MB ảnh) chạm giới hạn chuỗi (thất bại an toàn); `khong-ro` hiện thô; lịch sử còn hiện file 0 byte; chữ cảnh báo 15 px, nút đang bận mờ, không chuyển focus, thiếu `scope="col"`; thiếu test cho bước lưu trước khi khôi phục; `placeholder` thừa trong `screens/index.js`.
-  - Backup tự động (Task 25): sự kiện `visibilitychange` không bắt lỗi (DB đóng thì báo lỗi trên console); hàng đợi `queued` không có nhánh lỗi; chép `moi-nhat.json` khi ghi đè dùng `readText`/`writeText` (mất BOM, nên dùng blob); `removeFile` nhận cả tên `truoc-…` trong `lich-su/` (chỉ dựa vào `planHistoryPrune`); ảnh không có blob bị bỏ qua lặng lẽ; bấm nút ở dòng trạng thái mà lỗi thì không có thông báo; vài chú thích sai; test chưa ghim câu báo lỗi, test ghi đè một lần có thể bỏ qua khi đổi phút, OPFS còn rác sau test cuối, lịch chạy chưa có test; giao diện: chữ gợi ý 15 px, nút 40 px (< 44 px), `role="status"` trên cả dòng.
+  - Máy chính và lần đầu (Task 27): bấm hai lần nút "Chọn thư mục backup" ở bảng lần đầu có thể mở hai hộp chọn; "Xử lý…" dựa vào loại lỗi cũ thay vì đọc lại thư mục; `first-run.js` chép lại vài hàm nhỏ của `dialog.js`.
+  - Xuất và khôi phục (Task 26): khôi phục không chờ lần backup tự động đang chạy (cửa sổ hẹp, không mất dữ liệu); không chặn điều hướng khi đang khôi phục; xuất cực lớn (~350 MB ảnh) chạm giới hạn chuỗi (thất bại an toàn); `khong-ro` hiện thô; lịch sử còn hiện file 0 byte; chữ cảnh báo 15 px, nút đang bận mờ, không chuyển focus, thiếu `scope="col"`;
+  - Backup tự động (Task 25): sự kiện `visibilitychange` không bắt lỗi (DB đóng thì báo lỗi trên console); khe nhỏ khi đổi máy chính: máy kia đã ghi `moi-nhat.json` nhưng `thong-tin.json` chưa kịp đổi (hoặc Drive mới đồng bộ một file) thì máy này ghi đè mà không giữ bản sao; máy kia vẫn còn dữ liệu và sẽ ghi lại; muốn bịt thì sửa design 9.7 trước (so `exportedAt` với `lastBackupAt`); chép `moi-nhat.json` khi ghi đè dùng `readText`/`writeText` (mất BOM, nên dùng blob); `removeFile` nhận cả tên `truoc-…` trong `lich-su/` (chỉ dựa vào `planHistoryPrune`); ảnh không có blob bị bỏ qua lặng lẽ; bấm nút ở dòng trạng thái mà lỗi thì không có thông báo; vài chú thích sai; test chưa ghim câu báo lỗi, test ghi đè một lần có thể bỏ qua khi đổi phút, OPFS còn rác sau test cuối, lịch chạy chưa có test; giao diện: chữ gợi ý 15 px, nút 40 px (< 44 px), `role="status"` trên cả dòng.
   - Quy tắc backup (Task 24): `lastSuccessAt` hỏng thì báo "ok · NaN ngày trước" và không đòi backup lúc mở (nên coi như chưa backup lần nào); `lastError` không có `message` ra "Backup lỗi: undefined"; đường dẫn trần `ban-thu` vẫn qua `assertCanWrite` (nên đòi có tên file); test chưa ghim câu báo lỗi và chưa thử đúng biên 24 giờ, 7 ngày.
-  - Định dạng backup (Task 23): `counts`, `settings` chỉ kiểm khác `null` (nên kiểm là object; `settings: 'abc'` sẽ thành khóa "0","1","2"); bước kiểm tra cấu trúc chạy trên file chưa nâng cấp, khi có schema v2 phải nâng cấp trước; test cứng `schemaVersion: 2` (nên dùng `SCHEMA_VERSION + 1`); `file: null` không bị cảnh báo thiếu dữ liệu; còn thiếu vài test biên.
+  - Định dạng backup (Task 23): bước kiểm tra cấu trúc chạy trên file chưa nâng cấp, khi có schema v2 phải nâng cấp trước; test cứng `schemaVersion: 2` (nên dùng `SCHEMA_VERSION + 1`); `file: null` không bị cảnh báo thiếu dữ liệu; còn thiếu vài test biên.
   - Nhập CSV (Task 21): số thứ tự dòng (`index`) đếm sau khi bỏ dòng trống nên có thể lệch số dòng trong file; còn thiếu vài test biên (file chỉ có tiêu đề, trùng ở thư mục chưa có, thời điểm tạo của thẻ).
   - CSV (Task 20): `detectDelimiter` đảo trạng thái ngoặc kép ở mọi dấu `"` (đúng với `""` chỉ do trùng hợp); `parseCsv` nhận `"a"b` thành `ab`, không báo lỗi.
   - `formatInterval(NaN)` ra "NaN năm".
