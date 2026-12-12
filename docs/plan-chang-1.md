@@ -2228,7 +2228,7 @@ Các bước của `runBackup` (mục 9.7), gọi `sub = env.backupSubfolder`:
 - [ ] **Bước 1: Viết `README.md`** (tiếng Việt, ngắn, cho người dùng đọc lại sau này):
   - App này là gì; địa chỉ dùng thật `https://hypermutekiii.github.io/flashcard/`; cách cài thành app trong Edge.
   - Chạy trên máy để sửa app: cần Node 26 và Edge; `npm start` (bản thử ở `http://localhost:8080`), `npm test`, `npm run test:browser`.
-  - Đưa bản mới lên: chỉ dùng `npm run phat-hanh` (tự tăng số vá ở cả `js/version.js` và `sw.js`, chạy `npm test`, commit, push; design.md 6.6). Không push tay. *(Sửa theo yêu cầu của chủ dự án sau Task 29.)*
+  - Đưa bản mới lên: chỉ dùng `npm run phat-hanh` (tự tăng số vá ở cả `js/version.js` và `sw.js`, chạy cả `npm test` và `npm run test:browser`, commit, push; một bộ test hỏng là dừng; design.md 6.6). Không push tay. *(Sửa theo yêu cầu của chủ dự án sau Task 29.)*
   - Đổi máy: đúng 5 bước ở mục 9.8.
   - Cảnh báo: khi gỡ app khỏi Edge, **đừng** chọn xóa dữ liệu; không bật "xóa cookie và dữ liệu trang khi đóng Edge"; thẻ thật chỉ nằm ở bản GitHub Pages, bản localhost là bản thử.
   - Repo không chứa thẻ, ảnh hay file backup; thư viện và giấy phép xem `lib/README.md`.

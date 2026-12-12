@@ -275,11 +275,11 @@ flashcard/
 - Trên localhost, mặc định **không** đăng ký service worker, để code mới luôn được nạp. Thêm `?sw=1` vào cuối địa chỉ để thử chế độ offline. *(Claude chọn)*
 - `APP_VERSION` (ví dụ `1.0.0`) hiện trong Cài đặt và tăng mỗi lần đưa lên GitHub Pages. Nó khác `SCHEMA_VERSION` (mục 7.2). Số này nằm ở hai chỗ: `js/version.js` và `sw.js` (trình duyệt chỉ biết có bản mới khi chính file `sw.js` đổi). `npm test` có test kiểm tra hai chỗ luôn bằng nhau.
 - **Đưa lên GitHub chỉ bằng một lệnh: `npm run phat-hanh`**, không bao giờ push tay. *(Chủ dự án yêu cầu: không phải tự nhớ tăng số phiên bản.)* Lệnh chạy trên nhánh `main` và làm lần lượt:
-  1. kiểm tra đang ở nhánh `main`, không còn thay đổi chưa commit, và đã có remote `origin`;
+  1. kiểm tra đang ở nhánh `main`, không còn thay đổi chưa commit, và đã có remote `origin`. File mới trong `js/`, `css/`, `lib/`, `icons/` mà quên thêm vào git cũng tính là chưa commit: trên máy app vẫn chạy, nhưng bản trên GitHub sẽ thiếu file. *(Claude chọn)*
   2. kiểm tra repo không chứa thẻ, ảnh của thẻ (`.webp`), file `.csv`, `.apkg` hay file backup (repo công khai; cùng mẫu kiểm tra ở Task 30 của kế hoạch chặng 1). Kiểm cả file đang có lẫn mọi file nằm trong các commit sắp đẩy lên (file đã xóa ở commit sau vẫn bị đẩy lên cùng commit cũ), và đọc đúng tên file có dấu tiếng Việt;
   3. tăng số vá của `APP_VERSION` ở cả `js/version.js` và `sw.js` (ví dụ `1.0.0` → `1.0.1`);
-  4. chạy `npm test`; hỏng thì trả hai file về số cũ và dừng;
-  5. commit "Phát hành phiên bản X.Y.Z";
+  4. chạy **cả hai bộ test**, lần lượt `npm test` rồi `npm run test:browser`. Chỉ cần một bộ có test hỏng, không chạy được hoặc không có test nào chạy là dừng hẳn: không commit, không push, trả hai file về số cũ, và ghi rõ bộ nào, test nào hỏng. *(Chủ dự án yêu cầu.)* Bấm Ctrl+C hay đóng cửa sổ giữa chừng thì hai file cũng về số cũ;
+  5. commit "Phát hành phiên bản X.Y.Z", chỉ gồm hai file phiên bản;
   6. push `main` lên GitHub, không bao giờ `--force`. Push lỗi thì gỡ commit vừa tạo, để máy trở về đúng như trước khi chạy lệnh.
 
   Bước nào lỗi thì dừng, báo bằng một câu tiếng Việt rõ ràng, và không làm các bước sau.
@@ -287,7 +287,7 @@ flashcard/
 ### 6.7 Máy chủ localhost
 
 - `tools/serve.mjs` là máy chủ file tĩnh tự viết bằng các module có sẵn của Node, không cài gói nào. Cổng 8080. Máy chủ trả đúng kiểu file (`.html`, `.js`, `.css`, `.json`, `.webmanifest`, `.woff2`, `.png`, `.svg`, `.webp`) và tắt bộ nhớ đệm.
-- `package.json` có `"type": "module"` và hai lệnh: `npm start` (chạy máy chủ) và `npm test` (`node --test`). Không có dependency.
+- `package.json` có `"type": "module"` và bốn lệnh: `npm start` (chạy máy chủ), `npm test` (`node --test`), `npm run test:browser` (test trong Edge, mục 17 điểm 28) và `npm run phat-hanh` (mục 6.6). Không có dependency.
 
 ### 6.8 Mỗi lúc chỉ một cửa sổ app
 
