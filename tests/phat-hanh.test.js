@@ -1,6 +1,8 @@
 // Test phần logic thuần của lệnh `npm run phat-hanh` (tools/phat-hanh-core.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   readAppVersion, setAppVersion, bumpPatch, findPrivateFiles, parseNulList,
 } from '../tools/phat-hanh-core.mjs';
@@ -66,6 +68,24 @@ test('findPrivateFiles: cho phép file thường và file mẫu của test', () 
     findPrivateFiles(['tests/fixtures/backup-v1.json', 'js/version.js', 'sw.js', 'icons/icon-192.png', 'README.md']),
     [],
   );
+});
+
+// Tên file app tự đặt trong thư mục backup (js/core/backup-policy.js). Chúng không có chữ "flashcard-backup",
+// nên chép một file ra ngoài ban-that/ rồi lỡ git add thì hai mẫu cũ không bắt được.
+const TEN_FILE_BACKUP = ['moi-nhat.json', 'thong-tin.json', '2026-10-05.json', 'truoc-khoi-phuc-2026-10-05-2015.json', 'truoc-ghi-de-2026-10-05-2015-2.json'];
+const FILE_BACKUP = TEN_FILE_BACKUP.flatMap((ten) => [ten, `docs/${ten}`, `tests/fixtures/${ten}`]);
+const FILE_THUONG = ['tests/fixtures/backup-v1.json', 'package.json', 'manifest.json', 'docs/ban-moi-nhat.json', 'docs/2026-10-05-ghi-chu.json'];
+
+test('findPrivateFiles: bắt file backup do app đặt tên, ở mọi thư mục', () => {
+  assert.deepEqual(findPrivateFiles([...FILE_BACKUP, ...FILE_THUONG]), FILE_BACKUP);
+});
+
+// Chỉ hỏi git về TÊN (check-ignore --no-index), không tạo file nào trong repo.
+test('.gitignore cũng chặn các file backup đó, và không chặn file mẫu của test', () => {
+  const r = spawnSync('git', ['check-ignore', '--no-index', '--stdin'], {
+    cwd: fileURLToPath(new URL('..', import.meta.url)), input: [...FILE_BACKUP, ...FILE_THUONG].join('\n'), encoding: 'utf8',
+  });
+  assert.deepEqual(r.stdout.trim().split('\n').filter(Boolean), FILE_BACKUP);
 });
 
 test('findPrivateFiles: bắt file có dấu tiếng Việt', () => {

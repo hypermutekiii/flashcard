@@ -186,4 +186,14 @@ Chỉ thử trên máy khi đã có repo GitHub (Mốc 3). Không bao giờ push
 1. Lần phát hành đầu: `git checkout main`, `git merge --ff-only chang-1`. Các lần sau cứ ở `main`.
 2. Chạy `npm run phat-hanh` khi đang còn file sửa chưa commit: lệnh từ chối bằng một câu tiếng Việt, không đổi gì.
 3. Commit hết, chạy lại: lệnh chạy cả `npm test` lẫn `npm run test:browser`, đạt hết mới báo "Đã phát hành phiên bản ..." kèm địa chỉ. (Một bộ hỏng thì lệnh dừng, ghi tên test hỏng, không đẩy gì lên.) `js/version.js` và `sw.js` cùng tăng số vá.
-4. Chờ 1-2 phút, mở app đã cài ở màn hình chính: hiện "Có bản mới · Cập nhật". Bấm "Cập nhật": Cài đặt ghi số phiên bản mới.
+4. Chờ vài phút, có khi tới 10 phút, mở app đã cài ở màn hình chính: hiện "Có bản mới · Cập nhật". Bấm "Cập nhật": Cài đặt ghi số phiên bản mới.
+
+### Đợt sửa cuối chặng 1: các chỗ nên thử lại
+
+Chạy `npm start`, dùng bản localhost với vài thẻ thử. (Chạy thêm `npm test` và `npm run test:browser`.)
+
+1. Soạn thẻ: dán một ảnh lớn rồi bấm Lưu ngay: thẻ lưu xong có đủ ảnh. Gõ dở một thẻ rồi đóng tab: Edge hỏi có muốn rời trang không.
+2. Ôn tập: bấm sửa thẻ, sửa thử rồi Hủy, sau đó bấm Space: thẻ lật ra chứ không mở lại bảng sửa. Đang cuộn ở cuối một thẻ dài mà sang thẻ mới: thẻ mới hiện từ đầu.
+3. Nhập CSV: dán nội dung rồi bấm Ctrl+Enter ngay: nhập đúng nội dung vừa dán. Một dòng có công thức viết sai (ví dụ `$\frac{1$`): phần xem trước cảnh báo dòng đó.
+4. Khôi phục khi chưa chọn thư mục backup: làm theo bước 6 của Task 26.
+5. Gõ `GHI ĐÈ` bằng bộ gõ đang dùng (Unikey, EVKey hoặc của Windows): nút Xác nhận bật.

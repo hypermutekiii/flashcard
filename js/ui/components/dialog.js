@@ -166,7 +166,8 @@ export function typedConfirmDialog({ title, message, phrase }) {
   const ok = actionButton('Xác nhận', { primary: true, danger: true });
   ok.disabled = true;
   const cancel = actionButton('Hủy');
-  const matches = () => input.value === phrase;
+  // Cùng một chữ có dấu có hai cách lưu (NFC: một ký tự; NFD: chữ và dấu tách rời) tùy bộ gõ; đưa về NFC rồi mới so.
+  const matches = () => input.value.normalize('NFC') === phrase.normalize('NFC');
   input.addEventListener('input', () => { ok.disabled = !matches(); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.isComposing && matches()) { e.preventDefault(); sheet.close(true); }

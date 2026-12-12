@@ -5,8 +5,15 @@
 const KHAI_BAO = /\bAPP_VERSION(\s*=\s*')(\d+\.\d+\.\d+)(')/g;
 const DANG_PHIEN_BAN = /^\d+\.\d+\.\d+$/;
 
-// Mẫu file dữ liệu cá nhân không được có trong repo công khai (cùng mẫu với Task 30).
-const MAU_RIENG_TU = /\.(csv|webp|apkg)$|flashcard-backup-|(^|\/)ban-th(at|u)\//i;
+// Mẫu file dữ liệu cá nhân không được có trong repo công khai (design 6.6; giữ khớp với .gitignore).
+// Dòng cuối là tên file app tự đặt trong thư mục backup (js/core/backup-policy.js), bắt ở mọi thư mục
+// vì file có thể bị chép ra ngoài ban-that/. File mẫu tests/fixtures/backup-v1.json vẫn được phép.
+const MAU_RIENG_TU = new RegExp([
+  /\.(csv|webp|apkg)$/,
+  /flashcard-backup-/,
+  /(^|\/)ban-th(at|u)\//,
+  /(^|\/)(moi-nhat|thong-tin|truoc-[^/]*|\d{4}-\d{2}-\d{2})\.json$/,
+].map((m) => m.source).join('|'), 'i');
 
 // Đọc số phiên bản. Phải có đúng một khai báo, nếu không thì báo lỗi.
 export function readAppVersion(source) {

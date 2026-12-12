@@ -5,7 +5,7 @@
 // document.execCommand('insertText') chèn chữ vào đúng chỗ phím thật chèn (con trỏ gõ của trang), nên dùng nó để thử.
 import { test } from './runner.js';
 import { equal, ok } from './assert.js';
-import { promptDialog } from '../../js/ui/components/dialog.js';
+import { promptDialog, typedConfirmDialog } from '../../js/ui/components/dialog.js';
 
 // Mở hộp nhập chữ từ một ô đang có focus, bấm Đồng ý, chờ hộp đóng hẳn.
 async function openAndSubmitPrompt() {
@@ -44,3 +44,25 @@ test('đóng hộp xong, con trỏ gõ ở đúng vị trí cũ trong ô', async
     field.remove();
   }
 });
+
+// Vài bộ gõ tiếng Việt (và chữ dán từ nơi khác) cho ra dạng NFD: dấu là ký tự riêng. Nhìn giống hệt nhau nhưng so === thì khác.
+for (const form of ['NFC', 'NFD']) {
+  test(`gõ đúng câu xác nhận ở dạng ${form}: nút Xác nhận bật và bấm được`, async () => {
+    const answer = typedConfirmDialog({ title: 'Ghi đè', message: 'Thử', phrase: 'GHI ĐÈ' });
+    const dialog = document.querySelector('dialog[open]');
+    try {
+      const input = dialog.querySelector('.sheet__input');
+      const ok1 = [...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Xác nhận');
+      input.value = 'GHI DE';
+      input.dispatchEvent(new Event('input'));
+      equal(ok1.disabled, true, 'thiếu dấu thì chưa được');
+      input.value = 'GHI ĐÈ'.normalize(form);
+      input.dispatchEvent(new Event('input'));
+      equal(ok1.disabled, false);
+      ok1.click();
+      equal(await answer, true);
+    } finally {
+      if (dialog.open) [...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Hủy').click();
+    }
+  });
+}

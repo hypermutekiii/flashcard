@@ -1,7 +1,8 @@
 // Tạo ba icon PNG cho app (cài thành app) mà không cần thư viện ngoài: tự ghi file PNG bằng node:zlib và CRC32 tự tính.
 // Chạy: node tools/make-icons.mjs  → icons/icon-192.png, icons/icon-512.png, icons/icon-maskable-512.png
 // Hình: nền màu nhấn (#0064dc, đúng --color-accent bản sáng), hai thẻ bo góc màu trắng xếp lệch nhau.
-// Bản maskable: Edge có thể cắt icon thành hình tròn/bo góc, nên hình chỉ nằm trong vùng an toàn 80% ở giữa.
+// Bản maskable: Edge có thể cắt icon thành hình tròn/bo góc, nên cả hình phải nằm trong vùng an toàn:
+// một hình TRÒN ở giữa, bán kính 40% cạnh icon (không phải hình vuông 80%).
 import { deflateSync } from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
@@ -53,7 +54,7 @@ function coverage(px, py, r) {
   return hit / 16;
 }
 
-// `safe` = cạnh vùng hình (tỉ lệ so với cả icon): 0.8 cho maskable, 0.62 cho bản thường (thoáng hơn, vẫn đọc rõ)
+// `safe` = cạnh vùng hình (tỉ lệ so với cả icon): 0.58 cho maskable, 0.62 cho bản thường (thoáng hơn, vẫn đọc rõ)
 function draw(size, safe) {
   const rgb = Buffer.alloc(size * size * 3);
   const box = size * safe, off = (size - box) / 2;
@@ -78,5 +79,5 @@ mkdirSync(new URL('../icons/', import.meta.url), { recursive: true });
 const out = (name, buf) => writeFileSync(new URL(`../icons/${name}`, import.meta.url), buf);
 out('icon-192.png', draw(192, 0.62));
 out('icon-512.png', draw(512, 0.62));
-out('icon-maskable-512.png', draw(512, 0.8 * 0.9)); // 72% < 80%: nằm gọn trong vùng an toàn
+out('icon-maskable-512.png', draw(512, 0.58)); // góc thẻ cách tâm khoảng 39% < 40%: nằm gọn trong vùng an toàn hình tròn
 console.log('Đã tạo 3 icon trong icons/');

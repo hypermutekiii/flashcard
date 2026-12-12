@@ -45,7 +45,7 @@ Sửa lỗi, commit phần sửa, rồi chạy lại lệnh.
 
 Lần phát hành đầu tiên, đưa `main` lên bằng nhánh chặng: `git checkout main`, rồi `git merge --ff-only chang-1`. Các lần sau cứ làm việc trên `main`.
 
-Sau khi phát hành, đợi 1-2 phút. App đã cài sẽ hiện "Có bản mới · Cập nhật" ở màn hình chính (không bao giờ hiện lúc đang ôn).
+Sau khi phát hành, đợi vài phút, có khi tới 10 phút. App đã cài sẽ hiện "Có bản mới · Cập nhật" ở màn hình chính (không bao giờ hiện lúc đang ôn).
 
 Nếu lệnh dừng, nó nói rõ lý do và trả mọi thứ về như trước khi chạy:
 

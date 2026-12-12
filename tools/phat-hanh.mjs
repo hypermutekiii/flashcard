@@ -166,4 +166,4 @@ if (push.status !== 0) {
 // 11. Xong.
 console.log(`\nĐã phát hành phiên bản ${moi}.`);
 console.log(`Địa chỉ: ${URL_PAGES}`);
-console.log('Sau 1-2 phút GitHub Pages cập nhật; app đã cài sẽ hiện "Có bản mới · Cập nhật" ở màn hình chính.');
+console.log('Sau vài phút, có khi tới 10 phút, GitHub Pages cập nhật; app đã cài sẽ hiện "Có bản mới · Cập nhật" ở màn hình chính.');
