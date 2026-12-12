@@ -8,6 +8,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { serveStatic } from './static-paths.mjs';
+import { formatBrowserResult } from './test-output.mjs';
 
 const PORT = 8081;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -125,10 +126,9 @@ async function main() {
     if (!result) {
       console.error(`Hết giờ sau ${TIMEOUT_MS / 1000} giây, test chưa xong.`);
     } else {
-      for (const t of result.log ?? []) console.log(t.ok ? `✔ ${t.name}` : `✖ ${t.name}: ${t.message}`);
-      if (!(result.log?.length)) for (const f of result.failed) console.log(`✖ ${f.name}: ${f.message}`);
-      console.log(`\nĐạt: ${result.passed}, hỏng: ${result.failed.length}`);
-      code = result.failed.length === 0 ? 0 : 1;
+      const { text, ok } = formatBrowserResult(result);
+      console.log(text);
+      code = ok ? 0 : 1;
     }
   } catch (err) {
     console.error(err.message);
@@ -140,4 +140,5 @@ async function main() {
   return code;
 }
 
-process.exitCode = await main();
+// Lỗi trước khi test kịp chạy (cổng bận...) cũng chỉ in một câu, để lệnh phát hành đọc lại được lý do.
+process.exitCode = await main().catch((err) => { console.error(err.message); return 1; });

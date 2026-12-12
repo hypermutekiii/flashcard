@@ -1,17 +1,21 @@
 // `npm run phat-hanh`: đưa bản mới lên GitHub bằng một lệnh (design.md 6.6).
 // Đây là CÁCH DUY NHẤT để push. Không bao giờ dùng --force.
-// Bước nào lỗi thì in đúng một câu tiếng Việt, thoát mã 1 và không làm tiếp.
-import { spawnSync } from 'node:child_process';
+// Bước nào lỗi thì nói rõ lý do bằng tiếng Việt, thoát mã 1 và không làm tiếp.
+import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readAppVersion, setAppVersion, bumpPatch, findPrivateFiles, parseNulList } from './phat-hanh-core.mjs';
+import { suiteProblem } from './test-output.mjs';
 
 // Thư mục gốc của repo (thư mục cha của tools/); mọi lệnh chạy ở đây.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE_PHIEN_BAN = path.join(ROOT, 'js', 'version.js');
 const FILE_SW = path.join(ROOT, 'sw.js');
 const URL_PAGES = 'https://hypermutekiii.github.io/flashcard/';
+
+// Phải đạt HẾT mới được commit và push. Chạy lần lượt, bộ nào có vấn đề thì dừng ngay ở đó.
+const BO_TEST = ['npm test', 'npm run test:browser'];
 
 // Chạy git không qua shell. Trả về { ok, out, err }.
 function git(...args) {
@@ -21,9 +25,40 @@ function git(...args) {
   return { ok: r.status === 0, out: opt.raw ? (r.stdout ?? '') : (r.stdout ?? '').trim(), err: (r.stderr ?? '').trim() };
 }
 
+// Nội dung ban đầu của hai file phiên bản, chỉ có trong lúc hai file đang mang số mới mà chưa commit.
+let canTraLai = null;
+
+// Dừng lệnh. Đang ở giữa chừng thì trả hai file về NGUYÊN VĂN ban đầu trước khi thoát.
 function dung(cauThongBao) {
+  if (canTraLai) {
+    try {
+      writeFileSync(FILE_PHIEN_BAN, canTraLai.phienBan);
+      writeFileSync(FILE_SW, canTraLai.sw);
+      cauThongBao += '\nChưa phát hành: không commit, không push, hai file phiên bản đã trả về số cũ.';
+    } catch (e) {
+      cauThongBao += `\nChưa phát hành: không commit, không push. Nhưng không trả lại được hai file phiên bản (${e.message}); hãy chạy: git checkout -- js/version.js sw.js`;
+    }
+  }
   console.error('\n' + cauThongBao);
   process.exit(1);
+}
+
+// Chạy một bộ test: in ra màn hình như bình thường, đồng thời giữ lại để đọc tên test hỏng.
+// Lệnh là chuỗi cố định trong BO_TEST, không ghép gì từ ngoài vào, nên dùng shell an toàn (npm trên Windows cần shell).
+function chayTest(lenh) {
+  return new Promise((xong) => {
+    const con = spawn(lenh, { cwd: ROOT, shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const stdout = [];
+    const stderr = [];
+    con.stdout.on('data', (d) => { process.stdout.write(d); stdout.push(d); });
+    con.stderr.on('data', (d) => { process.stderr.write(d); stderr.push(d); });
+    con.on('error', (e) => xong({ ok: false, stdout: '', stderr: e.message }));
+    con.on('close', (ma) => xong({
+      ok: ma === 0,
+      stdout: Buffer.concat(stdout).toString('utf8'),
+      stderr: Buffer.concat(stderr).toString('utf8'),
+    }));
+  });
 }
 
 // Đọc bằng utf8 không đổi gì, nên kiểu xuống dòng (CRLF/LF) của file được giữ nguyên.
@@ -31,15 +66,24 @@ const docFile = (p) => readFileSync(p, 'utf8');
 
 // 1. Phải đang ở nhánh main.
 const nhanh = git('rev-parse', '--abbrev-ref', 'HEAD');
-if (!nhanh.ok || nhanh.out !== 'main') {
-  dung(`Đang ở nhánh "${nhanh.out}", chưa phải nhánh main. Hãy chuyển sang main (git checkout main) rồi chạy lại.`);
+if (!nhanh.ok) dung(`Không đọc được nhánh git đang dùng (${nhanh.err || 'không chạy được lệnh git'}).`);
+if (nhanh.out !== 'main') {
+  dung(`Đang ở nhánh "${nhanh.out}", chưa phải nhánh main. Hãy gộp nhánh này vào main trước (xem README, mục "Đưa bản mới lên") rồi chạy lại.`);
 }
 
-// 2. Không còn thay đổi chưa commit ở file đang theo dõi (file mới chưa add thì bỏ qua,
-//    vì lệnh này chỉ add đúng hai file phiên bản).
+// 2. Không còn thay đổi chưa commit ở file đang theo dõi.
 const trangThai = git('status', '--porcelain', '--untracked-files=no');
-if (!trangThai.ok || trangThai.out !== '') {
+if (!trangThai.ok) dung(`Không đọc được trạng thái của git (${trangThai.err}).`);
+if (trangThai.out !== '') {
   dung('Còn thay đổi chưa commit. Hãy commit (hoặc bỏ) các thay đổi đó rồi chạy lại.');
+}
+//    File mới của app mà quên thêm vào git: trên máy app vẫn chạy và test vẫn đạt, nhưng bản trên GitHub sẽ thiếu file.
+//    (File mới ở chỗ khác thì bỏ qua, vì lệnh này chỉ commit đúng hai file phiên bản.)
+const fileMoi = git('-c', 'core.quotepath=off', 'ls-files', '-z', '--others', '--exclude-standard', '--', 'js', 'css', 'lib', 'icons', { raw: true });
+if (!fileMoi.ok) dung('Không đọc được danh sách file của git.');
+if (fileMoi.out !== '') {
+  dung('File mới của app chưa được thêm vào git, nên bản trên GitHub sẽ thiếu file:\n  '
+    + parseNulList(fileMoi.out).join('\n  ') + '\nHãy git add và commit các file đó (hoặc xóa nếu không dùng) rồi chạy lại.');
 }
 
 // 3. Phải có remote origin.
@@ -75,36 +119,36 @@ try {
   dung(e.message);
 }
 
-// 6. Tăng số vá ở cả hai file.
+// 6. Tăng số vá ở cả hai file. Từ đây tới lúc commit xong, dừng ở đâu cũng phải trả hai file về số cũ,
+//    kể cả khi bấm Ctrl+C hay đóng cửa sổ. (Commit xong thì bỏ qua: git push tự dừng theo Ctrl+C và bước 10 gỡ commit.)
 const moi = bumpPatch(cu);
-writeFileSync(FILE_PHIEN_BAN, setAppVersion(goc.phienBan, moi));
-writeFileSync(FILE_SW, setAppVersion(goc.sw, moi));
-console.log(`Phiên bản ${cu} -> ${moi}. Đang chạy test...\n`);
+for (const tinHieu of ['SIGINT', 'SIGBREAK', 'SIGHUP']) {
+  process.on(tinHieu, () => { if (canTraLai) dung('Đã hủy giữa chừng.'); });
+}
+canTraLai = goc;
+try {
+  writeFileSync(FILE_PHIEN_BAN, setAppVersion(goc.phienBan, moi));
+  writeFileSync(FILE_SW, setAppVersion(goc.sw, moi));
+} catch (e) {
+  dung(`Không ghi được file phiên bản (${e.message}).`);
+}
+console.log(`Phiên bản ${cu} -> ${moi}. Chạy ${BO_TEST.length} bộ test, đạt hết mới đưa lên.`);
 
-// 7. Chạy đúng thứ `npm test` chạy (một chuỗi cố định, không có tham số lạ nên dùng shell an toàn). Hỏng thì trả hai file về NGUYÊN VĂN ban đầu.
-const test = spawnSync('npm test', { cwd: ROOT, stdio: 'inherit', shell: true });
-if (test.status !== 0) {
-  writeFileSync(FILE_PHIEN_BAN, goc.phienBan);
-  writeFileSync(FILE_SW, goc.sw);
-  dung('Test không qua nên chưa phát hành, hai file phiên bản đã trả về số cũ. Hãy sửa lỗi test rồi chạy lại.');
+// 7. Chạy cả hai bộ test với đúng những gì sắp commit. Một bộ có vấn đề là dừng hẳn và kể rõ test nào hỏng.
+for (const lenh of BO_TEST) {
+  const vanDe = suiteProblem(lenh, await chayTest(lenh));
+  if (vanDe) dung(vanDe);
 }
 
-// 8. Commit. Không có dòng Co-Authored-By vì đây là lệnh của chính chủ dự án.
-const loiKhiHuy = () => {
-  // Dùng khi commit lỗi: trả hai file về như cũ.
-  writeFileSync(FILE_PHIEN_BAN, goc.phienBan);
-  writeFileSync(FILE_SW, goc.sw);
-};
-const them = git('add', 'js/version.js', 'sw.js');
-const commit = them.ok ? git('commit', '-m', `Phát hành phiên bản ${moi}`) : them;
-if (!commit.ok) {
-  git('reset', 'HEAD', '--', 'js/version.js', 'sw.js');
-  loiKhiHuy();
-  dung(`Không commit được (${commit.err || commit.out}). Hai file phiên bản đã trả về số cũ.`);
-}
+// 8. Commit, ghi rõ tên hai file để không kéo theo thay đổi nào khác (có thể có người sửa file trong lúc test chạy).
+//    Không có dòng Co-Authored-By vì đây là lệnh của chính chủ dự án.
+const commit = git('commit', '-m', `Phát hành phiên bản ${moi}`, '--', 'js/version.js', 'sw.js');
+if (!commit.ok) dung(`Không commit được (${commit.err || commit.out}).`);
+canTraLai = null; // hai file đã nằm trong commit
 const commitVuaTao = git('rev-parse', 'HEAD').out;
 
 // 9. Push. KHÔNG BAO GIỜ --force.
+console.log('\nCả hai bộ test đều đạt. Đang đẩy lên GitHub (nếu hiện cửa sổ đăng nhập GitHub thì hãy đăng nhập)...');
 const push = spawnSync('git', ['push', '-u', 'origin', 'main'], { cwd: ROOT, encoding: 'utf8' });
 if (push.status !== 0) {
   console.error((push.stderr ?? '').trim());

@@ -181,5 +181,5 @@ Chỉ thử trên máy khi đã có repo GitHub (Mốc 3). Không bao giờ push
 
 1. Lần phát hành đầu: `git checkout main`, `git merge --ff-only chang-1`. Các lần sau cứ ở `main`.
 2. Chạy `npm run phat-hanh` khi đang còn file sửa chưa commit: lệnh từ chối bằng một câu tiếng Việt, không đổi gì.
-3. Commit hết, chạy lại: lệnh chạy test, rồi báo "Đã phát hành phiên bản ..." kèm địa chỉ. `js/version.js` và `sw.js` cùng tăng số vá.
+3. Commit hết, chạy lại: lệnh chạy cả `npm test` lẫn `npm run test:browser`, đạt hết mới báo "Đã phát hành phiên bản ..." kèm địa chỉ. (Một bộ hỏng thì lệnh dừng, ghi tên test hỏng, không đẩy gì lên.) `js/version.js` và `sw.js` cùng tăng số vá.
 4. Chờ 1-2 phút, mở app đã cài ở màn hình chính: hiện "Có bản mới · Cập nhật". Bấm "Cập nhật": Cài đặt ghi số phiên bản mới.
