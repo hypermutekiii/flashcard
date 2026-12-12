@@ -1,7 +1,7 @@
 // Định dạng này là lời hứa với dữ liệu nhiều năm sau. Đổi hình dạng thì tăng `SCHEMA_VERSION`
 // và thêm file backup mẫu (CLAUDE.md). Logic thuần: không DOM, không IndexedDB.
 // Mô tả đầy đủ: docs/design.md mục 9.7.
-import { SCHEMA_VERSION, normalizeSettings } from './schema.js';
+import { SCHEMA_VERSION, normalizeSettings, validateSettings } from './schema.js';
 import { migrateDump } from './migrations.js';
 import { getCardType } from '../card-types/index.js';
 import { findMediaIds } from './media.js';
@@ -85,6 +85,16 @@ function isMissing(store, rec, path) {
   return value === undefined || value === null;
 }
 
+// Cài đặt để khôi phục (design 9.7 quy tắc 10): cài đặt nào sai giới hạn thì RIÊNG cài đặt đó lấy mặc định;
+// cài đặt đúng và khóa lạ (của bản app sau) giữ nguyên. `replaced` là tên các cài đặt bị thay.
+function settingsForRestore(raw) {
+  const settings = normalizeSettings(raw);
+  const replaced = Object.keys(validateSettings(settings));
+  const defaults = normalizeSettings(); // bản chép, không dùng chung mảng với DEFAULT_SETTINGS
+  for (const key of replaced) settings[key] = defaults[key];
+  return { settings, replaced };
+}
+
 // Kiểm tra theo thứ tự, gặp lỗi đầu tiên thì dừng. Lỗi thì từ chối cả file, không đụng dữ liệu đang có.
 export function validateBackup(backup) {
   const fail = (reason) => ({ ok: false, reason });
@@ -96,6 +106,9 @@ export function validateBackup(backup) {
 
   for (const name of ['collectionId', 'exportedAt', 'counts', 'settings']) {
     if (backup[name] === undefined || backup[name] === null) return fail(`File backup thiếu phần “${name}”.`);
+  }
+  for (const name of ['counts', 'settings']) {
+    if (!isObject(backup[name])) return fail(`Phần “${name}” trong file backup bị hỏng.`);
   }
   for (const k of STORE_KEYS) {
     if (!Array.isArray(backup[k])) return fail(`File backup thiếu phần “${k}”.`);
@@ -166,6 +179,9 @@ export function validateBackup(backup) {
     }
   }
   if (missingMedia.size) warnings.push(`${missingMedia.size} ảnh được nhắc tới trong thẻ nhưng không có trong backup.`);
+  // Cài đặt sai không đáng để từ chối cả bộ thẻ: thay bằng mặc định và nói cho người dùng biết.
+  const replaced = settingsForRestore(backup.settings).replaced.length;
+  if (replaced) warnings.push(`${replaced} cài đặt có giá trị ngoài giới hạn; app sẽ dùng giá trị mặc định cho các cài đặt đó.`);
   return { ok: true, warnings };
 }
 
@@ -188,7 +204,7 @@ export function backupToDump(backup) {
   const noteById = new Map(migrated.notes.map((n) => [n.id, n]));
   return {
     ...migrated,
-    settings: normalizeSettings(migrated.settings),
+    settings: settingsForRestore(migrated.settings).settings,
     // Ghi chú là nguồn đúng về thư mục của thẻ.
     cards: migrated.cards.map((c) => ({ ...c, deckId: noteById.get(c.noteId)?.deckId ?? c.deckId })),
     media: migrated.media.map((m) => ({ id: m.id, mime: m.mime, width: m.width, height: m.height, bytes: m.bytes, createdAt: m.createdAt })),

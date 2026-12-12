@@ -3,6 +3,8 @@
 // Quy tắc đang giữ:
 //  - Kiểm tra trước, ghi sau: chọn nguồn và xem tóm tắt chỉ ĐỌC. File bị từ chối thì dữ liệu hiện tại không bị đụng tới.
 //  - Trước khi thay, nếu app đang có dữ liệu thì lưu dữ liệu hiện tại ra chỗ khác; bước đó lỗi thì DỪNG, không khôi phục.
+//    Không có thư mục backup thì tải file về; trang web không biết file đã về thật chưa nên phải HỎI, chưa xác nhận thì không thay gì.
+//  - Câu "Dữ liệu hiện tại không bị đụng tới" chỉ được nói khi chính bước thay dữ liệu bị lỗi (bước đó hoặc xong hết, hoặc không đổi gì).
 //  - File truoc-khoi-phuc-… không bao giờ bị ghi chồng (uniqueFileName).
 //  - Bản thử chỉ đọc ban-that/, không bao giờ ghi vào đó (js/data/backup-folder.js chặn ở tầng ghi).
 //  - Không tải lại trang sau khi khôi phục: về trang chính.
@@ -232,39 +234,52 @@ export async function mount(root) {
       back.disabled = true;
       go.textContent = 'Đang khôi phục…';
       error.hidden = true;
-      try {
-        await saveCurrentData();
-      } catch (e) {
+      // Chưa thay gì: nói lý do và cho bấm lại.
+      const stopped = (message) => {
         busy = false;
         go.disabled = false;
         back.disabled = false;
         go.textContent = 'Khôi phục';
-        error.textContent = `Không lưu được dữ liệu hiện tại trước khi khôi phục (${e?.message || 'lỗi không rõ'}). Chưa khôi phục gì; dữ liệu hiện tại còn nguyên.`;
+        error.textContent = message;
         error.hidden = false;
+      };
+      try {
+        if (!await saveCurrentData()) {
+          stopped('Đã dừng. Chưa khôi phục gì; dữ liệu hiện tại còn nguyên.');
+          return;
+        }
+      } catch (e) {
+        stopped(`Không lưu được dữ liệu hiện tại trước khi khôi phục (${e?.message || 'lỗi không rõ'}). Chưa khôi phục gì; dữ liệu hiện tại còn nguyên.`);
         return;
       }
+      let settings;
       try {
-        const settings = await replaceAllData(prepared);
+        settings = await replaceAllData(prepared);
+      } catch (e) {
+        console.error(e);
+        stopped(`Khôi phục không thành công (${e?.message || 'lỗi không rõ'}). Dữ liệu hiện tại không bị đụng tới.`);
+        return;
+      }
+      // Từ đây dữ liệu ĐÃ được thay: lỗi nào cũng không được nói là chưa đụng tới. Nút Khôi phục để tắt, không cần bấm lại.
+      busy = false;
+      try {
         applyTheme(settings.theme);
         showToast('Đã khôi phục', { kind: 'success' });
-        busy = false;
         navigate('home');
       } catch (e) {
         console.error(e);
-        busy = false;
-        if (!alive) return;
-        go.disabled = false;
         back.disabled = false;
-        go.textContent = 'Khôi phục';
-        error.textContent = `Khôi phục không thành công (${e?.message || 'lỗi không rõ'}). Dữ liệu hiện tại không bị đụng tới.`;
+        go.textContent = 'Đã khôi phục';
+        error.textContent = `Đã khôi phục xong, nhưng có lỗi khi cập nhật màn hình (${e?.message || 'lỗi không rõ'}). Hãy tải lại trang.`;
         error.hidden = false;
       }
     });
   }
 
-  // Bước 1 của quy tắc 10: lưu dữ liệu hiện tại. Có thư mục backup và có quyền thì ghi truoc-khoi-phuc-…; không thì tải file về.
+  // Bước 1 của quy tắc 10: lưu dữ liệu hiện tại. Có thư mục backup và có quyền thì ghi truoc-khoi-phuc-…;
+  // không thì tải file về và hỏi đã thấy file chưa. Trả về true khi đã an toàn để thay dữ liệu, false khi người dùng dừng lại.
   async function saveCurrentData() {
-    if (await isAppEmpty()) return;
+    if (await isAppEmpty()) return true;
     const now = new Date();
     let granted = false;
     if (folder && sub) {
@@ -274,10 +289,15 @@ export async function mount(root) {
       const names = await listNames(folder, env, `${sub}/lich-su`);
       const relPath = `${sub}/` + uniqueFileName(beforeRestoreFileName(now), names);
       await writeSnapshot({ root: folder, env, relPath });
-    } else {
-      downloadFile(exportFileName(now), await exportBackupText());
-      showToast('Đã tải bản backup dữ liệu hiện tại về thư mục Tải xuống.', { kind: 'info', timeoutMs: 6000 });
+      return true;
     }
+    const name = exportFileName(now);
+    downloadFile(name, await exportBackupText());
+    return confirmDialog({
+      title: 'Đã thấy file trong thư mục Tải xuống chưa?',
+      message: `App vừa tải dữ liệu hiện tại về máy, tên file: ${name}. Hãy mở thư mục Tải xuống và kiểm tra có file này rồi mới tiếp tục.`,
+      confirmLabel: 'Đã có file, tiếp tục', cancelLabel: 'Dừng lại', danger: true,
+    });
   }
 
   // ---------- Khởi động ----------

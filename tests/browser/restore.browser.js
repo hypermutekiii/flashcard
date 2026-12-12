@@ -17,6 +17,9 @@ import { readDump } from '../../js/data/dump.js';
 import { readText } from '../../js/data/backup-folder.js';
 import { runBackup, getBackupState, writeSnapshot } from '../../js/data/backup.js';
 import { exportBackupText, prepareFromText, prepareFromFolder, replaceAllData } from '../../js/data/restore.js';
+import { mount as mountRestore } from '../../js/ui/screens/restore.js';
+import { appState } from '../../js/app-state.js';
+import { withPage, waitFor, waitDialog, clickText } from './ui-helpers.js';
 
 const TEST = detectEnvironment({ hostname: 'localhost' });
 const REAL = detectEnvironment({ hostname: 'hypermutekiii.github.io' });
@@ -211,4 +214,79 @@ test('file một mình (không có ảnh bên trong): cảnh báo riêng, vẫn 
   ok(prepared.ok, prepared.reason);
   ok(prepared.warnings.includes(`${IMAGES.length} ảnh không có trong file; thẻ sẽ hiện [thiếu ảnh]. Hãy khôi phục từ thư mục backup để có đủ ảnh.`));
   equal(prepared.mediaBlobs.size, 0);
+});
+
+// ---------- Màn hình khôi phục thật, chưa có thư mục backup (design 9.7 quy tắc 10) ----------
+// Mở màn hình, chọn file backup (có 2 ghi chú) trong khi app chỉ còn 1, bấm Khôi phục và đồng ý.
+// Không để test tải file thật về máy: bấm link tải chỉ được ghi lại tên file.
+async function withRestoreScreen(fn) {
+  const { notes } = await seed();
+  const text = await exportBackupText();
+  await deleteNote(notes[0].id);
+  const realClick = HTMLAnchorElement.prototype.click;
+  const realEnv = appState.env;
+  const downloads = [];
+  HTMLAnchorElement.prototype.click = function () { if (this.download) downloads.push(this.download); else realClick.call(this); };
+  appState.env = TEST;
+  try {
+    await withPage(async (root) => {
+      const screen = await mountRestore(root);
+      try {
+        const input = root.querySelector('input[type=file]');
+        const data = new DataTransfer();
+        data.items.add(new File([text], 'backup.json', { type: 'application/json' }));
+        input.files = data.files;
+        input.dispatchEvent(new Event('change'));
+        const go = await waitFor(() => root.querySelector('.restore__go'), 'bảng tóm tắt');
+        go.click();
+        clickText(await waitDialog('Khôi phục'), 'Khôi phục');
+        clickText(await waitDialog('Backup của bản thử'), 'Vẫn khôi phục');
+        await fn({ root, go, downloads });
+      } finally { screen.unmount(); }
+    });
+  } finally {
+    HTMLAnchorElement.prototype.click = realClick;
+    appState.env = realEnv;
+  }
+}
+const ASK_DOWNLOADED = 'Đã thấy file trong thư mục Tải xuống chưa?';
+
+test('khôi phục khi chưa có thư mục backup: hỏi đã thấy file tải về chưa; “Dừng lại” thì chưa thay gì', async () => {
+  await withRestoreScreen(async ({ root, go, downloads }) => {
+    const before = await readDump();
+    const dialog = await waitDialog(ASK_DOWNLOADED);
+    equal(downloads.length, 1);
+    ok(dialog.textContent.includes(downloads[0]), 'hộp thoại nêu tên file');
+    equal((await readDump()).notes.length, 1, 'chưa xác nhận thì chưa thay');
+    clickText(dialog, 'Dừng lại');
+    await waitFor(() => !go.disabled, 'màn hình bấm lại được');
+    deepEqual(await readDump(), before);
+    equal(go.textContent, 'Khôi phục');
+    ok(root.textContent.includes('Chưa khôi phục gì'), 'nói rõ là chưa thay gì');
+  });
+});
+
+test('khôi phục khi chưa có thư mục backup: “Đã có file, tiếp tục” thì thay dữ liệu', async () => {
+  await withRestoreScreen(async () => {
+    clickText(await waitDialog(ASK_DOWNLOADED), 'Đã có file, tiếp tục');
+    await waitFor(async () => (await readDump()).notes.length === 2, 'khôi phục xong');
+    await waitFor(() => location.hash === '#/', 'về trang chính');
+  });
+});
+
+test('thay dữ liệu xong mà bước sau lỗi: không được nói “Dữ liệu hiện tại không bị đụng tới”', async () => {
+  await withRestoreScreen(async ({ root }) => {
+    const realAppend = Element.prototype.append;
+    Element.prototype.append = function (...nodes) {
+      if (nodes[0]?.textContent === 'Đã khôi phục' && nodes[0].classList?.contains('toast')) throw new Error('lỗi giả sau khi thay');
+      return realAppend.apply(this, nodes);
+    };
+    try {
+      clickText(await waitDialog(ASK_DOWNLOADED), 'Đã có file, tiếp tục');
+      const error = await waitFor(() => [...root.querySelectorAll('.restore__error')].find((e) => !e.hidden), 'câu báo');
+      equal((await readDump()).notes.length, 2, 'dữ liệu đã được thay');
+      ok(!error.textContent.includes('không bị đụng tới'), error.textContent);
+      ok(error.textContent.includes('Đã khôi phục xong'), error.textContent);
+    } finally { Element.prototype.append = realAppend; }
+  });
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildBackup, serializeBackup, parseBackupText, validateBackup, summarizeBackup, backupToDump,
   buildInfo, parseInfo, mediaFilePath } from '../js/core/backup-format.js';
+import { DEFAULT_SETTINGS } from '../js/core/schema.js';
 const text = readFileSync(new URL('./fixtures/backup-v1.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const fixture = JSON.parse(text);
 const copy = () => structuredClone(fixture);
@@ -85,4 +86,25 @@ test('parentId null vẫn hợp lệ nhưng phải có khóa', () => {
 test('ảnh không có cả file lẫn dataBase64: chỉ cảnh báo', () => {
   const b = copy(); delete b.media[0].dataBase64;
   assert.deepEqual(validateBackup(b), { ok: true, warnings: ['1 ảnh không có dữ liệu trong file; thẻ sẽ hiện [thiếu ảnh].'] });
+});
+test('counts và settings phải là object: mảng, chữ, số đều bị từ chối', () => {
+  for (const bad of [[], 'abc', 5, true]) {
+    assert.equal(reasonOf({ ...copy(), settings: bad }), 'Phần “settings” trong file backup bị hỏng.');
+    assert.equal(reasonOf({ ...copy(), counts: bad }), 'Phần “counts” trong file backup bị hỏng.');
+  }
+});
+test('cài đặt ngoài giới hạn: không từ chối file, cảnh báo và dùng mặc định cho riêng cài đặt đó', () => {
+  const b = copy();
+  b.settings = { ...b.settings, newCardsPerDay: 7, desiredRetention: 5, learningSteps: ['10 phút'], theme: null, cuaBanSau: 'giữ' };
+  assert.deepEqual(validateBackup(b), { ok: true, warnings: ['3 cài đặt có giá trị ngoài giới hạn; app sẽ dùng giá trị mặc định cho các cài đặt đó.'] });
+  const { settings } = backupToDump(b);
+  assert.equal(settings.newCardsPerDay, 7, 'cài đặt đúng thì giữ');
+  assert.equal(settings.desiredRetention, DEFAULT_SETTINGS.desiredRetention);
+  assert.deepEqual(settings.learningSteps, DEFAULT_SETTINGS.learningSteps);
+  assert.notEqual(settings.learningSteps, DEFAULT_SETTINGS.learningSteps, 'bản chép, không dùng chung mảng với mặc định');
+  assert.equal(settings.theme, DEFAULT_SETTINGS.theme);
+  assert.equal(settings.cuaBanSau, 'giữ', 'khóa lạ của bản sau không bị mất');
+});
+test('thiếu cài đặt (file của bản cũ) thì lấy mặc định, không cảnh báo', () => {
+  assert.deepEqual(validateBackup({ ...copy(), settings: {} }), { ok: true, warnings: [] });
 });
