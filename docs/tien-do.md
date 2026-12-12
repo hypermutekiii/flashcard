@@ -1,6 +1,6 @@
 # Tiến độ chặng 1
 
-Cập nhật: 12/12/2026, sau khi `phat-hanh` chạy cả hai bộ test (commit `fcb7943`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 12/12/2026, đang ở đợt sửa cuối sau review toàn nhánh (tạm dừng vì sắp hết lượt). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
@@ -12,7 +12,30 @@ Cập nhật: 12/12/2026, sau khi `phat-hanh` chạy cả hai bộ test (commit 
 
 ## 2. Bước tiếp theo
 
-1. **Review toàn nhánh** bằng mô hình mạnh nhất (gồm các lỗi nhỏ ở mục 7), sửa một đợt, rồi **dừng ở Mốc 3** cho chủ dự án thử. Xem mục 5.4.
+Review toàn nhánh đã xong (kết luận: gộp được sau khi sửa). Đợt sửa cuối bắt đầu từ `04401c9` (design.md sửa trước).
+
+**4 lỗi quan trọng: code đã sửa và commit cả 4, chưa review lại, chưa diễn tập lại.**
+
+| Lỗi | Trạng thái | Commit |
+|---|---|---|
+| C1. Backup ghi đè bản mới nhất của máy khác mà không giữ bản sao | đã sửa | `76d23d3` |
+| I1. Dán ảnh rồi Ctrl+Enter ngay thì thẻ mất ảnh | đã sửa | `262580b` |
+| I3. Đóng cửa sổ lúc đang gõ dở thì mất chữ, không hỏi | đã sửa | `262580b` |
+| I2. Service worker có thể lưu trộn hai phiên bản | đã sửa | `7b7684a` |
+
+<!-- LOI-NHO -->
+**Khoảng 20 lỗi nhỏ (phần B của `final-fix-brief.md`): đang làm.** Nhóm nào xong thì có commit riêng sau `7b7684a` (xem `git log 7b7684a..HEAD`); nhóm chưa có commit là chưa xong.
+<!-- /LOI-NHO -->
+
+**Các bước còn lại, theo đúng thứ tự:**
+
+1. Làm nốt lỗi nhỏ còn dở (nếu có) theo phần B của `.superpowers/sdd/plan-chang-1/final-fix-brief.md`, rồi chạy cả `npm test` và `npm run test:browser`.
+2. **Review lại đúng một lượt**, phạm vi `0c5946f..HEAD` (gồm cả lệnh `phat-hanh` và đợt sửa này). Danh sách lỗi: `final-review.md` cùng thư mục. Không có đợt sửa thứ hai.
+3. **Diễn tập toàn bộ** trên GitHub Pages giả: dựng lại bằng `chuan-bi.sh`, rồi chạy `dien-tap.mjs` (24 mục), `dien-tap-2.mjs` (5 mục), `dien-tap-3.mjs` (5 mục, đúng 4 lỗi trên; trên code cũ cả 5 đều báo lỗi). Các file này nằm ở thư mục nháp `scratchpad/moc3`, có thể bị Windows dọn mất; khi đó phải viết lại.
+4. **Dừng ở Mốc 3** cho chủ dự án thử (bước 1–6 trong kế hoạch).
+5. **Đưa lên GitHub** bằng `npm run phat-hanh` (bản đầu là `1.0.1`), sau khi chủ dự án tạo repo. Trước khi đẩy, báo cho họ biết những gì thành công khai: trường, ngành, năm học trong CLAUDE.md và design.md; đường dẫn máy có mã tài khoản trong các commit cũ của file này.
+
+Ghi chú cho Mốc 3:
    - Ở Mốc 3, chủ dự án thử tay Task 25 với thư mục Google Drive thật (5 bước ở `docs/kiem-thu/chang-1.md`). Lịch chạy backup (2 phút sau thay đổi, khi ẩn app, lúc mở app) chưa có test tự động, chỉ thử tay. Xem mục 5.4 (ghi chú cho từng task sau).
    - Cách thử Mốc 2 (để làm lại ở Mốc 3 nếu cần): script `docs/kiem-thu/moc-2/moc2.mjs` (cả danh sách) và `chup-lai-08.mjs` (chỉ ảnh 08, 08b). Playwright 1.66 nằm trong npx cache (đường dẫn: `CLAUDE.local.md`); nạp bằng `createRequire`, rồi `chromium.launch({ channel: 'msedge', headless: true })`.
 
@@ -210,7 +233,7 @@ Mỗi quyết định ghi rõ đã làm hay sẽ làm ở task nào. Muốn đ�
 
 ## 7. Lỗi nhỏ còn tồn đọng (để review cuối xử lý)
 
-Không có lỗi nào làm mất dữ liệu trong cách app đang dùng. Có một chỗ cần sửa sớm vì liên quan tới dữ liệu: `undoImport` không chặn mã lần nhập rỗng (xem "Nhập CSV (Task 22)" bên dưới); hiện không có đường nào gọi sai. Đây đều là lỗi nhỏ đã ghi lại; review toàn nhánh sau Task 30 sẽ quyết sửa cái nào trước khi gộp.
+Danh sách này ghi trước review toàn nhánh. Review đã phân loại: 1 mục phải sửa và 16 mục nên sửa nằm trong đợt sửa cuối (mục 2); các mục còn lại được phép để nguyên. Danh sách sẽ được dọn lại sau khi đợt sửa được review.
 
 - **Router và màn hình:**
   - Router không gọi `unmount` khi `mount` ném lỗi. Màn ôn còn đường lỗi ở lần vẽ đầu làm `isReviewing` kẹt `true`.
