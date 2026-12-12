@@ -1,12 +1,12 @@
 # Tiến độ chặng 1
 
-Cập nhật: 11/12/2026, sau Task 30 (commit `397451c`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
+Cập nhật: 12/12/2026, sau khi `phat-hanh` chạy cả hai bộ test (commit `fcb7943`). File này dành cho chủ dự án và cho phiên Claude kế tiếp. **Đầu phiên mới: đọc file này, rồi `docs/design.md`, rồi `docs/plan-chang-1.md` (chỉ phần task đang làm).**
 
 ## 1. Đang ở đâu
 
 - Nhánh `chang-1` (tách từ `main` ở `55c4864`). Chưa push gì lên GitHub. Theo kế hoạch, chỉ push ở Mốc 3.
 - Task 1–30 của `docs/plan-chang-1.md` đã xong, qua review. **Mốc 2 đã thử xong** (Playwright, 15/15 mục đạt sau khi sửa 3 lỗi; kết quả ở `docs/kiem-thu/moc-2/ket-qua.md`).
-- Test: `npm test` 242 đạt (ở `397451c`), `npm run test:browser` 82 đạt (ở `b21004d`; bản sửa sau đó chỉ đụng `tools/`).
+- Test: `npm test` 254 đạt, `npm run test:browser` 82 đạt (cả hai ở `fcb7943`).
 - **Sửa cỡ công thức (yêu cầu sau Mốc 2): đã làm xong** ở `6b446df`. Ô chỉ có một công thức `$...$` hiện như `$$...$$` (`render.js`, có test). Mẫu lệnh AI đã đổi: `$$` cho công thức đứng riêng, `$` cho công thức giữa câu. Ảnh 08 đã chụp lại, có thêm 08b (`27100f2`). Công thức trong dòng giữ cỡ của KaTeX (F51). Chủ dự án xem ảnh 08b để quyết có cần phóng thêm không.
 - Máy chủ cổng 8080: Claude tự bật để thử Mốc 2 và chụp lại ảnh 08, rồi đã tắt. Nó trả `Cache-Control: no-store` nên luôn phục vụ code mới nhất.
 
@@ -56,6 +56,7 @@ Cập nhật: 11/12/2026, sau Task 30 (commit `397451c`). File này dành cho ch
 | 29 | Cài thành app và chạy offline: `sw.js` (lưu sẵn từng file, lấy từ bộ nhớ đệm trước), `manifest.webmanifest`, 3 icon tự vẽ bằng `tools/make-icons.mjs`, `js/ui/sw-register.js`, thông báo "Có bản mới · Cập nhật" ở trang chính. Review opus đạt ngay, không lỗi nặng | `bdb8523` |
 | — | Chủ dự án yêu cầu: không phải tự nhớ tăng số phiên bản. Sửa design.md 6.6 và CLAUDE.md: đưa lên GitHub chỉ bằng `npm run phat-hanh` | `bba6e9a` |
 | 30 | `README.md`, `.nojekyll`, gộp `docs/kiem-thu/chang-1.md` theo 3 mốc; lệnh `npm run phat-hanh` (`tools/phat-hanh.mjs`, hàm thuần ở `tools/phat-hanh-core.mjs`): kiểm nhánh `main`, cây sạch, remote, dữ liệu cá nhân; tăng số vá ở cả hai file; `npm test`; commit; push; push lỗi thì gỡ commit. Sửa 1 vòng: đọc đúng tên file có dấu tiếng Việt, kiểm cả các commit sắp đẩy lên (design 6.6 sửa trước) | `0ea7821`, `b21004d`, `4113231`, `397451c` |
+| — | Chủ dự án yêu cầu: `npm run phat-hanh` chạy **cả** `npm test` và `npm run test:browser`; một bộ hỏng là dừng hẳn (không commit, không push, hai file phiên bản về số cũ) và kể rõ tên test hỏng (`tools/test-output.mjs`, có test). Tính là hỏng cả khi bộ test không chạy được hoặc chạy 0 test. Ctrl+C hay đóng cửa sổ giữa chừng cũng trả hai file về. Claude thêm: chặn file mới của app quên `git add`. Đã thử 19 tình huống trong repo vứt đi; phần này nằm trong lượt review lại cuối cùng | `3f73700`, `fcb7943` |
 
 Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào thư mục Google Drive ở chế độ "Truyền trực tuyến". Quyền vẫn `granted` sau khi đóng hẳn Edge. Chi tiết ở design.md mục 16. Đến Mốc 3 phải kiểm tra lại trên địa chỉ GitHub Pages, ở bản cài thành app.
 
@@ -77,7 +78,7 @@ Kết quả thử Google Drive (chủ dự án tự thử): ghi được vào th
   5. Giao một reviewer mới kiểm hai phần: **đúng yêu cầu (spec)** và **chất lượng (quality)**. Reviewer thường dùng sonnet. Dùng opus cho phần rủi ro: dữ liệu, hàng đợi, phiên ôn, màn hình ôn. Reviewer ghi kết quả vào `task-N-review.md`.
   6. Nếu có lỗi Critical hoặc Important: đọc lại `references/fix-loop.md`. Gửi lỗi nguyên văn cho chính subagent đã làm (SendMessage). Nó sửa xong thì review lại phần sửa (haiku hoặc sonnet), tối đa 5 vòng. Lỗi Minor thì ghi vào sổ, để dành cho lần review cuối.
   7. Ghi vào sổ theo dõi, rồi chuyển task kế.
-- `$S` là thư mục skill: (đường dẫn: `CLAUDE.local.md`).
+- `$S` là thư mục của skill `superpowers:subagent-driven-development` trên máy này. Đường dẫn đầy đủ hiện ra khi gọi skill, và được ghi trong sổ `progress.md` (không ghi ở đây vì repo sẽ công khai).
 - **Ghi chú làm việc** nằm ở `.superpowers/sdd/plan-chang-1/`. Thư mục này git bỏ qua, nên không lên GitHub.
   - `progress.md` là sổ theo dõi: từng task, ruling, lỗi để sau.
   - `preflight-scan.md`: bảng soát xung đột giữa các task, với khuyến nghị F1–F31.
@@ -249,7 +250,6 @@ Không có lỗi nào làm mất dữ liệu trong cách app đang dùng. Có m�
   - Hẹn giờ thử lại ghi đè mà không `clearTimeout`.
   - Lần tải sau mà lỗi thì vẫn giữ số cũ.
 - **Logic thuần:**
-  - Lệnh phát hành (Task 30): Ctrl+C lúc đang chạy test để lại hai file đã tăng số (chạy `git restore js/version.js sw.js`); git không chạy được thì báo `Đang ở nhánh ""` thay vì nguyên nhân thật; lỗi ghi file không bắt; `git commit` không giới hạn vào hai file (hiện vô hại vì đã chặn file đã stage); README bảo cách xử lý khi sai nhánh có thể phát hành thiếu việc mới (phải gộp nhánh vào `main` trước); README thiếu 4 câu báo lỗi.
   - Cài thành app (Task 29): vùng an toàn của icon maskable tính theo hình tròn 40% (góc thẻ bị cắt khi mặt nạ tròn), thẻ sau xanh nhạt thay vì trắng; nút "Cập nhật" chép lại style nút chính, cao 40 px (< 44 px), không có trạng thái "đang cập nhật"; `?sw=0` cũng được coi như `?sw=1`; câu báo "dữ liệu mới hơn app" nên bảo "đóng mọi cửa sổ app rồi mở lại" (quan trọng ở chặng 2); màu chép tay vào `index.html`, manifest, `make-icons.mjs`; chưa có test cho các hàm xử lý của service worker; `start()` lỗi thì không đăng ký service worker; `role="status"` đặt sai chỗ; mục thử bước 3 nên bảo tải lại thêm một lần; ghi chú "không bao giờ đổi" cho tin `SKIP_WAITING`.
   - Cài đặt (Task 28): `css/settings.css` viết cứng `#fff`, bóng, 150 ms, px thay vì biến trong `tokens.css`; bấm nhanh công tắc "Xáo trộn nhẹ" có thể chạy đua (khôi phục bằng `!on`); xin lưu trữ bền vững bị từ chối thì không báo gì; chưa có test cho `checkSetting`, `settingsField`, `toggle`; một dòng `if (!alive)` thừa; câu "Không đọc được cài đặt" hiện hai lần (khung và thông báo nhỏ).
   - Máy chính và lần đầu (Task 27): **ưu tiên:** hộp gõ `GHI ĐÈ` so từng mã ký tự, bộ gõ Unikey kiểu "Unicode tổ hợp" sẽ không bao giờ bật được nút Xác nhận (nên so sau `normalize('NFC')`, `dialog.js`); bấm hai lần nút "Chọn thư mục backup" ở bảng lần đầu có thể mở hai hộp chọn; "Xử lý…" dựa vào loại lỗi cũ thay vì đọc lại thư mục; test chưa kiểm cổng đồng ý ở giao diện; `first-run.js` chép lại vài hàm nhỏ của `dialog.js`.
