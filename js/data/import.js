@@ -13,7 +13,11 @@ export function importNotes({ decksToCreate, notes, cards }) {
 
 // Quy tắc: thẻ đã được ôn thì KHÔNG hoàn tác (sẽ mất lịch sử ôn). reviewLogs không bao giờ bị động tới.
 // Thư mục chỉ xóa khi nằm trong createdDeckIds (do lần nhập này tạo) và không còn ghi chú hay thư mục con.
-export function undoImport({ importId, createdDeckIds }) {
+// Thiếu mã lần nhập thì từ chối: ghi chú tạo tay không có importId, so với undefined là khớp hết và xóa sạch.
+export async function undoImport({ importId, createdDeckIds }) {
+  if (typeof importId !== 'string' || importId.trim() === '') {
+    throw new Error('Thiếu mã lần nhập nên không hoàn tác được. Chưa xóa gì.');
+  }
   return writeTransaction(['decks', 'notes', 'cards', 'reviewLogs'], async (tx) => {
     const notesStore = tx.objectStore('notes');
     const cardsStore = tx.objectStore('cards');

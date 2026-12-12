@@ -8,8 +8,10 @@ import { getLocal } from '../../js/data/local.js';
 import { listDecks, createDeck } from '../../js/data/decks.js';
 import { listNotes, saveNote } from '../../js/data/notes.js';
 import { listCards } from '../../js/data/cards.js';
-import { recordReview } from '../../js/data/review-logs.js';
+import { recordReview, listReviewLogs } from '../../js/data/review-logs.js';
 import { importNotes, undoImport } from '../../js/data/import.js';
+import { mount } from '../../js/ui/screens/import.js';
+import { withPage, waitFor, press } from './ui-helpers.js';
 
 const NOW = '2026-12-10T13:00:00.000Z';
 const CSV = [
@@ -95,6 +97,88 @@ test('đã ôn một thẻ thì không hoàn tác được', async () => {
   await rejects(undoImport({ importId, createdDeckIds: plan.decksToCreate.map((d) => d.id) }), /không hoàn tác được/);
   equal(await count('notes'), 3);
   equal((await listCards()).length, 4);
-  ok(true);
-  deepEqual((await listDecks()).length, 2);
+  equal((await listDecks()).length, 2);
+  deepEqual((await listReviewLogs()).map((l) => [l.cardId, l.rating]), [[card.id, 3]], 'lịch sử ôn còn nguyên');
+});
+
+test('hoàn tác mà thiếu mã lần nhập: ném lỗi, không xóa gì', async () => {
+  await openDatabase();
+  const deck = await createDeck({ name: 'Có sẵn' });
+  // Ghi chú tạo tay không có importId: so với undefined thì khớp hết, từng suýt bị xóa sạch
+  await saveNote(newNote({ type: 'basic', deckId: deck.id, tags: '', fields: { front: 'Tay', back: 'Tay', extra: '' } }, NOW));
+  for (const importId of [undefined, null, '', '  ', 5]) {
+    await rejects(undoImport({ importId, createdDeckIds: [deck.id] }), /mã lần nhập/);
+  }
+  equal(await count('notes'), 1);
+  equal(await count('cards'), 1);
+  equal(await count('decks'), 1);
+});
+
+// ---------- Màn hình nhập thật ----------
+async function withImportScreen(fn) {
+  await withPage(async (root) => {
+    const screen = await mount(root);
+    try { await fn(root); } finally { screen.unmount(); }
+  });
+}
+function typeCsv(root, text) {
+  const area = root.querySelector('.import__text');
+  area.value = text;
+  area.dispatchEvent(new Event('input', { bubbles: true }));
+  return area;
+}
+function chooseFile(root, file) {
+  const input = root.querySelector('input[type=file]');
+  const data = new DataTransfer();
+  data.items.add(file);
+  input.files = data.files;
+  input.dispatchEvent(new Event('change'));
+}
+
+test('dán rồi Ctrl+Enter ngay: phân tích luôn và nhập nội dung MỚI', async () => {
+  await openDatabase();
+  await createDeck({ name: 'Có sẵn' });
+  await withImportScreen(async (root) => {
+    typeCsv(root, 'mat_truoc,mat_sau\nMới,Đáp');
+    press('Enter', { ctrl: true, target: root.querySelector('.import__text') });
+    await waitFor(() => root.querySelector('.import__result'), 'màn hình kết quả', 2000);
+  });
+  deepEqual((await listNotes()).map((n) => n.fields.front), ['Mới']);
+});
+
+test('màn hình nhập mở lỗi: Ctrl+Enter không làm gì, không ném lỗi', async () => {
+  await openDatabase();
+  const db = getDb();
+  db.getAll = () => Promise.reject(new Error('lỗi giả'));
+  const errors = [];
+  const onError = (e) => { errors.push(String(e.reason)); e.preventDefault(); };
+  window.addEventListener('unhandledrejection', onError);
+  try {
+    await withImportScreen(async (root) => {
+      ok(root.querySelector('.import__fail'), 'có màn hình lỗi');
+      press('Enter', { ctrl: true });
+      await new Promise((r) => setTimeout(r, 50)); // unhandledrejection được phát ở lượt sau
+    });
+  } finally {
+    window.removeEventListener('unhandledrejection', onError);
+    delete db.getAll;
+  }
+  deepEqual(errors, []);
+});
+
+test('đọc file mới lỗi: xóa nội dung, tên và xem trước của file cũ, không nhập nhầm được', async () => {
+  await openDatabase();
+  await createDeck({ name: 'Có sẵn' });
+  await withImportScreen(async (root) => {
+    const go = root.querySelector('.import__go');
+    chooseFile(root, new File(['mat_truoc,mat_sau\nCũ,Đáp'], 'cu.csv'));
+    await waitFor(() => !go.disabled, 'file cũ đọc xong');
+    chooseFile(root, new File([new Uint8Array([0x61, 0xff, 0xfe, 0x80])], 'hong.csv'));
+    await waitFor(() => root.querySelector('.import__error').textContent !== '', 'báo lỗi file');
+    equal(root.querySelector('.import__filename').textContent, '');
+    equal(root.querySelector('.import__text').value, '');
+    equal(root.querySelectorAll('.prow').length, 0);
+    equal(go.disabled, true);
+  });
+  equal(await count('notes'), 0);
 });

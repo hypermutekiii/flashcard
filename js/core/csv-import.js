@@ -117,7 +117,8 @@ export function analyzeCsv({ text, defaultDeckId, defaultType, decks, notes }) {
     }
 
     // Công thức lỗi chỉ cảnh báo, dòng vẫn được nhập.
-    const mathErrors = findMathErrors(`${front}\n${back}\n${extra}`);
+    // Kiểm từng ô RIÊNG như lúc hiển thị: ô chỉ có một công thức hiện kiểu riêng dòng, gộp ba ô lại là báo lỗi oan.
+    const mathErrors = [front, back, extra].flatMap((cell) => findMathErrors(cell));
     rows.push({
       index: rows.length + 1, front, back, extra, tags, deckParts: rowParts, deckId,
       type, status, errors, mathErrors,

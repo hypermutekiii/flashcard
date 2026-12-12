@@ -114,7 +114,13 @@ export async function mount(root) {
     const front = el('div', 'card-view prow__side');
     const back = el('div', 'card-view prow__side');
     renderMd(front, row.front);
-    renderMd(back, row.back + (row.extra ? `\n\n${row.extra}` : ''));
+    // Chú thích vẽ riêng như lúc ôn: gộp vào mặt sau thì công thức đứng một mình trong ô không còn hiện to nữa
+    renderMd(back, row.back);
+    if (row.extra) {
+      const extra = el('div', 'card-view__extra');
+      renderMd(extra, row.extra);
+      back.append(extra);
+    }
     cards.append(front, back);
     const meta = el('p', 'prow__meta');
     meta.append(
@@ -186,6 +192,14 @@ export async function mount(root) {
         analyzeNow();
         paintPreview();
       } catch (err) {
+        // Bỏ luôn nội dung cũ: không để nút "Nhập" còn bấm được với thẻ của file trước ngay dưới câu báo lỗi
+        clearTimeout(timer);
+        state.text = '';
+        state.fileName = '';
+        fileName.textContent = '';
+        area.value = '';
+        analyzeNow();
+        paintPreview();
         fileError.textContent = err.message; // CSV_NOT_UTF8 hoặc lỗi đọc file
       }
     });
@@ -264,7 +278,10 @@ export async function mount(root) {
   // ---------- Nhập ----------
   async function doImport() {
     if (state.busy || state.view !== 'form' || dialogOpen()) return;
-    if (state.plan.notes.length === 0) return;
+    if (!state.plan) return; // màn hình mở lỗi, chưa có form
+    clearTimeout(timer);
+    analyzeNow(); // vừa dán xong chưa hết 300 ms chờ thì kế hoạch còn là của nội dung cũ
+    if (state.plan.notes.length === 0) { paintPreview(); return; }
     state.busy = true;
     ui.importBtn.disabled = true;
     try {

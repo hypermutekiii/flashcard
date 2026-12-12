@@ -81,3 +81,8 @@ test('dòng tóm tắt', () => {
   assert.equal(formatImportSummary({ toImport: 52, duplicates: 2, includeDuplicates: true, errors: 0, mathWarnings: 3, newDecks: 0 }),
     '52 thẻ mới · 2 trùng (vẫn nhập) · 3 dòng có công thức lỗi');
 });
+test('kiểm công thức từng ô riêng, đúng quy tắc lúc hiển thị: ô chỉ có một công thức được phép dùng \\tag và align', () => {
+  const a = run('mat_truoc,mat_sau,chu_thich\n"Định luật Ohm","$U = RI \\tag{1}$","ghi chú"\n"Hệ","$\\begin{align} a &= b \\end{align}$",\n"Sai","Ta có $x \\tag{1}$","$\\frac{1$"');
+  assert.deepEqual(a.rows.map((r) => r.mathErrors.length), [0, 0, 2]);
+  assert.equal(a.summary.mathWarnings, 1);
+});
