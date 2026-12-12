@@ -7,7 +7,7 @@ import { newNote } from '../../js/core/notes.js';
 import { detectEnvironment } from '../../js/env.js';
 import { appEvents } from '../../js/app-state.js';
 import { buildInfo, parseInfo, parseBackupText, validateBackup, mediaFilePath } from '../../js/core/backup-format.js';
-import { dailyFileName, planHistoryPrune, beforeOverwriteFileName } from '../../js/core/backup-policy.js';
+import { dailyFileName, planHistoryPrune, beforeOverwriteFileName, decideFolderAction } from '../../js/core/backup-policy.js';
 import { openDatabase, getDb } from '../../js/data/db.js';
 import { getLocal } from '../../js/data/local.js';
 import { getCollection } from '../../js/data/meta.js';
@@ -16,7 +16,8 @@ import { saveNote } from '../../js/data/notes.js';
 import { recordReview } from '../../js/data/review-logs.js';
 import { saveMedia } from '../../js/data/media.js';
 import { saveFolder, writeText, writeBlob, removeFile, readText, listNames, classifyFsError } from '../../js/data/backup-folder.js';
-import { runBackup, getBackupState, setBackupFlags } from '../../js/data/backup.js';
+import { isAppEmpty } from '../../js/data/dump.js';
+import { runBackup, getBackupState, setBackupFlags, readFolderInfo } from '../../js/data/backup.js';
 
 const TEST = detectEnvironment({ hostname: 'localhost' });
 const REAL = detectEnvironment({ hostname: 'hypermutekiii.github.io' });
@@ -112,6 +113,20 @@ async function otherInfo(over) {
     collectionId: collection.collectionId, deviceId: await getLocal('deviceId'), environment: 'ban-thu',
     appVersion: '0.0.1', lastBackupAt: NOW, counts: { decks: 0, notes: 0, cards: 0, reviewLogs: 0, media: 0 }, ...over,
   }), null, 2);
+}
+
+// moi-nhat.json tối thiểu của một bộ dữ liệu: đủ để readFolderInfo biết thư mục thuộc bộ nào.
+const latestOf = (collectionId, cards = 5) => JSON.stringify({
+  format: 'flashcard-backup', schemaVersion: 1, collectionId, exportedAt: '2026-12-01T00:00:00.000Z', counts: { cards },
+});
+
+// Nội dung mọi bản sao truoc-ghi-de-… trong lich-su/
+async function overwriteCopies(root) {
+  const out = [];
+  for (const name of await rawNames(root, 'ban-thu/lich-su')) {
+    if (name.startsWith('truoc-ghi-de-')) out.push(await rawRead(root, `ban-thu/lich-su/${name}`));
+  }
+  return out;
 }
 
 // ---------- Quy tắc quan trọng nhất: đúng môi trường, đúng thư mục ----------
@@ -259,6 +274,15 @@ test('gọi runBackup nhiều lần cùng lúc: chạy lần đầu, rồi đún
   } finally {
     appEvents.removeEventListener('backup-status', onStatus);
   }
+});
+
+test('một lần backup ném lỗi bất ngờ không làm kẹt các lần sau', async () => {
+  const { root } = await seed();
+  const broken = runBackup(null); // tham số hỏng: lần chạy này ném lỗi thay vì trả { ok: false }
+  const waiting = runBackup({ reason: 'manual', root, env: TEST });
+  await rejects(broken);
+  equal((await waiting).ok, true, 'lần đang chờ vẫn được chạy');
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true, 'các lần sau cũng vậy');
 });
 
 test('thư mục có bộ dữ liệu khác: dừng, không ghi gì', async () => {
@@ -481,4 +505,74 @@ test('thong-tin.json hỏng và moi-nhat.json hỏng: dừng với kind error, k
   equal(result.message, 'File thong-tin.json trong thư mục backup bị hỏng. Hãy xóa file đó rồi bấm “Backup ngay”.');
   deepEqual(await snapshot(root), before);
   equal((await getBackupState()).dirty, true);
+});
+
+// ---------- Không bao giờ thay moi-nhat.json của nơi khác mà không giữ lại (design 9.7 quy tắc 4) ----------
+test('giành quyền máy chính: bản của máy kia được chép sang truoc-ghi-de-…, lần backup sau không chép thêm', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ deviceId: 'may-khac' }));
+  await rawWrite(root, 'ban-thu/moi-nhat.json', 'BAN CUA MAY KIA');
+  await setBackupFlags({ claimPending: true });
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  deepEqual(await overwriteCopies(root), ['BAN CUA MAY KIA']);
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  equal((await overwriteCopies(root)).length, 1, 'giờ là file của chính máy này: ghi thẳng');
+});
+
+test('thiếu thong-tin.json, moi-nhat.json của bộ dữ liệu khác: dừng, không ghi gì', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/moi-nhat.json', latestOf('bo-du-lieu-khac'));
+  const before = await snapshot(root);
+  const result = await runBackup({ reason: 'manual', root, env: TEST });
+  equal(result.ok, false);
+  equal(result.kind, 'collection-mismatch');
+  deepEqual(await snapshot(root), before);
+});
+
+test('thiếu thong-tin.json, moi-nhat.json đọc không được: vẫn backup được và giữ bản sao', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/moi-nhat.json', '{ cắt dở');
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+  deepEqual(await overwriteCopies(root), ['{ cắt dở']);
+});
+
+test('thong-tin.json rỗng hoặc bị xóa, cùng bộ dữ liệu: không rõ máy nào ghi nên giữ bản sao trước khi ghi', async () => {
+  const { root } = await seed();
+  for (const [info, label] of [['', 'thong-tin.json rỗng'], [null, 'thiếu thong-tin.json']]) {
+    await cleanRoot();
+    const same = latestOf((await getCollection()).collectionId);
+    if (info !== null) await rawWrite(root, 'ban-thu/thong-tin.json', info);
+    await rawWrite(root, 'ban-thu/moi-nhat.json', same);
+    equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, true);
+    deepEqual(await overwriteCopies(root), [same], label);
+  }
+});
+
+test('chép bản của máy kia không được thì dừng: moi-nhat.json và thong-tin.json còn nguyên', async () => {
+  const { root } = await seed();
+  await rawWrite(root, 'ban-thu/thong-tin.json', await otherInfo({ deviceId: 'may-khac' }));
+  await rawWrite(root, 'ban-thu/moi-nhat.json', 'BAN CUA MAY KIA');
+  await rawWrite(root, 'ban-thu/lich-su', 'một FILE tên lich-su: không tạo được thư mục cùng tên');
+  const info = await rawRead(root, 'ban-thu/thong-tin.json');
+  await setBackupFlags({ claimPending: true });
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).ok, false);
+  equal(await rawRead(root, 'ban-thu/moi-nhat.json'), 'BAN CUA MAY KIA');
+  equal(await rawRead(root, 'ban-thu/thong-tin.json'), info);
+  equal((await getBackupState()).dirty, true);
+});
+
+// Hộp thoại chọn thư mục dùng chung readFolderInfo: app trống phải được mời khôi phục, không được coi là thư mục mới.
+test('app trống, thư mục thiếu thong-tin.json nhưng có moi-nhat.json của bộ khác: đề nghị khôi phục', async () => {
+  const root = await cleanRoot();
+  await openDatabase();
+  await rawWrite(root, 'ban-thu/moi-nhat.json', latestOf('bo-du-lieu-khac', 7));
+  const read = await readFolderInfo({ root, env: TEST });
+  equal(read.ok, true);
+  equal(read.info?.counts?.cards, 7, 'hộp thoại ghi được số thẻ trong thư mục');
+  equal(decideFolderAction({
+    folderName: 'Flashcard Backup', info: read.info, collectionId: (await getCollection()).collectionId,
+    deviceId: await getLocal('deviceId'), appIsEmpty: await isAppEmpty(),
+  }), 'offer-restore');
+  equal((await runBackup({ reason: 'manual', root, env: TEST })).kind, 'collection-mismatch');
+  equal(await rawRead(root, 'ban-thu/moi-nhat.json'), latestOf('bo-du-lieu-khac', 7));
 });

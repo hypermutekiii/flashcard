@@ -150,7 +150,11 @@ Thử ở Mốc 3, trên bản thật `https://hypermutekiii.github.io/flashcard
    - "Ghi đè": hỏi gõ `GHI ĐÈ`; nút Xác nhận chỉ bật khi gõ đúng. Sau khi xác nhận, `moi-nhat.json` cũ nằm trong `lich-su\truoc-ghi-de-….json`, `moi-nhat.json` mới là dữ liệu của máy này.
    - Hủy hay bấm ra ngoài ở bất kỳ bước nào: thư mục không được lưu và không có file nào bị ghi.
 4. Máy mới, app còn trống, chọn thư mục đã có backup: hiện "Thư mục này đã có backup (… thẻ, lần cuối …). Khôi phục dữ liệu từ backup này?". Đồng ý: mở màn hình Khôi phục.
-5. Dữ liệu đã chuyển sang máy khác: trên máy phụ, chọn thư mục mà máy chính đang ghi: hỏi "Dùng máy này làm máy chính?". Đồng ý: backup ghi được. Quay lại máy cũ: dòng trạng thái báo "Dữ liệu đã chuyển sang máy khác" kèm nút "Dùng máy này làm máy chính…"; "Không" thì không ghi gì.
+5. Dữ liệu đã chuyển sang máy khác: trên máy phụ, chọn thư mục mà máy chính đang ghi: hiện hộp "Dữ liệu đã chuyển sang máy khác", ghi rõ trong thư mục có bao nhiêu thẻ và lần ghi cuối.
+   - Hủy: thư mục không được lưu, không có file nào bị ghi.
+   - "Khôi phục từ backup này": mở màn hình Khôi phục với "Bản mới nhất" của máy chính.
+   - "Dùng dữ liệu của máy này": backup ghi được. `moi-nhat.json` cũ (có thẻ mới của máy kia) nằm trong `lich-su\truoc-ghi-de-….json`, `moi-nhat.json` mới là dữ liệu của máy này. Bấm "Backup ngay" lần nữa: không có thêm file `truoc-ghi-de-…`.
+   - Quay lại máy kia: dòng trạng thái báo "Dữ liệu đã chuyển sang máy khác" kèm nút "Dùng máy này làm máy chính…"; bấm vào ra đúng hộp trên.
 6. Khi thư mục đang dùng bị một bộ dữ liệu khác ghi vào (ví dụ app ở trình duyệt khác cùng chọn thư mục đó và ghi đè), bấm "Backup ngay": dòng trạng thái vàng "Thư mục backup đang chứa dữ liệu khác" có nút "Xử lý…", bấm ra đúng hộp ba lựa chọn ở mục 3.
 
 ### Task 28: màn hình Cài đặt đầy đủ

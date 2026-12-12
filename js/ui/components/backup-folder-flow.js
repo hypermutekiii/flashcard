@@ -26,7 +26,7 @@ export function toastBackupResult(result) {
 }
 
 function infoSummary(info) {
-  if (!info.counts && !info.lastBackupAt) return 'chưa rõ số thẻ và ngày ghi'; // thong-tin.json hỏng, chỉ biết bộ dữ liệu từ moi-nhat.json
+  if (!info.counts && !info.lastBackupAt) return 'chưa rõ số thẻ và ngày ghi'; // suy ra từ moi-nhat.json mà file đó không ghi
   const cards = info.counts?.cards ?? 0;
   const when = info.lastBackupAt ? `lần cuối ${formatDateTime(info.lastBackupAt)}` : 'chưa rõ ngày ghi';
   return `${cards} thẻ, ${when}`;
@@ -74,19 +74,25 @@ async function collectionMismatchFlow(handle, info) {
   }
 }
 
-/** Dữ liệu đã chuyển sang máy khác: hỏi có giành quyền máy chính không. */
+/**
+ * Dữ liệu đã chuyển sang máy khác: nói rõ trong thư mục có gì rồi cho chọn lấy dữ liệu của máy kia về, hay dùng dữ liệu
+ * của máy này (giành quyền máy chính; runBackup chép bản của máy kia sang lich-su/ trước khi thay). Hủy thì không lưu gì.
+ */
 async function deviceMismatchFlow(handle, info) {
-  const when = info.lastBackupAt ? ` (lần ghi cuối ${formatDateTime(info.lastBackupAt)})` : '';
-  const yes = await confirmDialog({
-    title: 'Dùng máy này làm máy chính?',
-    message: `Dữ liệu đã chuyển sang máy khác${when}. Dùng máy này làm máy chính? Máy kia sẽ ngừng ghi backup.`,
-    confirmLabel: 'Dùng máy này',
-    cancelLabel: 'Không',
+  const choice = await choiceDialog({
+    title: 'Dữ liệu đã chuyển sang máy khác',
+    message: `Backup trong thư mục: ${infoSummary(info)}. Thẻ mới tạo ở máy kia chưa có trên máy này; muốn lấy về thì chọn “Khôi phục từ backup này”. Nếu dùng dữ liệu của máy này, bản của máy kia được giữ lại trong lich-su/ và máy kia ngừng ghi backup.`,
+    choices: [
+      { id: 'restore', label: 'Khôi phục từ backup này' },
+      { id: 'claim', label: 'Dùng dữ liệu của máy này', danger: true },
+    ],
   });
-  if (!yes) return;
-  await saveAndNotify(handle);
-  await setBackupFlags({ claimPending: true });
-  toastBackupResult(await runBackup({ reason: 'manual' }));
+  if (choice === 'restore') await openRestoreFromFolder(handle);
+  else if (choice === 'claim') {
+    await saveAndNotify(handle);
+    await setBackupFlags({ claimPending: true });
+    toastBackupResult(await runBackup({ reason: 'manual' }));
+  }
 }
 
 /** Máy mới, app còn trống, thư mục đã có backup: đề nghị khôi phục. */

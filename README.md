@@ -71,6 +71,8 @@ Nếu lệnh dừng, nó nói rõ lý do và trả mọi thứ về như trướ
 4. Chọn thư mục backup cũ. App nhận ra backup, hiện tóm tắt, bạn bấm "Khôi phục".
 5. Từ đây máy mới là máy chính. Nếu máy cũ còn mở app, nó sẽ báo "Dữ liệu đã chuyển sang máy khác" và ngừng ghi backup.
 
+Muốn quay lại dùng máy cũ: trên máy cũ chọn "Khôi phục từ backup này" để lấy thẻ mới nhất về, không phải "Dùng dữ liệu của máy này" (lựa chọn đó thay backup bằng thẻ cũ của máy cũ; bản của máy kia vẫn được giữ trong `lich-su\`).
+
 ## Cảnh báo để không mất thẻ
 
 - Khi gỡ app khỏi Edge, **đừng** chọn xóa dữ liệu.

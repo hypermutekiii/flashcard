@@ -4,6 +4,7 @@
 // Quy tắc đang giữ:
 //  - Mỗi lúc chỉ MỘT lần backup chạy. Gọi thêm lúc đang chạy thì chờ, rồi chạy đúng một lần nữa (gộp mọi lời gọi chờ).
 //  - Gặp bộ dữ liệu khác hay máy chính khác thì dừng TRƯỚC khi ghi bất cứ gì.
+//  - Được phép thay moi-nhat.json mà máy này không chắc là do mình ghi: chép nguyên văn nó sang lich-su/truoc-ghi-de-… trước.
 //  - Lỗi không bao giờ động tới file đã có và không tắt cờ "chưa backup".
 //  - Cờ "chưa backup" chỉ tắt khi không có thay đổi nào xảy ra trong lúc backup (dirtyAfterBackup).
 //  - Backup không bao giờ tải lại trang hay đụng tới phiên ôn.
@@ -71,27 +72,38 @@ export async function writeSnapshot({ root, env, relPath }) {
 
 /**
  * Thông tin hiệu lực của thư mục backup, dùng chung cho runBackup và các hộp thoại chọn thư mục (để mã bộ dữ liệu
- * người dùng đồng ý ghi đè đúng là mã runBackup sẽ đối chiếu). Đọc `<sub>/thong-tin.json`; rỗng hay hỏng thì hỏi moi-nhat.json.
- * @returns {Promise<{ok:true, info:object|null} | {ok:false, kind:string, message:string}>}
+ * người dùng đồng ý ghi đè đúng là mã runBackup sẽ đối chiếu). Đọc `<sub>/thong-tin.json`; KHÔNG CÓ, rỗng hay hỏng thì
+ * hỏi moi-nhat.json xem thư mục thuộc bộ dữ liệu nào (design 9.7 quy tắc 4).
+ *  - `info`: null là thư mục mới (hoặc moi-nhat.json đọc không được và người dùng đã xóa thong-tin.json theo lời báo).
+ *  - `derived: true`: `info` suy ra từ moi-nhat.json, nên KHÔNG RÕ máy nào ghi. `deviceId` trong đó chỉ là giá trị của
+ *    máy này để qua bước đối chiếu bộ dữ liệu, không phải bằng chứng; runBackup dựa vào cờ này để giữ bản sao.
+ * @returns {Promise<{ok:true, info:object|null, derived:boolean} | {ok:false, kind:string, message:string}>}
  */
 export async function readFolderInfo({ root, env }) {
   const sub = env.backupSubfolder;
   const infoText = await readText(root, env, `${sub}/thong-tin.json`);
   let info = infoText === null ? null : parseInfo(infoText);
-  if (infoText !== null && info === null) {
-    // thong-tin.json rỗng hay hỏng. Thứ tự ghi là ảnh → moi-nhat → ngày → thong-tin, nên file rỗng gần như chắc chắn là
-    // lần backup đầu của máy này bị ngắt. Nhưng không đoán bừa: hỏi moi-nhat.json xem thư mục thuộc bộ dữ liệu nào.
+  let derived = false;
+  if (info === null) {
+    // Không có thong-tin.json chưa chắc là thư mục mới: có thể Drive chưa đồng bộ xong, file bị xóa, hay lần backup đầu
+    // bị ngắt (thứ tự ghi là ảnh → moi-nhat → ngày → thong-tin). Không đoán bừa: moi-nhat.json nói thư mục của bộ nào.
     const latestText = await readText(root, env, `${sub}/moi-nhat.json`);
     if (latestText !== null && latestText.trim() !== '') {
       const parsed = parseBackupText(latestText);
       const other = parsed.ok ? parsed.backup?.collectionId : null;
       if (typeof other !== 'string' || other === '') {
+        // Người dùng đã xóa thong-tin.json theo lời báo dưới đây: cho ghi; runBackup chép file hỏng sang lich-su/ trước
+        if (infoText === null) return { ok: true, info: null, derived };
         return { ok: false, kind: 'error', message: 'File thong-tin.json trong thư mục backup bị hỏng. Hãy xóa file đó rồi bấm “Backup ngay”.' };
       }
-      info = { collectionId: other, deviceId: await getLocal('deviceId') }; // cùng máy này; chỉ để đối chiếu bộ dữ liệu
+      derived = true;
+      info = {
+        collectionId: other, deviceId: await getLocal('deviceId'),
+        lastBackupAt: parsed.backup.exportedAt, counts: parsed.backup.counts, // cho hộp thoại ghi rõ trong thư mục có gì
+      };
     } // không có hoặc rỗng: thư mục mới (info = null)
   }
-  return { ok: true, info };
+  return { ok: true, info, derived };
 }
 
 // ---------- Một lần backup ----------
@@ -141,10 +153,14 @@ async function attempt({ root, env, afterDump }) {
   // Bước 4
   await writeMissingImages(root, env, dump);
 
-  // Bước 5: ghi đè một lần thì giữ nguyên văn bản cũ, tên không bao giờ trùng file truoc-… có sẵn
-  if (state.overwriteOnce && info && state.overwriteOnce === info.collectionId) {
+  // Bước 5: không bao giờ thay moi-nhat.json của nơi khác mà không giữ lại (design 9.7 quy tắc 4). Chỉ khi thong-tin.json
+  // ghi đúng bộ dữ liệu này VÀ đúng máy này mới ghi thẳng; mọi đường khác tới được đây (giành quyền máy chính, sau khi
+  // khôi phục, gõ GHI ĐÈ, không rõ máy nào ghi) đều chép nguyên văn bản cũ trước. Chép lỗi thì dừng, bản cũ còn nguyên.
+  const mine = info !== null && !read.derived && info.collectionId === collectionId && info.deviceId === deviceId;
+  if (!mine) {
     const old = await readText(root, env, `${sub}/moi-nhat.json`);
-    if (old !== null) {
+    if (old !== null && old.trim() !== '') {
+      // Tên không bao giờ trùng file truoc-… có sẵn
       const name = uniqueFileName(beforeOverwriteFileName(now), await listNames(root, env, `${sub}/lich-su`));
       await writeText(root, env, `${sub}/${name}`, old);
     }
@@ -209,7 +225,8 @@ function start(options) {
 export function runBackup(options = {}) {
   if (queued !== null) return queued;
   if (current === null) return start(options);
-  queued = current.then(() => { queued = null; return start(options); });
+  const next = () => { queued = null; return start(options); };
+  queued = current.then(next, next); // lần trước ném lỗi thì lần chờ vẫn phải chạy, không thì mọi backup sau đó kẹt luôn
   return queued;
 }
 
