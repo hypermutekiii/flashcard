@@ -271,12 +271,14 @@ flashcard/
   - `id` cố định, **không bao giờ đổi** (đổi thì Edge coi là một app khác);
   - icon PNG 192 px, 512 px và loại maskable.
 - `sw.js` lưu sẵn mọi file của app và thư viện theo một danh sách ghi rõ từng file, kèm hằng số `APP_VERSION`. App lấy file từ bộ nhớ đệm trước (cache-first) nên chạy được khi không có mạng. Không lưu `docs/`, `tests/`, `tools/`.
+  - Máy chủ của GitHub có thể còn giữ file cũ tới khoảng 10 phút sau khi đưa bản mới lên. Vì vậy tải xong, service worker mới đối chiếu `js/version.js` vừa tải với `APP_VERSION` của nó; lệch thì **từ chối cài**, app vẫn chạy bản cũ và tự thử lại ở lần mở sau. Mỗi phiên bản chỉ đọc bộ nhớ đệm của chính nó. *(Claude thêm sau review toàn nhánh: trộn file của hai phiên bản làm app hỏng tới tận bản phát hành sau.)*
+  - Tin nhắn `SKIP_WAITING` mà nút "Cập nhật" gửi cho service worker **không bao giờ đổi tên**, vì trang của bản cũ phải nói chuyện được với service worker của bản mới.
 - Khi có bản mới, service worker mới tải xong thì đứng chờ. App hiện "Có bản mới · Cập nhật" ở màn hình chính. Thông báo này **không bao giờ** hiện trong màn hình ôn, và app không tự tải lại. Bấm "Cập nhật" thì bản mới chạy và trang tải lại.
 - Trên localhost, mặc định **không** đăng ký service worker, để code mới luôn được nạp. Thêm `?sw=1` vào cuối địa chỉ để thử chế độ offline. *(Claude chọn)*
 - `APP_VERSION` (ví dụ `1.0.0`) hiện trong Cài đặt và tăng mỗi lần đưa lên GitHub Pages. Nó khác `SCHEMA_VERSION` (mục 7.2). Số này nằm ở hai chỗ: `js/version.js` và `sw.js` (trình duyệt chỉ biết có bản mới khi chính file `sw.js` đổi). `npm test` có test kiểm tra hai chỗ luôn bằng nhau.
 - **Đưa lên GitHub chỉ bằng một lệnh: `npm run phat-hanh`**, không bao giờ push tay. *(Chủ dự án yêu cầu: không phải tự nhớ tăng số phiên bản.)* Lệnh chạy trên nhánh `main` và làm lần lượt:
   1. kiểm tra đang ở nhánh `main`, không còn thay đổi chưa commit, và đã có remote `origin`. File mới trong `js/`, `css/`, `lib/`, `icons/` mà quên thêm vào git cũng tính là chưa commit: trên máy app vẫn chạy, nhưng bản trên GitHub sẽ thiếu file. *(Claude chọn)*
-  2. kiểm tra repo không chứa thẻ, ảnh của thẻ (`.webp`), file `.csv`, `.apkg` hay file backup (repo công khai; cùng mẫu kiểm tra ở Task 30 của kế hoạch chặng 1). Kiểm cả file đang có lẫn mọi file nằm trong các commit sắp đẩy lên (file đã xóa ở commit sau vẫn bị đẩy lên cùng commit cũ), và đọc đúng tên file có dấu tiếng Việt;
+  2. kiểm tra repo không chứa thẻ, ảnh của thẻ (`.webp`), file `.csv`, `.apkg` hay file backup, kể cả các tên do app tự đặt trong thư mục backup như `moi-nhat.json`, `2026-12-10.json` (repo công khai; cùng mẫu kiểm tra ở Task 30 của kế hoạch chặng 1). Kiểm cả file đang có lẫn mọi file nằm trong các commit sắp đẩy lên (file đã xóa ở commit sau vẫn bị đẩy lên cùng commit cũ), và đọc đúng tên file có dấu tiếng Việt;
   3. tăng số vá của `APP_VERSION` ở cả `js/version.js` và `sw.js` (ví dụ `1.0.0` → `1.0.1`);
   4. chạy **cả hai bộ test**, lần lượt `npm test` rồi `npm run test:browser`. Chỉ cần một bộ có test hỏng, không chạy được hoặc không có test nào chạy là dừng hẳn: không commit, không push, trả hai file về số cũ, và ghi rõ bộ nào, test nào hỏng. *(Chủ dự án yêu cầu.)* Bấm Ctrl+C hay đóng cửa sổ giữa chừng thì hai file cũng về số cũ;
   5. commit "Phát hành phiên bản X.Y.Z", chỉ gồm hai file phiên bản;
@@ -460,7 +462,8 @@ Thư mục                                            đến hạn
   3. băm SHA-256;
   4. lưu vào kho `media`;
   5. chèn `![](media:<id>)` tại vị trí con trỏ.
-- **Ctrl+Enter:** lưu và mở ngay thẻ mới, giữ nguyên thư mục, kiểu và tag. **Esc:** đóng; nếu chưa lưu thì app hỏi trước.
+- **Ctrl+Enter:** lưu và mở ngay thẻ mới, giữ nguyên thư mục, kiểu và tag. **Esc:** đóng; nếu chưa lưu thì app hỏi trước. Đóng cửa sổ hay tải lại trang khi còn nội dung chưa lưu thì Edge cũng hỏi trước.
+- **Lưu lúc ảnh vừa dán còn đang xử lý:** app chờ ảnh chèn xong rồi mới lưu, và tạm khóa các ô nhập trong lúc chờ. Có ảnh bị lỗi thì không lưu, nội dung đang gõ giữ nguyên. *(Claude thêm sau review toàn nhánh: trước đó thẻ báo "Đã lưu" mà thiếu ảnh.)*
 - Công thức lỗi không làm hỏng thẻ: chỗ lỗi hiện chữ đỏ kèm công thức gốc.
 - Nội dung không được chứa HTML thô: thẻ `<...>` hiện ra như chữ thường. Nhờ vậy dữ liệu sạch và an toàn.
 - Link chỉ chấp nhận `http` và `https`, và mở ra cửa sổ trình duyệt. Link kiểu khác hiện như chữ thường. *(Claude chọn)*
@@ -558,6 +561,7 @@ Người dùng chọn **một thư mục cha** trong Google Drive. Bên trong, a
     lich-su\2026-12-10.json                 ← bản đầu tiên của mỗi ngày
     lich-su\truoc-nang-cap-v1-2027-02-01.json
     lich-su\truoc-khoi-phuc-2027-03-05-2130.json
+    lich-su\truoc-ghi-de-2027-03-06-0915.json
     anh\3f9a1c….webp                        ← mỗi ảnh một file, tên = mã SHA-256, chỉ ghi một lần
   ban-thu\                                  ← cùng cấu trúc; chỉ bản thử ghi vào đây
 ```
@@ -619,11 +623,17 @@ Người dùng chọn **một thư mục cha** trong Google Drive. Bên trong, a
    File được ghi ra một file tạm rồi mới thay thế file cũ (File System Access API vẫn làm như vậy), nên `moi-nhat.json` không bao giờ bị ghi dở.
 2. **Lịch sử:** lần ghi đầu tiên mỗi ngày (theo lịch của máy) tạo thêm `lich-su/YYYY-MM-DD.json`. Giữ 30 file ngày gần nhất, cộng file đầu tiên của mỗi tháng (giữ mãi). Các file `truoc-…` cũng giữ mãi và **không bao giờ bị ghi chồng**: nếu tên đã có (ví dụ khôi phục hai lần trong cùng một phút), app thêm `-2`, `-3`… vào cuối tên, như `truoc-khoi-phuc-2027-03-05-2130-2.json`. *(Claude thêm khi rà kế hoạch: tên chỉ chính xác tới phút, nên khôi phục nhầm rồi khôi phục lại ngay sẽ đè mất bản chụp dữ liệu thật.)* File ngày có kích thước 0 byte là dấu hiệu lần ghi trước bị ngắt, nên coi như chưa có và được ghi lại.
 3. **Ảnh:** chỉ ghi vào `anh/` khi chưa có file cùng tên. App không bao giờ xóa gì trong `anh/`. Ngoại lệ duy nhất cho việc ghi đè: file ảnh 0 byte (lần ghi trước bị ngắt giữa chừng) coi như chưa có và được ghi lại bằng ảnh thật; file có nội dung thì không bao giờ ghi lại.
-4. **Mã bộ dữ liệu và máy chính.** `collectionId` được tạo một lần, khi bộ dữ liệu ra đời. `deviceId` được tạo một lần cho mỗi lần cài trên một máy. Trước mỗi lần ghi, app đọc `thong-tin.json`. Nếu file này rỗng hoặc không đọc được, app đọc `moi-nhat.json`: không có hoặc rỗng thì coi là thư mục mới; đọc được thì lấy `collectionId` của nó (cùng máy này) để kiểm tra như dưới đây; có mà hỏng thì **dừng ghi** và báo “File thong-tin.json trong thư mục backup bị hỏng. Hãy xóa file đó rồi bấm “Backup ngay”.”. Các trường hợp:
-   - chưa có file: thư mục mới, ghi bình thường;
+4. **Mã bộ dữ liệu và máy chính.** `collectionId` được tạo một lần, khi bộ dữ liệu ra đời. `deviceId` được tạo một lần cho mỗi lần cài trên một máy. Trước mỗi lần ghi, app đọc `thong-tin.json`. Nếu file này **không có**, rỗng hoặc không đọc được, app đọc `moi-nhat.json`:
+   - không có hoặc rỗng: thư mục mới, ghi bình thường;
+   - đọc được: lấy `collectionId` của nó để kiểm tra như dưới đây, còn máy nào ghi thì coi là **không rõ**;
+   - có mà hỏng: nếu `thong-tin.json` cũng hỏng thì **dừng ghi** và báo “File thong-tin.json trong thư mục backup bị hỏng. Hãy xóa file đó rồi bấm “Backup ngay”.”; nếu không có `thong-tin.json` (người dùng đã xóa theo lời báo) thì ghi, sau khi giữ bản sao như dưới đây.
+
+   Các trường hợp khi đã biết `collectionId`:
    - cùng `collectionId` và cùng `deviceId`: ghi bình thường;
    - khác `collectionId`: **dừng ghi** và hỏi người dùng chọn "Khôi phục từ backup này", "Chọn thư mục khác" hoặc "Ghi đè" (muốn ghi đè phải gõ chữ `GHI ĐÈ`);
-   - cùng `collectionId` nhưng khác `deviceId`: một máy khác đã thành máy chính. App **dừng ghi** và báo "Dữ liệu đã chuyển sang máy khác". Muốn giành lại quyền máy chính thì phải xác nhận.
+   - cùng `collectionId` nhưng khác `deviceId`: một máy khác đã thành máy chính. App **dừng ghi** và báo "Dữ liệu đã chuyển sang máy khác". Hộp thoại ghi rõ trong thư mục có gì (số thẻ, lần ghi cuối) và cho chọn: "Khôi phục từ backup này" (lấy dữ liệu của máy kia về), "Dùng dữ liệu của máy này", hoặc không làm gì.
+
+   **Không bao giờ thay `moi-nhat.json` của nơi khác mà không giữ lại.** Chỉ khi `thong-tin.json` ghi đúng bộ dữ liệu này và đúng máy này thì app mới ghi thẳng. Mọi trường hợp còn lại được phép ghi (giành quyền máy chính, sau khi khôi phục, gõ `GHI ĐÈ`, không rõ máy nào ghi) thì app chép nguyên văn `moi-nhat.json` cũ sang `lich-su/truoc-ghi-de-YYYY-MM-DD-HHmm.json` trước. *(Claude sửa sau review toàn nhánh: trước đó giành quyền máy chính làm mất thẻ mới của máy kia khỏi thư mục.)*
 5. **Bản thử không bao giờ ghi vào `ban-that/`.** Mọi lệnh ghi đều đi qua một hàm kiểm tra duy nhất trong `js/core/backup-policy.js`. Ghi vào thư mục con không đúng môi trường là lỗi ngay, và có test cho quy tắc này. Bản thử được phép **đọc** `ban-that/` để thử khôi phục. Bản thật không đọc `ban-thu/`. *(Claude chọn phần bản thật không đọc `ban-thu/`.)*
 6. **Quyền ghi thư mục:** handle của thư mục được lưu trong kho `local`. Nếu Edge hỏi lại quyền, màn hình chính hiện nút "Bấm để tiếp tục backup" (chỉ một cú bấm). Khi Edge hỏi, nên chọn "Cho phép mỗi lần truy cập". Nếu người dùng chọn nhầm thư mục `ban-that` hay `ban-thu` thay vì thư mục cha, app nhận ra và nhắc chọn lại.
 7. **Trạng thái trên màn hình chính:**
@@ -635,9 +645,9 @@ Người dùng chọn **một thư mục cha** trong Google Drive. Bên trong, a
 8. **Lần đầu mở bản thật:** app gọi `navigator.storage.persist()` (kết quả hiện trong Cài đặt), rồi hướng dẫn chọn thư mục backup. Người dùng có thể bấm "Để sau", nhưng khi đó trạng thái backup chuyển đỏ ngay. *(Claude chọn)*
 9. **Xuất bằng tay:** nút "Xuất backup (.json)" tạo một file duy nhất có ảnh nằm bên trong, tên `flashcard-backup-YYYY-MM-DD-HHmm.json`.
 10. **Khôi phục.** Nguồn khôi phục là thư mục backup (bản mới nhất, hoặc một bản trong `lich-su/`) hoặc một file .json. Các bước:
-    - **Kiểm tra trước:** đúng `format`; `schemaVersion` không lớn hơn của app; đủ các trường bắt buộc; mọi tham chiếu đều hợp lệ (thẻ → ghi chú → thư mục). Nếu thiếu file của một ảnh được nhắc tới thì app cảnh báo nhưng không chặn. Ảnh trong file mà không có dữ liệu (không có cả `file` lẫn `dataBase64`) cũng chỉ bị cảnh báo; thẻ dùng ảnh đó sẽ hiện [thiếu ảnh]. File hỏng hoặc sai định dạng thì app **từ chối, không đụng tới dữ liệu đang có**, và nói rõ lý do.
+    - **Kiểm tra trước:** đúng `format`; `schemaVersion` không lớn hơn của app; đủ các trường bắt buộc; mọi tham chiếu đều hợp lệ (thẻ → ghi chú → thư mục). Một cài đặt có giá trị ngoài giới hạn thì app cảnh báo và dùng giá trị mặc định cho riêng cài đặt đó, không từ chối cả file. Nếu thiếu file của một ảnh được nhắc tới thì app cảnh báo nhưng không chặn. Ảnh trong file mà không có dữ liệu (không có cả `file` lẫn `dataBase64`) cũng chỉ bị cảnh báo; thẻ dùng ảnh đó sẽ hiện [thiếu ảnh]. File hỏng hoặc sai định dạng thì app **từ chối, không đụng tới dữ liệu đang có**, và nói rõ lý do.
     - **Tóm tắt để xác nhận:** ngày backup, môi trường, số thư mục, số ghi chú, số thẻ, số lần ôn, số ảnh, đặt cạnh số liệu hiện tại. File có `environment` là `ban-thu` thì app thêm cảnh báo đỏ và đòi xác nhận thêm một lần.
-    - **Sau khi xác nhận:** app backup dữ liệu hiện tại vào `lich-su/truoc-khoi-phuc-YYYY-MM-DD-HHmm.json` (nếu đã có thư mục backup), rồi thay toàn bộ dữ liệu, kể cả cài đặt, trong một giao dịch. Từ đó app mang `collectionId` của bản backup, và máy này thành máy chính.
+    - **Sau khi xác nhận:** app backup dữ liệu hiện tại vào `lich-su/truoc-khoi-phuc-YYYY-MM-DD-HHmm.json`. Chưa có thư mục backup thì app tải dữ liệu hiện tại về thành một file và hỏi người dùng đã thấy file trong thư mục Tải xuống chưa; chưa xác nhận thì chưa thay gì. Sau đó app thay toàn bộ dữ liệu, kể cả cài đặt, trong một giao dịch. Từ đó app mang `collectionId` của bản backup, và máy này thành máy chính.
 11. **Chọn thư mục đã có backup** (ví dụ khi cài trên máy mới): app đọc `thong-tin.json`. Nếu app đang trống, app đề xuất khôi phục, kèm tóm tắt như ở quy tắc 10. Nếu app đã có dữ liệu và `collectionId` khác, app xử lý như quy tắc 4.
 
 ### 9.8 Đổi máy (sẽ ghi vào README.md)
@@ -876,12 +886,12 @@ Người dùng nên đọc lướt danh sách này; muốn đổi điều nào t
 13. **Nhãn bản thử ghi đúng tên máy:** "BẢN THỬ - localhost" hoặc "BẢN THỬ - 127.0.0.1". Hai địa chỉ này là hai địa chỉ gốc khác nhau, dữ liệu riêng; nhãn giúp không nhầm. Địa chỉ dùng hằng ngày là `http://localhost:8080`.
 14. **Icon app** được vẽ bằng một script Node nhỏ (`tools/make-icons.mjs`), không cần phần mềm vẽ.
 15. **manifest `id`** là `"/flashcard/"` và không bao giờ đổi.
-16. **`.gitignore`** chặn `*.csv`, `*.webp`, `*.apkg`, `flashcard-backup-*.json`, `ban-that/`, `ban-thu/`.
+16. **`.gitignore`** chặn `*.csv`, `*.webp`, `*.apkg`, `flashcard-backup-*.json`, `ban-that/`, `ban-thu/`, và các tên file app tự đặt trong thư mục backup (`moi-nhat.json`, `thong-tin.json`, `truoc-*.json`, `YYYY-MM-DD.json`).
 17. **Biểu tượng Phosphor** được chép nguyên file `.svg`, rồi tô màu bằng CSS `mask-image` (nền `currentColor`). Nhờ vậy biểu tượng tự đổi màu theo chế độ sáng/tối mà không phải sửa file của thư viện. Mỗi biểu tượng dùng tới đều chép cả bản `regular` lẫn bản `fill`.
 18. **Màu sáng/tối** viết bằng hàm CSS `light-dark()` cùng thuộc tính `color-scheme`, nên mỗi màu chỉ khai báo một lần. Cài đặt "Giao diện" lưu trong `meta.settings.theme` (`'auto'`, `'light'` hoặc `'dark'`, mặc định `'auto'`). App chép thêm giá trị này vào `localStorage`, để lúc mở app có màu đúng ngay, không bị nháy màu.
 19. **File backup có thêm trường `collectionCreatedAt`** (ngay sau `collectionId`). Mục 9.7 chưa có chỗ lưu ngày tạo bộ dữ liệu; thiếu nó thì khôi phục xong sẽ mất ngày này. Ví dụ ở mục 9.7 đã có trường này.
-20. **"Ghi đè" thư mục backup của bộ dữ liệu khác:** trước khi ghi, app chép `moi-nhat.json` cũ sang `lich-su/truoc-ghi-de-YYYY-MM-DD-HHmm.json` (giữ mãi, như các file `truoc-…` khác). Ghi đè có hiệu lực đúng một lần. Quyền ghi đè chỉ áp dụng cho đúng bộ dữ liệu đang có trong thư mục lúc người dùng gõ `GHI ĐÈ` (app nhớ mã bộ dữ liệu đó); chọn hay đổi thư mục backup thì quyền này mất.
-21. **Giành quyền máy chính** (sau khi khôi phục, hoặc khi người dùng xác nhận "Dùng máy này làm máy chính") chỉ bỏ qua kiểm tra `deviceId`. Nó không bao giờ cho ghi vào thư mục của **bộ dữ liệu khác**; việc đó chỉ làm được bằng "Ghi đè" có gõ `GHI ĐÈ`.
+20. **"Ghi đè" thư mục backup của bộ dữ liệu khác:** trước khi ghi, app chép `moi-nhat.json` cũ sang `lich-su/truoc-ghi-de-YYYY-MM-DD-HHmm.json` (giữ mãi, như các file `truoc-…` khác). Ghi đè có hiệu lực đúng một lần. Quyền ghi đè chỉ áp dụng cho đúng bộ dữ liệu đang có trong thư mục lúc người dùng gõ `GHI ĐÈ` (app nhớ mã bộ dữ liệu đó); chọn hay đổi thư mục backup thì quyền này mất. Việc giữ bản sao này áp dụng cho **mọi** lần thay bản của nơi khác, không chỉ khi gõ `GHI ĐÈ` (mục 9.7 quy tắc 4).
+21. **Giành quyền máy chính** (sau khi khôi phục, hoặc khi người dùng chọn "Dùng dữ liệu của máy này") chỉ bỏ qua kiểm tra `deviceId`. Nó không bao giờ cho ghi vào thư mục của **bộ dữ liệu khác**; việc đó chỉ làm được bằng "Ghi đè" có gõ `GHI ĐÈ`. Bản mới nhất của máy kia luôn được chép sang `lich-su/` trước khi bị thay.
 22. **Nhập CSV:** thẻ nhập vào có `createdAt` tăng dần 1 ms theo thứ tự dòng, để thẻ mới ra đúng thứ tự trong file. Tên cột so sau khi bỏ dấu, nên "Mặt trước" cũng được nhận như `mat_truoc`. Dòng không ghi thư mục mà cũng chưa chọn thư mục mặc định thì là lỗi.
 23. **Danh sách thẻ** xếp theo lần sửa gần nhất (mới sửa lên trước).
 24. **Số của mỗi thư mục trên màn hình chính** là số thẻ bạn nhận được khi bấm "Ôn thư mục này": tính cả thư mục con, theo đúng giới hạn thẻ mới chung.
