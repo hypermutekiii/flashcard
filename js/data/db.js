@@ -6,7 +6,7 @@ import { markChanged } from './changes.js';
 
 export class DatabaseNewerError extends Error {
   constructor() {
-    super('Dữ liệu trên máy này do bản app mới hơn tạo ra. Hãy mở bản app mới nhất.');
+    super('Dữ liệu trên máy này do bản app mới hơn tạo ra. Hãy đóng mọi cửa sổ app rồi mở lại.');
     this.name = 'DatabaseNewerError';
   }
 }
