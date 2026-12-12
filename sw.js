@@ -10,7 +10,7 @@
 //    và mỗi phiên bản chỉ đọc cache của chính nó.
 //  - Tin nhắn SKIP_WAITING (nút "Cập nhật" trong js/ui/sw-register.js gửi) KHÔNG BAO GIỜ đổi tên: trang của bản cũ
 //    phải nói chuyện được với service worker của bản mới, đổi tên thì nút "Cập nhật" của bản cũ bấm không có tác dụng.
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const CACHE = 'flashcard-' + APP_VERSION;
 const PRECACHE = [
   './',
