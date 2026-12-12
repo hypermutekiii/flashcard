@@ -5,6 +5,8 @@
 //    Muốn thử offline trên localhost thì mở với ?sw=1.
 //  - Không bao giờ tự tải lại trang. Bản mới chỉ báo qua onUpdateReady(applyUpdate); chỉ nút "Cập nhật" gọi applyUpdate.
 //  - Lỗi đăng ký chỉ ghi console.warn, không chặn app khởi động.
+//  - Tin nhắn { type: 'SKIP_WAITING' } KHÔNG BAO GIỜ đổi tên: trang của bản này sẽ gửi nó cho sw.js của bản SAU
+//    (tests/sw.test.js giữ quy tắc này ở cả hai phía).
 const UPDATE_CHECK_MS = 60 * 60 * 1000; // kiểm tra bản mới khi cửa sổ được focus, tối đa mỗi giờ một lần
 const SW_URL = new URL('../../sw.js', import.meta.url); // luôn trỏ về thư mục gốc của app, dù trang đang ở đâu
 

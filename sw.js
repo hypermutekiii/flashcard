@@ -6,6 +6,10 @@
 //  - APP_VERSION viết tay, phải bằng js/version.js (test kiểm tra). Mỗi bản phát hành đổi phiên bản thì tên cache đổi theo.
 //  - Không gọi skipWaiting() lúc cài: bản mới chờ tới khi người dùng bấm "Cập nhật" (app không bao giờ tự tải lại khi đang ôn).
 //  - PRECACHE phải liệt kê TỪNG file app cần (test so với thư mục thật). Thêm file mới vào app thì thêm vào đây.
+//  - Không bao giờ trộn file của hai phiên bản: tải xong mà js/version.js không đúng APP_VERSION thì từ chối cài,
+//    và mỗi phiên bản chỉ đọc cache của chính nó.
+//  - Tin nhắn SKIP_WAITING (nút "Cập nhật" trong js/ui/sw-register.js gửi) KHÔNG BAO GIỜ đổi tên: trang của bản cũ
+//    phải nói chuyện được với service worker của bản mới, đổi tên thì nút "Cập nhật" của bản cũ bấm không có tác dụng.
 const APP_VERSION = '1.0.0';
 const CACHE = 'flashcard-' + APP_VERSION;
 const PRECACHE = [
@@ -165,10 +169,19 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', (event) => {
-  // cache: 'reload' bỏ qua bộ nhớ đệm HTTP: GitHub Pages cho phép giữ file 10 phút (max-age=600),
-  // nếu không thì bản mới có thể lưu nhầm file cũ và trộn lẫn hai phiên bản.
-  event.waitUntil(caches.open(CACHE).then((cache) =>
-    cache.addAll(PRECACHE.map((p) => new Request(p, { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // cache: 'reload' bỏ qua bộ nhớ đệm của trình duyệt (GitHub Pages cho phép giữ file 10 phút, max-age=600).
+    await cache.addAll(PRECACHE.map((p) => new Request(p, { cache: 'reload' })));
+    // Nhưng máy chủ của GitHub cũng có thể còn giữ file cũ tới khoảng 10 phút sau khi phát hành, và thêm ?v= không giúp gì.
+    // Lưu lẫn hai phiên bản thì app hỏng tới tận bản sau, nên lệch số là bỏ: app chạy tiếp bản cũ, lần mở sau cài lại.
+    const text = await (await cache.match('js/version.js')).text();
+    const downloaded = /APP_VERSION\s*=\s*'([^']*)'/.exec(text)?.[1];
+    if (downloaded !== APP_VERSION) {
+      await caches.delete(CACHE);
+      throw new Error(`Máy chủ còn trả file của bản cũ (${downloaded ?? 'không rõ'}), chưa cài bản ${APP_VERSION}. Lần mở sau sẽ thử lại.`);
+    }
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -184,10 +197,10 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return; // để trình duyệt tự xử lý
   if (request.mode === 'navigate') {
     // Mở trang: luôn trả index.html đã lưu (app tự định tuyến bằng #), mất cache thì thử qua mạng
-    event.respondWith(caches.match('./').then((hit) => hit || fetch(request)));
+    event.respondWith(caches.match('./', { cacheName: CACHE }).then((hit) => hit || fetch(request)));
     return;
   }
-  event.respondWith(caches.match(request, { ignoreSearch: true }).then((hit) => hit || fetch(request)));
+  event.respondWith(caches.match(request, { cacheName: CACHE, ignoreSearch: true }).then((hit) => hit || fetch(request)));
 });
 
 self.addEventListener('message', (event) => {

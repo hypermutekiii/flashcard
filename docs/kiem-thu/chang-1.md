@@ -174,7 +174,7 @@ Chạy `npm start`. Trên localhost, app mặc định KHÔNG đăng ký service
 
 1. Mở `http://localhost:8080/?sw=1`, bấm F12 → Application → Service workers: đã đăng ký và đang "activated". Mục Cache storage có `flashcard-1.0.0`.
 2. Tắt máy chủ (Ctrl+C ở cửa sổ đang chạy `npm start`), tải lại trang: app vẫn mở, vẫn ôn được. Bật lại `npm start`.
-3. Mở lại `http://localhost:8080/` (không có `?sw=1`): trong Application, service worker đã bị gỡ và cache `flashcard-1.0.0` đã bị xóa.
+3. Mở lại `http://localhost:8080/` (không có `?sw=1`), rồi tải lại thêm một lần nữa (lần đầu trang còn do service worker cũ phục vụ, gỡ xong thì từ lần sau mới hết): trong Application, service worker đã bị gỡ và cache `flashcard-1.0.0` đã bị xóa.
 4. Tab trình duyệt có biểu tượng app (hai thẻ trắng trên nền xanh), không còn lỗi 404 favicon trong F12 → Console.
 5. Trên bản thật (GitHub Pages) trong Edge: bấm biểu tượng "Cài đặt ứng dụng" ở thanh địa chỉ, hoặc menu ... → Ứng dụng → Cài đặt Flashcard. App mở ở cửa sổ riêng, có biểu tượng đúng. Tắt mạng (hoặc bật chế độ máy bay), mở lại app: vẫn dùng được.
 6. Cập nhật phiên bản: khi có bản mới, ở màn hình chính hiện dòng "Có bản mới" kèm nút "Cập nhật". Dòng này không hiện khi đang ôn và app không tự tải lại. Bấm "Cập nhật": trang tải lại và chạy bản mới.
